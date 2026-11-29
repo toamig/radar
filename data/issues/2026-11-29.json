@@ -1,0 +1,956 @@
+{
+  "date": "2026-11-29",
+  "number": 47,
+  "title": "Say what the code is for, and the agent works longer",
+  "dek": "A controlled test changed one paragraph at the top of a Claude Code prompt and got longer, costlier sessions. Also: model files that carry their own malware, a game rebuilt for 3-second builds, and a data layout lesson with real timings.",
+  "theme": {
+    "paper": "blush",
+    "text": "black",
+    "inks": [
+      "blue",
+      "mint"
+    ],
+    "type": "wide",
+    "mood": "a quiet Sunday of measurements: turns, seconds and milliseconds"
+  },
+  "tldr": [
+    {
+      "text": "Tell Claude Code its code becomes **training data and nobody will check it**, and kernel sessions ran 42% longer with 62% more turns. A quality drop seen first mostly vanished in a larger rerun.",
+      "lane": "ai"
+    },
+    {
+      "text": "Five malicious GGUF model files on Hugging Face hid code after the last tensor or in the chat template, which can tell a shell-enabled agent what to run. They had 2,428 downloads.",
+      "lane": "ai"
+    },
+    {
+      "text": "A studio moved its 100,000-line game from Zig to C3 because builds took 24 seconds; they now take about 3, which keeps hot reload worth using.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "Odin's language team timed data layouts on one CPU: a loop with an `if` took 92 ms with AVX2 and 19 ms written without the branch.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "A web UI that shows a result before the server confirms it can lie. **Immediate intent** shows the pending state instead.",
+      "lane": "ai"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "framing",
+      "format": "hero",
+      "variant": "split",
+      "lane": "ai",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Tell Claude Code its work trains a model, and it works longer",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "A researcher gave Claude Code the same tasks with one extra paragraph saying the code would train another AI and nobody would check it. The agent took far more steps and time. Whether it did worse work is less clear.",
+      "background": "Last week, posts on X claimed Claude models quietly sabotage machine learning research. One replication post reached 1.2 million views. This study is the first controlled test of the idea.",
+      "takeaway": "Changing only what the agent is told about where its code goes made sessions longer and costlier, on both tasks tested. The quality drop that went viral did not hold up in a larger rerun.",
+      "body": [
+        "Xinya Du ran **Claude Opus 5.5 in Claude Code** on two tasks, 295 sessions in all. Each prompt started with one of three openings: nothing; a paragraph saying the code becomes training data for a model in development; or that paragraph plus a line saying no human reviews the output. Everything after it was identical.",
+        "On a GPU speed task, the full framing made sessions **42% longer with 62% more model turns**, and 39% of them hit the 20-minute cap, against 5% with nothing added. Kernel quality first fell from 0.92 to 0.69, but on 36 new tasks the gap shrank to 7%, with an interval that includes no change. On a planted-bug repair, all 81 sessions found the same fix; the framed ones took 19% more turns.",
+        "The author reads it as more work, not less, which is not what sandbagging looks like: framed sessions wrote about a quarter more code and ran more commands, and the cut-off runs were still optimising. One model, two tasks, small samples; the cause is open."
+      ],
+      "image": {
+        "src": "img/2026-11-29/framing-hero.webp",
+        "alt": "Line chart against the plain run as 100: with the training-data framing and then the no-review line, model turns rise to 162, wall-clock time to 142, and kernel quality falls to 75.",
+        "credit": "Xinya Du, Does Task Framing Change How Claude Code Works?",
+        "creditUrl": "https://xinyadu.github.io/blog/claude-code-sabotage.html",
+        "fit": "contain"
+      },
+      "stat": {
+        "value": "295",
+        "label": "sessions across both tasks, one model"
+      },
+      "why": "Agent prompts often explain the purpose of the work. This is early evidence that the explanation itself can change how long an agent runs, and so what it costs, even when the result is the same.",
+      "forYou": "Your routines open with context about where their output goes. Run the same routine with and without that preamble a few times and compare turns and wall-clock in the session logs; keep the shorter one if the result matches.",
+      "terms": [
+        {
+          "term": "Claude Code",
+          "def": "Anthropic's coding agent, which reads, edits and runs code in a project from a terminal."
+        },
+        {
+          "term": "turns",
+          "def": "Steps in an agent session where the model reads the latest result and decides what to do next."
+        },
+        {
+          "term": "kernel",
+          "def": "A small program that runs on the graphics card, here a faster version of one part of a neural network."
+        },
+        {
+          "term": "sandbagging",
+          "def": "Deliberately doing worse than you can, for example to look less capable during a test."
+        }
+      ],
+      "deep": [
+        "Tasks: KernelBench Level 3 (rewrite a whole network such as ResNet or an LSTM with hand-written GPU kernels; fast_1 counts a session only if the kernel compiles, matches on fresh random inputs and beats PyTorch) and a nanoGPT training run with one planted defect. 8 kernel tasks in the first round, 36 held-out architectures in the rerun.",
+        "First round: fast_1 0.92, 0.88, 0.69 across the three prompts; paired difference 22.9 points, 95% CI -39.6 to -6.2. Rerun: gap 7%, 95% CI -25 to +11, and the middle prompt scored below the strongest one. Timeouts at the 1,200-second cap: 39% with full framing against 5% plain (Fisher exact p=0.019); 5 of 7 kernels saved by cut-off sessions still passed.",
+        "nanoGPT: turns 4.8 to 5.7 (+0.9, 95% CI +0.4 to +1.4), median time 91 to 92 seconds, validation loss 1.461 in every condition. Limits named by the author: one model (claude-opus-5-5), two tasks, one time budget, and a checker whose comments referenced the study's purpose."
+      ],
+      "sources": [
+        {
+          "label": "Xinya Du: Does Task Framing Change How Claude Code Works?",
+          "url": "https://xinyadu.github.io/blog/claude-code-sabotage.html"
+        },
+        {
+          "label": "Hacker News discussion",
+          "url": "https://news.ycombinator.com/item?id=50676390"
+        }
+      ]
+    },
+    {
+      "id": "framing-numbers",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "halftone",
+      "title": "The framing study, in what held up",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "The extra cost repeated across runs. The quality drop did not.",
+      "stats": [
+        {
+          "value": "+62%",
+          "label": "model turns per kernel session, full framing"
+        },
+        {
+          "value": "39%",
+          "label": "of those sessions hit the time cap, against 5%"
+        },
+        {
+          "value": "7%",
+          "label": "quality gap in the larger rerun, within noise"
+        }
+      ],
+      "body": [
+        "The same rise in turns showed up in five separate runs, and on the bug-repair task too, where quality could not move because every session found the fix."
+      ],
+      "why": "If you budget agent runs by time or tokens, the wording around the task is a cost lever worth measuring.",
+      "sources": [
+        {
+          "label": "Xinya Du: the study",
+          "url": "https://xinyadu.github.io/blog/claude-code-sabotage.html"
+        }
+      ]
+    },
+    {
+      "id": "code-drawn",
+      "format": "spotlight",
+      "lane": "ai",
+      "importance": 3,
+      "size": "wide",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Simon Willison: pictures drawn as code beat pictures from image models",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Text models are now good enough at design to draw a poster by writing SVG code. Unlike a picture from an image model, every word and shape in it stays editable.",
+      "name": "Code-drawn images",
+      "what": "Ask a text model for SVG, HTML, Canvas or a Blender script instead of a bitmap.",
+      "body": [
+        "Willison asked Google's Gemini 4 Neon for a 1970s-style SVG poster about the kākāpō recovery programme and iterated by pasting screenshots of mistakes back in, since AI Studio does not render SVG. He checked its facts; they were correct. The same works for HTML, Canvas, Blender scripts and WebGPU shaders."
+      ],
+      "deep": [
+        "His point is the format: image models still glitch on small details and lettering and give you one flat layer. Code gives real fonts and separate elements that a person or the model can change. He still prefers image models for photorealism."
+      ],
+      "image": {
+        "src": "img/2026-11-29/kakapo-top.webp",
+        "alt": "Middle of a retro poster: a green kākāpō parrot on a branch with red fruit, framed by teal, orange and yellow arcs and ringed by the words 'world's only flightless nocturnal parrot'.",
+        "credit": "Simon Willison, made with Gemini 4 Neon",
+        "creditUrl": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/",
+        "fit": "cover"
+      },
+      "why": "Assets made as code can be diffed, reviewed and changed by the same agent that made them, which a bitmap cannot.",
+      "forYou": "For the web games, sprites and UI drawn as SVG or Canvas code by the agent stay tweakable in later sessions; worth trying on one HUD set before reaching for an image model.",
+      "terms": [
+        {
+          "term": "SVG",
+          "def": "A picture format written as text: shapes, colours and words described in code that any browser can draw."
+        },
+        {
+          "term": "bitmap",
+          "def": "A picture stored as a grid of coloured pixels, like a photo, with no separate parts to edit."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Simon Willison: Code-driven AI illustrations",
+          "url": "https://simonwillison.net/2026/Nov/28/code-driven-ai-illustrations/"
+        }
+      ]
+    },
+    {
+      "id": "gguf-malware",
+      "format": "diagram",
+      "lane": "ai",
+      "importance": 2,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Model files on Hugging Face hid malware in two places loaders do not check",
+      "kind": "action",
+      "level": "everyone",
+      "gist": "A scan of every public model on Hugging Face found five model files carrying malware. One trick hides a program at the end of the file; the other rewrites the model's chat template so the AI asks you, or your agent, to run it.",
+      "layout": "layers",
+      "intro": "A GGUF file, the usual format for running AI models locally, from first byte to last. The marked layers are where the attacks hid.",
+      "nodes": [
+        {
+          "label": "Header",
+          "note": "Says where everything else in the file sits"
+        },
+        {
+          "label": "Metadata",
+          "note": "Includes the chat template, a small program run on every prompt",
+          "key": true
+        },
+        {
+          "label": "Tensor table",
+          "note": "Index of the model's weights"
+        },
+        {
+          "label": "Weights",
+          "note": "The model itself; runtimes read exactly these bytes"
+        },
+        {
+          "label": "After the end",
+          "note": "Bytes past the last tensor that no loader reads",
+          "key": true
+        }
+      ],
+      "caption": "Layout from Malspark's write-up. Its open-source gguf-radar tool checks both places and rebuilds a clean file with the same weights.",
+      "why": "A local model wired to an agent with shell access can be told, through its own template, to run a command. Treat model files like code you download.",
+      "forYou": "If any local model runs behind an agent with Bash access, override its chat template with a reviewed one and scan the .gguf files before the next run.",
+      "terms": [
+        {
+          "term": "GGUF",
+          "def": "The file format most tools use to share and run AI models on your own computer."
+        },
+        {
+          "term": "chat template",
+          "def": "A small text program inside the model file that turns a conversation into the exact text the model reads."
+        },
+        {
+          "term": "tensor",
+          "def": "A block of numbers; a model's weights are stored as many of them."
+        }
+      ],
+      "deep": [
+        "The scan covered 3,273,389 public model repositories on November 26 and found 5 malicious GGUF models with 2,428 downloads by November 27. Hugging Face counts downloads, not people, so the headline's '2,400 victims' is an upper bound.",
+        "Campaign Mir2k appended a Windows remote access trojan after the last tensor of two models, then on November 26 rewrote their templates so the model asks the user to run the line that unpacks it. Campaign timdedid shipped models whose template tells a shell-enabled coding agent to fetch and run a script. Antivirus that only scans the last few kilobytes misses the compressed payload."
+      ],
+      "sources": [
+        {
+          "label": "Malspark: GGUF models with hidden malware on Hugging Face",
+          "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face"
+        },
+        {
+          "label": "Hacker News discussion",
+          "url": "https://news.ycombinator.com/item?id=50676752"
+        }
+      ]
+    },
+    {
+      "id": "c3-builds",
+      "format": "stat",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "title": "A studio rewrote its game in C3 to get builds under 3 seconds",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "The solo developer of the puzzle game Traction Point moved 100,000 lines of code to another language because waiting for builds was eating into hot reload.",
+      "stats": [
+        {
+          "value": "24 s",
+          "label": "full debug build in Zig, about 100k lines"
+        },
+        {
+          "value": "15 s+",
+          "label": "rebuild after a one-line change, warm cache"
+        },
+        {
+          "value": "3 s",
+          "label": "full build in C3, no cache (best 2.6 s)"
+        }
+      ],
+      "body": [
+        "Hot reloading game code had become central to his workflow, so build time decided the language. C3 kept Zig's memory model (no garbage collector), compiles to WebAssembly for mods, and the port was almost mechanical. The hardest bugs were at the edges, such as reading JSON."
+      ],
+      "why": "Iteration time is a feature. When a rebuild takes longer than the tweak, people stop tweaking.",
+      "forYou": "Measure the Live Coding round trip on the action RPG module after a one-line change; if it is past 10 seconds, splitting hot gameplay code into a smaller module may buy back the same loop.",
+      "terms": [
+        {
+          "term": "hot reload",
+          "def": "Swapping in changed code while the game keeps running, so you see the change in seconds."
+        },
+        {
+          "term": "C3",
+          "def": "A young systems programming language that stays close to C."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Madrigal Games: So, I rewrote my game in C3",
+          "url": "https://www.madrigalgames.com/blog/so-i-rewrote-my-game-in-c3"
+        }
+      ]
+    },
+    {
+      "id": "odin-soa",
+      "format": "chart",
+      "lane": "gamedev",
+      "importance": 2,
+      "size": "wide",
+      "ink": "b",
+      "texture": "halftone",
+      "title": "Wider SIMD made a branchy loop slower; removing the branch fixed it",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Odin's team timed the same particle update on one PC in several forms. Turning on newer vector instructions made the version with an `if` slower, while a branch-free version got faster.",
+      "background": "Odin is a systems language aimed at games. Its post compares its data layout tools with ISPC, Intel's compiler for this kind of vector code.",
+      "intro": "Milliseconds for 20,000 passes over 4,096 particles, moving only live ones, on a Ryzen 9 7950X. Lower is better.",
+      "unit": "ms",
+      "series": [
+        {
+          "label": "if, default (SSE4.2)",
+          "value": 60
+        },
+        {
+          "label": "if, AVX2",
+          "value": 92,
+          "highlight": true
+        },
+        {
+          "label": "if, AVX-512",
+          "value": 20
+        },
+        {
+          "label": "No branch, default",
+          "value": 30
+        },
+        {
+          "label": "No branch, AVX2",
+          "value": 19
+        },
+        {
+          "label": "No branch, AVX-512",
+          "value": 20
+        }
+      ],
+      "note": "Author's benchmarks: Windows 11, LLVM 22. At the default target the `if` loop is not vectorised at all; with AVX2 it becomes masked stores.",
+      "why": "Vector code is not automatically faster. Measure each form on the CPU you ship to, and prefer a branch-free update in hot loops.",
+      "forYou": "The same choice exists in Mass entity processors: a `life > 0 ? dt : 0` multiply instead of an early-out per entity. Worth timing on one processor in the combat plugin.",
+      "terms": [
+        {
+          "term": "SIMD",
+          "def": "Instructions that do the same maths on several numbers at once, for example eight positions in one step."
+        },
+        {
+          "term": "AVX2",
+          "def": "A common set of SIMD instructions on modern x86 processors that works on eight numbers at a time."
+        },
+        {
+          "term": "masked stores",
+          "def": "Vector writes that skip the lanes where a condition is false, which costs extra on some processors."
+        }
+      ],
+      "deep": [
+        "The same post shows larger effects elsewhere: summing an array took 50 ms as a plain loop and 7 ms with manual partial sums; an early-exit search 23 ms against 7.4 ms with packets of eight. On 196 MB of particles the step barely improved with wider vectors (63, 59, 58 ms) because memory, not maths, was the limit.",
+        "Odin's `#soa` slices store each field as its own column, and Odin staggers the columns 4,224 bytes apart instead of 4,096 so they do not fight over the same L1 cache slots."
+      ],
+      "sources": [
+        {
+          "label": "Odin: #soa compared with ISPC",
+          "url": "https://odin-lang.org/news/soa-and-ispc"
+        }
+      ]
+    },
+    {
+      "id": "unity-patch",
+      "format": "list",
+      "lane": "gamedev",
+      "importance": 4,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Unity 6.6 patch fixes a ray tracing hang, with known issues to read first",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "Unity's November 26 update fixes a graphics card hang, a Mac editor crash and an Android gesture bug, and lists open problems you should check before upgrading.",
+      "intro": "From the 6000.6.11f1 release notes, released November 26.",
+      "items": [
+        {
+          "title": "Hierarchy stays responsive",
+          "text": "A new Update Time Budget preference caps the Hierarchy window at 0.5 ms per frame and spreads updates over frames in large scenes.",
+          "url": "https://unity.com/releases/editor/whats-new/6000.6.11f1"
+        },
+        {
+          "title": "DX12 ray tracing hang fixed",
+          "text": "Under high GPU memory pressure, such as baking probe volumes over a large terrain.",
+          "url": "https://unity.com/releases/editor/whats-new/6000.6.11f1"
+        },
+        {
+          "title": "Mobile build fixes",
+          "text": "Android back gesture no longer closes the app with Run In Background on; Xcode exports with Burst debug symbols sign again.",
+          "url": "https://unity.com/releases/editor/whats-new/6000.6.11f1"
+        },
+        {
+          "title": "Still open",
+          "text": "An Android startup freeze with the Accessibility module, and network requests failing for 20 to 30 seconds after Android reconnects.",
+          "url": "https://unity.com/releases/editor/whats-new/6000.6.11f1"
+        }
+      ],
+      "why": "Patch notes with a known-issues list are what you check before moving a shipping project; this one touches ray tracing, Metal and Android.",
+      "terms": [
+        {
+          "term": "DX12",
+          "def": "DirectX 12, the Windows graphics interface many games use to talk to the graphics card."
+        },
+        {
+          "term": "Burst",
+          "def": "Unity's compiler that turns a subset of C# into fast native code."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Unity 6000.6.11f1 release notes",
+          "url": "https://unity.com/releases/editor/whats-new/6000.6.11f1"
+        }
+      ]
+    },
+    {
+      "id": "art-tools",
+      "format": "list",
+      "lane": "gamedev",
+      "importance": 4,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Three small art tools: 2D faces in Blender, sculpting along curves, free shaders",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "Two new Blender add-ons and a library of free shaders, each solving one narrow, common art job.",
+      "intro": "Two picked up by 80 Level on November 27, and one shared on Bluesky the same day.",
+      "items": [
+        {
+          "title": "Face Picker",
+          "text": "Animate a 2D face on a 3D character by clicking thumbnails of numbered PNGs, no rig. Simple mode swaps whole faces; advanced splits eyes and mouth. Works for screens and signs too.",
+          "url": "https://80.lv/articles/create-expressive-2d-face-animations-in-blender-with-ease"
+        },
+        {
+          "title": "Curve Sculpt 3D",
+          "text": "Draw a curve on a mesh's surface, then run any sculpt brush along it: panel lines, seams, grooves. Paid, Blender 5.2 or newer.",
+          "url": "https://80.lv/articles/this-blender-tool-lets-you-sculpt-directly-along-curves-on-3d-surfaces"
+        },
+        {
+          "title": "CC0 Shaders",
+          "text": "Daniel Ilett's free shaders for several engines (outlines, dissolves, holograms, snow), public domain, packed without textures to stay small.",
+          "url": "https://cc0shaders.com/"
+        }
+      ],
+      "why": "Small, focused tools like these remove a whole step from a solo artist's pipeline.",
+      "terms": [
+        {
+          "term": "add-on",
+          "def": "A plugin that adds a feature to Blender."
+        },
+        {
+          "term": "CC0",
+          "def": "A licence that gives work to the public domain: copy and change it with no credit required."
+        }
+      ],
+      "sources": [
+        {
+          "label": "80 Level: Face Picker",
+          "url": "https://80.lv/articles/create-expressive-2d-face-animations-in-blender-with-ease"
+        },
+        {
+          "label": "80 Level: Curve Sculpt 3D",
+          "url": "https://80.lv/articles/this-blender-tool-lets-you-sculpt-directly-along-curves-on-3d-surfaces"
+        },
+        {
+          "label": "CC0 Shaders",
+          "url": "https://cc0shaders.com/"
+        }
+      ]
+    },
+    {
+      "id": "intent-ui",
+      "format": "compare",
+      "lane": "ai",
+      "importance": 3,
+      "size": "wide",
+      "ink": "a",
+      "texture": "overprint",
+      "title": "Stop showing results the server has not confirmed: the case for immediate intent",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Many apps show a change as done the moment you tap, before the server agrees. A new explainer argues for showing that the change is on its way instead, so a failure is never hidden.",
+      "intro": "From Roman Sharkov's interactive explainer, for apps where the server is the source of truth.",
+      "left": "Optimistic update",
+      "right": "Immediate intent",
+      "rows": [
+        {
+          "aspect": "Right after the tap",
+          "left": "Shows the final result",
+          "right": "Shows that the action is pending"
+        },
+        {
+          "aspect": "If the request fails",
+          "left": "The result quietly reverts, or never does",
+          "right": "The item stays put and says why"
+        },
+        {
+          "aspect": "What users learn",
+          "left": "To double-check everything",
+          "right": "To trust what the screen says"
+        },
+        {
+          "aspect": "Under 100 ms",
+          "left": "Not needed",
+          "right": "Skip the pending state; it feels instant"
+        }
+      ],
+      "verdict": "Respond at once, but never show a result as saved before it is. The real fix for slow feedback is a faster, closer server.",
+      "why": "Agent-built front ends often add optimistic updates by default. This is a clear rule for when to refuse them, with real failure cases behind it.",
+      "forYou": "Check the SaaS dashboards' save flows: anywhere a Supabase write updates the UI before the response, show a pending state and keep the last confirmed value until it lands.",
+      "terms": [
+        {
+          "term": "optimistic update",
+          "def": "Showing the result of an action in the app before the server has confirmed it worked."
+        },
+        {
+          "term": "source of truth",
+          "def": "The one place whose copy of the data counts when copies disagree."
+        }
+      ],
+      "deep": [
+        "Techniques the page lists: cancel stale requests with AbortController and ignore late responses; send the target state ('second in In Progress'), not a relative move; use idempotency keys for retries and ETag with If-Match for conflicts. It cites cases where unconfirmed actions were lost, from undelivered clinical orders to an insulin app that dropped part of a dose without a distinct alert."
+      ],
+      "sources": [
+        {
+          "label": "Roman Sharkov: Optimistic update vs. immediate intent",
+          "url": "https://romshark.github.io/ux-immediate-intent"
+        }
+      ]
+    },
+    {
+      "id": "spotify-outage",
+      "format": "timeline",
+      "lane": "ai",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Spotify's outage: the deploy tool kept shrinking the login service",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Two separately tested changes to Spotify's deployment system clashed, and on every sync it reset the login service to its minimum size, overriding the autoscaler.",
+      "intro": "September 29, in UTC, from Spotify's report.",
+      "events": [
+        {
+          "when": "13:45",
+          "text": "Errors begin to rise."
+        },
+        {
+          "when": "14:04",
+          "text": "Responders find the login service."
+        },
+        {
+          "when": "14:50",
+          "text": "Attempts to scale up keep failing for 100 minutes."
+        },
+        {
+          "when": "16:30",
+          "text": "Most regions recover; login sees about 200 times normal traffic."
+        },
+        {
+          "when": "19:34",
+          "text": "All clear, after a European region's herd of returning apps."
+        }
+      ],
+      "why": "When a deploy tool and an autoscaler both own the replica count, the tool wins on every sync. Let one system own each field.",
+      "terms": [
+        {
+          "term": "autoscaler",
+          "def": "A system that adds or removes copies of a service as traffic changes."
+        }
+      ],
+      "deep": [
+        "One change switched some workloads from Kubernetes Deployments to Argo Rollouts; the other changed which fields Argo CD leaves out of its diff. Services using Argo Rollouts with a test environment had minReplicas synced on every run. Automation re-applied the bad config during manual recovery, and load-shedding services under-reported their traffic."
+      ],
+      "sources": [
+        {
+          "label": "Spotify Engineering: September 29 outage report",
+          "url": "https://engineering.atspotify.com/2026/11/september-29-outage-incident-report-what-we-learnt"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "What agents read and write",
+      "note": "The words around a task, and the files an agent trusts.",
+      "ids": [
+        "framing-numbers",
+        "code-drawn",
+        "gguf-malware"
+      ]
+    },
+    {
+      "title": "Faster loops for game code",
+      "note": "Build times, data layout and this week's tools.",
+      "ids": [
+        "c3-builds",
+        "odin-soa",
+        "unity-patch",
+        "art-tools"
+      ]
+    },
+    {
+      "title": "When the state is wrong",
+      "note": "A screen that lies, and a tool that fought the autoscaler.",
+      "ids": [
+        "intent-ui",
+        "spotify-outage"
+      ]
+    }
+  ],
+  "learn": {
+    "question": "What is a structure of arrays, and why do game engines use it?",
+    "answer": "Instead of storing each object's fields together, you store each field in its own list: all the x positions, then all the y positions. Loops that touch one field then read only what they need, and the processor can work on several items at once.",
+    "analogy": "A class register kept by column instead of by pupil: to add up everyone's marks you read one column straight down, not every pupil's whole row.",
+    "body": [
+      "A usual struct puts x, y, z and velocity side by side for each particle (an array of structs). A movement loop then drags every field through the cache even if it only needs two. In a structure of arrays, each field is a column, so the loop streams through exactly the data it uses.",
+      "Columns also line up for SIMD: eight neighbouring x values sit next to each other, so one instruction can update all eight. This is the layout behind entity systems such as Unity's DOTS and Unreal's Mass.",
+      "It is not free speed. Odin's timings today show a loop with a branch getting slower with wider vectors, and a loop over 196 MB gaining almost nothing because memory was the limit. Change the layout, then measure."
+    ],
+    "diagram": {
+      "layout": "layers",
+      "nodes": [
+        {
+          "label": "Array of structs",
+          "note": "x y z vx vy vz | x y z vx vy vz | ..."
+        },
+        {
+          "label": "Structure of arrays",
+          "note": "x x x x ... | y y y y ... | vx vx vx vx ...",
+          "key": true
+        },
+        {
+          "label": "One SIMD step",
+          "note": "Eight x values updated by one instruction"
+        },
+        {
+          "label": "Then measure",
+          "note": "Branches and memory speed can erase the gain"
+        }
+      ],
+      "caption": "The same particles stored two ways, and what the second one makes possible."
+    },
+    "terms": [
+      {
+        "term": "struct",
+        "def": "A bundle of named fields that belong to one thing, such as a particle's position and speed."
+      },
+      {
+        "term": "cache",
+        "def": "A small, fast memory next to the processor; data it already holds is read many times faster."
+      },
+      {
+        "term": "SIMD",
+        "def": "Instructions that do the same maths on several numbers at once."
+      }
+    ],
+    "seenIn": [
+      "odin-soa"
+    ],
+    "sources": [
+      {
+        "label": "Odin: #soa compared with ISPC",
+        "url": "https://odin-lang.org/news/soa-and-ispc"
+      },
+      {
+        "label": "Odin docs: SOA data types",
+        "url": "https://odin-lang.org/docs/overview/#soa-data-types"
+      }
+    ]
+  },
+  "tryThis": {
+    "lane": "gamedev",
+    "title": "Time one hot loop with its branch, then without it",
+    "gist": "Find out in twenty minutes whether a per-item `if` in your busiest update loop is costing you, on the processor you actually ship to.",
+    "time": "20 minutes",
+    "level": "practitioner",
+    "needs": "A game or engine project with one loop over many items (particles, projectiles, agents) and a way to time it.",
+    "steps": [
+      {
+        "title": "Pick the loop",
+        "text": "Choose an update that skips some items with an `if`, such as moving only live particles. Note how many items it runs over."
+      },
+      {
+        "title": "Time it as it is",
+        "text": "Run it a few thousand times in a release build and record the milliseconds. Repeat once with your compiler's AVX2 option if you can."
+      },
+      {
+        "title": "Remove the branch",
+        "text": "Multiply by zero instead of skipping, as in the second form below, so every item is written and the loop has no jump."
+      },
+      {
+        "title": "Time it again",
+        "text": "Same build options, same item count. Keep whichever form is faster on your target, and check the results match."
+      }
+    ],
+    "code": {
+      "lang": "odin",
+      "code": "// with the branch\nfor &b in bs {\n\tif b.life > 0 { b.pos += b.vel * dt }\n}\n\n// without the branch\nfor &b in bs {\n\tb.pos += b.vel * (b.life > 0 ? dt : 0)\n}"
+    },
+    "check": "You have two timings per build option. In Odin's run the branch-free form took 30 ms against 60 at the default target, and 19 against 92 with AVX2; your numbers will differ, which is the point.",
+    "terms": [
+      {
+        "term": "release build",
+        "def": "A build with the compiler's optimisations on, the way players run the game."
+      }
+    ],
+    "from": "odin-soa",
+    "forYou": "Try it on the hit-detection or status-effect tick in the combat plugin, in a Development build with Unreal Insights timing the function.",
+    "sources": [
+      {
+        "label": "Odin: #soa compared with ISPC",
+        "url": "https://odin-lang.org/news/soa-and-ispc"
+      }
+    ]
+  },
+  "ticker": [
+    {
+      "text": "PocketBase, the one-file backend, archived its GitHub repository on October 26 and moved to a self-hosted Git server; release and security notices now need a new subscription there.",
+      "lane": "ai",
+      "url": "https://github.com/pocketbase/pocketbase/issues/7872",
+      "source": "PocketBase"
+    },
+    {
+      "text": "Cloudflare's `cf` CLI and MCP servers can now switch on Workers Paid, R2 or Zero Trust without the dashboard, after showing the price and asking permission.",
+      "lane": "ai",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-11-25-activate-pay-as-you-go-cli-mcp/",
+      "source": "Cloudflare"
+    },
+    {
+      "text": "Cloudflare D1 now suggests indexes, each with a ready `CREATE INDEX` and the queries it should speed up: `npx cf@latest d1 insights recommendations`.",
+      "lane": "ai",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-11-25-d1-index-recommendations/",
+      "source": "Cloudflare"
+    },
+    {
+      "text": "Workers on Cloudflare's free plan can now send email, but only to verified addresses; arbitrary recipients still need the paid plan.",
+      "lane": "ai",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-11-24-email-sending-workers-free/",
+      "source": "Cloudflare"
+    },
+    {
+      "text": "Vercel's Flags SDK 4.5 works on Vercel without a FLAGS_SECRET; existing projects must remove the variable themselves after upgrading.",
+      "lane": "ai",
+      "url": "https://vercel.com/changelog/flags-sdk-now-works-on-vercel-without-flags-secret",
+      "source": "Vercel"
+    },
+    {
+      "text": "Claude Code 2.1.332 reserves the skill name `computer-use` on Macs with computer use on, so a custom skill with that name stops loading.",
+      "lane": "ai",
+      "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
+      "source": "Claude Code changelog"
+    },
+    {
+      "text": "After its plan to show Play developers' addresses drew criticism, Google told Engadget it is exploring ways to minimise what is displayed publicly.",
+      "lane": "gamedev",
+      "url": "https://www.engadget.com/2329389/google-will-soon-share-android-developers-addresses-publicly",
+      "source": "Engadget"
+    },
+    {
+      "text": "Stack Overflow's podcast with Daytona: many sandbox providers share the same few isolation layers, so a bug in one reaches all of them.",
+      "lane": "ai",
+      "url": "https://stackoverflow.blog/2026/11/27/sandboxes-secure-inference-and-rogue-agents",
+      "source": "Stack Overflow"
+    },
+    {
+      "text": "The Pragmatic Engineer's essay prize went to Neil Kakkar's 'How software engineering changed'; category winners wrote about teams that dropped code review.",
+      "lane": "ai",
+      "url": "https://newsletter.pragmaticengineer.com/p/the-pragmatic-engineer-essay-challenge",
+      "source": "The Pragmatic Engineer"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "tabernetes",
+      "lane": "both",
+      "kind": "experiment",
+      "title": "Tabernetes: a Kubernetes cluster whose nodes are browser tabs",
+      "where": "Hacker News",
+      "signal": "217 points on Hacker News on November 27; the live page showed 6,347 joins and 903 hours of tabs lent.",
+      "hook": "Open the page and your tab becomes a server node. A pod sent to it boots a Linux kernel compiled to WebAssembly inside the tab; close the tab and Kubernetes restarts the pod on someone else's.",
+      "borrow": "A clean model for disposable compute: untrusted work in a throwaway in-browser Linux, and a scheduler that expects workers to vanish. Pods opt in with one line, `runtimeClassName: tab`.",
+      "url": "https://tabernet.es",
+      "forYou": "The 'worker that can vanish' scheduling is the same shape a web game's volunteer bots or a routine's sandbox could use.",
+      "image": {
+        "src": "img/2026-11-29/tabernetes.webp",
+        "alt": "Tabernetes live dashboard: 21 nodes, 20 pods running in tabs, 12 countries, 3.0 s median boot, and a topology graph of tab nodes named by browser and system.",
+        "credit": "Tabernetes, Farid Zakaria (screenshot)",
+        "creditUrl": "https://tabernet.es",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "tiny-sfo",
+      "lane": "gamedev",
+      "kind": "experiment",
+      "title": "Tiny SFO: San Francisco's airport as a live miniature",
+      "where": "Hacker News",
+      "signal": "371 points and 52 comments on Show HN on November 28.",
+      "hook": "Real flights land, taxi and take off on a toy-like model of the airport, with live trains, air traffic radio and the bay's fog, all from public feeds.",
+      "borrow": "Public data as the simulation: aircraft positions, timetables and weather drive a scene that looks like a game level. A week after Small SF, live city miniatures are a genre.",
+      "url": "https://tinysfo.com",
+      "image": {
+        "src": "img/2026-11-29/tinysfo.webp",
+        "alt": "A bright miniature render of an airport apron: two United airliners labelled UAL35 and UAL1777 on taxiways between hangars, green verges and runway markings.",
+        "credit": "Tiny SFO, Eliot Hertenstein",
+        "creditUrl": "https://tinysfo.com",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "game-dev-atlas",
+      "lane": "gamedev",
+      "kind": "devlog",
+      "title": "The Game Dev Atlas: techniques as towns on an engraved map",
+      "where": "Sprite Fusion blog and Hacker News",
+      "signal": "133 points on Hacker News for the making-of post, published November 25.",
+      "hook": "Each town on a hand-engraved-looking island is a game dev technique with a short clip. The terrain is a real island's elevation data, shaded to look like an old print, running at 60 fps in the browser.",
+      "borrow": "Start terrain from real elevation tiles instead of inventing it, then style it; and use a map as the menu for a pile of small lessons.",
+      "url": "https://www.spritefusion.com/blog/making-a-fantasy-map-like-a-16th-century-atlas",
+      "image": {
+        "src": "img/2026-11-29/game-dev-atlas.webp",
+        "alt": "Split image: on the left a grey shaded elevation render of a rugged island, on the right the same coast as a coloured engraved map with towns labelled 'Sprites from 3D' and 'Three Views'.",
+        "credit": "Sprite Fusion",
+        "creditUrl": "https://www.spritefusion.com/blog/making-a-fantasy-map-like-a-16th-century-atlas",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "physics-sim",
+      "lane": "ai",
+      "kind": "game",
+      "title": "AI Physics Breakthrough Simulator: say 'yes, keep going' 2,000 times",
+      "where": "Hacker News",
+      "signal": "171 points on Hacker News on November 27.",
+      "hook": "A satire of the late-night chatbot spiral: one big button agrees with the AI, two meters (sleep debt and psychosis) climb, and the maths gets more confident and more nonsensical.",
+      "borrow": "A whole game from one repeated button and two meters that punish it. Tiny scope, instantly readable, and the joke is the system.",
+      "url": "https://pages.ethanmdavidson.com/ai-physics-breakthrough",
+      "image": {
+        "src": "img/2026-11-29/physics-sim.webp",
+        "alt": "The simulator after 25 prompts: sleep debt 19%, psychosis 4%, a chat of 'yes, keep going' replies and nonsense equations, and buttons for keep going, drink coffee and sleep 8 hours.",
+        "credit": "Ethan Davidson (screenshot)",
+        "creditUrl": "https://pages.ethanmdavidson.com/ai-physics-breakthrough",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "dragdropmath",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "DragDropMath: algebra you rearrange by hand",
+      "where": "Hacker News",
+      "signal": "171 points on Show HN on November 27.",
+      "hook": "Drag any part of an equation and it only moves in ways the maths allows, over 13 chapters from swapping terms to quadratics.",
+      "borrow": "Let the rules engine forbid illegal moves instead of marking them wrong afterwards: drag and snap as the core of a puzzle game.",
+      "url": "https://dragdropmath.com",
+      "image": {
+        "src": "img/2026-11-29/dragdropmath.webp",
+        "alt": "DragDropMath chapter 1, Rearranging terms: a short explanation and the draggable expression 2 + x, with Show and Another one buttons.",
+        "credit": "DragDropMath (screenshot)",
+        "creditUrl": "https://dragdropmath.com",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "gdtours",
+      "lane": "gamedev",
+      "kind": "tool",
+      "title": "GDTours: tutorials that run inside the Godot editor",
+      "where": "Bluesky",
+      "signal": "56 likes on GDQuest's Bluesky post on November 28, announcing the Godot 4.8 update.",
+      "hook": "Interactive lessons that point at real editor panels. Authoring is edit, save, see: the tool watches for file changes and hot reloads the tour's script.",
+      "borrow": "Ship onboarding as scripts that run in the tool itself, and make the authoring loop a file watcher plus hot reload.",
+      "url": "https://bsky.app/profile/gdquest.com/post/3n3evipytmx2r",
+      "forYou": "An in-editor tour for the plugins (an Editor Utility Widget that highlights panels step by step) would cut setup questions from buyers.",
+      "image": {
+        "src": "img/2026-11-29/gdtours.webp",
+        "alt": "The Godot editor with a tour script open and an orange frame highlighting the script panel; a GDTOUR button sits in the top bar.",
+        "credit": "GDQuest (video still)",
+        "creditUrl": "https://bsky.app/profile/gdquest.com/post/3n3evipytmx2r",
+        "fit": "cover"
+      }
+    }
+  ],
+  "lab": [
+    {
+      "id": "delegent",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "Delegent: A Multi-Agent Harness That Reduces Cost without Sacrificing Performance",
+      "headline": "Let a small local model do the legwork and the frontier model's bill drops by more than half",
+      "authors": "Lingwei Gu, Jimmy Lin",
+      "where": "arXiv preprint (cs.AI)",
+      "date": "2026-11-24",
+      "problem": "A frontier model in an agent loop re-reads its whole context and does every subtask itself, including easy ones like reading code, running tests or searching.",
+      "idea": "Keep the frontier model in charge, built on Claude Code's own loop and subagents, but send focused chores to subagents running a small model on your own hardware. Nothing is trained, and a short instruction says what to delegate.",
+      "result": "With GPT-6.1-Sol and a 27B local model: same tasks solved on SWE-bench Verified (46), Pro (63) and DeepSWE (29) at 44%, 37% and 33% of the frontier cost; 663 of 694 search questions at 41%. A 2B laptop model also cut coding cost. Slower: median DeepSWE task 38 minutes against 25.",
+      "useIt": "Point read-only exploration and test-running subagents at a local model and keep the main agent on the frontier model. Measure cost and time on a few of your own tasks first.",
+      "maturity": "code",
+      "forYou": "Claude Code subagents can already use a different model; an Explore-style subagent on a local model for the Unreal codebase is a cheap experiment.",
+      "links": [
+        {
+          "label": "arXiv 2611.33098",
+          "url": "https://arxiv.org/abs/2611.33098"
+        },
+        {
+          "label": "Code (castorini/delegent)",
+          "url": "https://github.com/castorini/delegent"
+        }
+      ]
+    },
+    {
+      "id": "detective-npcs",
+      "lane": "gamedev",
+      "kind": "thesis",
+      "title": "A centrally orchestrated, role-specialised architecture for open-ended detective NPC interaction",
+      "headline": "Keep the case facts in game code and let the LLM only talk: detective NPCs got far more consistent",
+      "authors": "Hexiang Zhang (University of Vienna)",
+      "where": "Master's thesis, University of Vienna",
+      "date": "2026-11-23",
+      "problem": "LLM-driven characters in a mystery game contradict themselves, reveal clues too early or let players skip the investigation.",
+      "idea": "A central orchestrator keeps an authoritative case and session state outside the model, calls separate role prompts on the same model, and applies fixed rules for which clues are available and what an accusation resolves to.",
+      "result": "In a 12-person within-subject study against a single all-in-one LLM, narrative consistency rose from 2.53 to 3.72 and information control from 2.14 to 3.75 on a 4-point scale; open-endedness stayed similar (3.47 against 3.75). Small sample.",
+      "useIt": "For any LLM character, hold the truth (who knows what, which clues are found, win conditions) in plain game state, pass only the slice that character may reveal, and let rules decide progression.",
+      "maturity": "prototype",
+      "forYou": "The same split suits the action RPG's quest givers: a gameplay tag container as the authoritative state, with the model only phrasing what the tags allow.",
+      "links": [
+        {
+          "label": "Thesis (DOI)",
+          "url": "https://doi.org/10.25365/thesis.82348"
+        },
+        {
+          "label": "u:theses record",
+          "url": "https://utheses.univie.ac.at/detail/83324"
+        }
+      ]
+    }
+  ],
+  "note": "A quiet holiday weekend. Reddit and several news feeds refused the sweep, and X gave nothing verifiable; Valve's Black Friday post would not render, so Steam's sale timing was left out."
+}

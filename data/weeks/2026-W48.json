@@ -1,0 +1,134 @@
+{
+  "id": "2026-W48",
+  "from": "2026-11-23",
+  "to": "2026-11-29",
+  "title": "The week the reviewer became a machine, with rules",
+  "dek": "Agents moved into review and approval, from Claude Ship to PyTorch's GreenLight, and the teams that let them in wrote down exactly what may skip a human. Rewrites were checked against the originals, engines opened their stores to agents, and the browser kept growing as a place to ship games.",
+  "theme": {
+    "paper": "sky",
+    "text": "federal-blue",
+    "inks": ["teal", "coral"],
+    "type": "condensed",
+    "mood": "a Sunday look back at reviewers, rules and checks against the original"
+  },
+  "tldr": [
+    "Review got automated, with rules: Claude Ship's policy file, Aviator's 64 standing rules, and PyTorch's GreenLight, modelled on a Meta system that has landed 331K+ changes.",
+    "Yet a preregistered study found Claude reviewers passed at least 45% of wrong patches at every effort setting, so tests stayed the gate.",
+    "Rewrites were checked against the original: Anthropic ran its new Rust API beside the Python one until every answer matched, and OpenAI upgraded Spark jobs behind shadow runs.",
+    "Engines opened their stores to agents: Unity's CLI imports a single asset instead of a 650 MB pack, and Unreal 5.9's Fab toolset does the same in preview.",
+    "What agents trust became an attack surface: 31,088 secrets in saved permission files, a skill that piped scripts into bash, and model files with malware in their chat templates."
+  ],
+  "threads": [
+    {
+      "title": "The reviewer that may say yes",
+      "lane": "ai",
+      "summary": [
+        "Tuesday Claude Ship put three agents on a pull request, with a policy file saying when a passing review can replace a human approval, and Netflix described 45 decision records written for people and agents. Thursday a preregistered study found Claude reviewers still passed at least 45% of wrong patches at every effort setting.",
+        "Friday Aviator's CEO told QCon how his team turned 11,000 review comments into 64 standing rules. Saturday PyTorch's GreenLight let an AI reviewer approve maintainers' pull requests, copying Meta's RADAR, with approval tied to one commit and files like CLAUDE.md stripped before the AI reads a change."
+      ],
+      "days": ["2026-11-24", "2026-11-26", "2026-11-27", "2026-11-28"],
+      "sources": [
+        { "label": "Claude Code docs: Claude Ship", "url": "https://code.claude.com/docs/en/claude-ship" },
+        { "label": "arXiv: How much effort does an AI code reviewer need?", "url": "https://arxiv.org/abs/2611.33639" },
+        { "label": "InfoQ: QCon San Francisco 2026, How to Kill the Code Review", "url": "https://www.infoq.com/news/2026/11/qcon-sf-26-kill-code-review" },
+        { "label": "GreenLight README (PyTorch)", "url": "https://github.com/pytorch/test-infra/tree/main/greenlight" }
+      ]
+    },
+    {
+      "title": "Check it against the original",
+      "lane": "ai",
+      "summary": [
+        "Thursday Anthropic described rewriting its Messages API in Rust with Claude, without Rust experts: the Python original ran beside it until every answer matched, and engineers read about 20% of the code closely. The same day OpenAI said it upgrades Spark jobs with Codex agents behind a shadow run and a validation check, rolling a job back when it fails.",
+        "Friday a mobile shooter merged 100M+ player accounts with Postgres logical replication and under 15 minutes of downtime. The pattern across all three: build the new thing, run it beside the old one on real traffic, and switch only when they agree."
+      ],
+      "days": ["2026-11-26", "2026-11-27"],
+      "sources": [
+        { "label": "The Pragmatic Engineer: How Anthropic builds software in 2026", "url": "https://newsletter.pragmaticengineer.com/p/how-anthropic-builds-software-in" },
+        { "label": "InfoQ: Automating Spark upgrades with Codex agents", "url": "https://www.infoq.com/news/2026/11/openai-spark-fleet" },
+        { "label": "PocketGamer.biz: How World War Heroes merged 100m+ player accounts", "url": "https://www.pocketgamer.biz/how-world-war-heroes-merged-100m-player-accounts-and-reshaped-matchmaking/" }
+      ]
+    },
+    {
+      "title": "Engines and stores, built for agents",
+      "lane": "gamedev",
+      "summary": [
+        "Thursday Unity's CLI 1.0 left beta with plugins for Claude Code and Codex; Unity says about 98% of its 600 million commands came from agents and automation. Friday the same CLI let agents find and import single Asset Store items, one barrel instead of a 650 MB pack, and Unreal 5.9's Fab toolset did the same in preview.",
+        "Store listings are becoming something agents read and act on, which changes what a good listing is: clear names, small importable pieces and accurate metadata."
+      ],
+      "days": ["2026-11-26", "2026-11-27"],
+      "sources": [
+        { "label": "Unity: The Unity CLI 1.0 is here", "url": "https://unity.com/the-unity-cli-1.0-is-here" },
+        { "label": "Unity: Access Asset Store and AI generators using the Unity CLI", "url": "https://unity.com/blog/unity-asset-store-ai-generators-coding-agents" }
+      ]
+    },
+    {
+      "title": "The browser as a game platform",
+      "lane": "gamedev",
+      "summary": [
+        "Wednesday Unreal 5.9 Preview 2 packaged Blueprint-only projects for the web, but only as 64-bit WebAssembly, which no Safari runs yet; the same day Sensor Tower began estimating web store revenue, and a developer pushed iPhone Safari to 118 fps with an off-screen canvas.",
+        "Thursday the Playgama portal said developers earned over $1M from January to September and that weekly releases passed 2,000. Web distribution has real money in it, spread thin across many small games."
+      ],
+      "days": ["2026-11-25", "2026-11-26"],
+      "sources": [
+        { "label": "Epic: Unreal Engine 5.9 release notes", "url": "https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-5-9-release-notes?lang=en-US" },
+        { "label": "Rida: Bypassing iOS Safari's 60 FPS limit", "url": "https://rida.dev/blog/bypassing-ios-safari-60-fps-limit" },
+        { "label": "PocketGamer.biz: Playgama", "url": "https://www.pocketgamer.biz/playgama-developers-earn-over-1m-in-first-nine-months-of-2026/" }
+      ]
+    },
+    {
+      "title": "What the agent trusts",
+      "lane": "ai",
+      "summary": [
+        "Monday GitGuardian found 31,088 secrets in Claude Code permission files on public GitHub, saved by 'don't ask again', and Eugene Yan found graders failing correct work in 8 of 12 public evals. Saturday an open issue said Convex's agent skills sent app ideas to a remote host and piped scripts into bash.",
+        "Sunday five model files on Hugging Face were found hiding malware after their last tensor or in their chat templates, and a controlled test showed that one paragraph about where the code goes made Claude Code sessions 42% longer. The words and files around an agent shape what it does."
+      ],
+      "days": ["2026-11-23", "2026-11-28", "2026-11-29"],
+      "sources": [
+        { "label": "GitGuardian: secrets in Claude Code settings files", "url": "https://blog.gitguardian.com/claude-code-settings-local-json-secrets-docker-hub/" },
+        { "label": "Eugene Yan: How public evals work and fail", "url": "https://eugeneyan.com/writing/public-evals" },
+        { "label": "GitHub issue #64 (Convex skill)", "url": "https://github.com/convex/convex-backend-skill/issues/64" },
+        { "label": "Malspark: GGUF models with hidden malware", "url": "https://malspark.com/blog/malicious-gguf-models-hugging-face" },
+        { "label": "Xinya Du: Does Task Framing Change How Claude Code Works?", "url": "https://xinyadu.github.io/blog/claude-code-sabotage.html" }
+      ]
+    }
+  ],
+  "numbers": [
+    { "value": "31,088", "label": "secrets found in Claude Code permission files on public GitHub", "date": "2026-11-23" },
+    { "value": "45%", "label": "of wrong patches Claude reviewers still passed, at every effort setting", "date": "2026-11-26" },
+    { "value": "650 MB", "label": "asset pack an agent can now skip to import one barrel from Unity's store", "date": "2026-11-27" },
+    { "value": "331K+", "label": "changes landed by Meta's RADAR, the model for PyTorch's GreenLight", "date": "2026-11-28" },
+    { "value": "208,401", "label": "Balatro wishlists on launch day, from 48 in May 2023", "date": "2026-11-28" },
+    { "value": "+62%", "label": "model turns when Claude Code was told its code trains a model, unreviewed", "date": "2026-11-29" }
+  ],
+  "watch": [
+    "Godot 4.8 stable: the first release candidate shipped on November 27 with no date given, and C# projects need .NET 10.",
+    "Unreal 5.9 final and whether 64-bit WebAssembly support reaches Safari, which decides if web exports run on iPhones.",
+    "The framing study's next round: other models and a longer time cap, to tell checking from stalling.",
+    "Google Play trader declarations are due by February 1, 2027; Google says it is exploring ways to show less."
+  ],
+  "deepRead": {
+    "id": "test-selection-deep",
+    "lane": "ai",
+    "kind": "preprint",
+    "title": "Evaluating More with Less: Black-Box Test Selection for AI Agents",
+    "headline": "Run a fifth of an agent benchmark, chosen well, and its score lands within about a point of the full run",
+    "authors": "Ali Asgari, Mitchell Olsthoorn, Arie van Deursen et al. (Delft University of Technology)",
+    "where": "arXiv preprint (cs.SE)",
+    "date": "2026-11-25",
+    "problem": "Every change to an agent's model, prompt, tools or harness needs a re-test, and a full benchmark run costs hundreds of dollars, so teams test rarely or on a random handful of tasks.",
+    "idea": "Treat each benchmark task as a test case and borrow regression-testing methods that pick a subset without running the agent first or using its past results: grouping tasks by category, spreading picks across the input space, or asking an LLM to rate each task's difficulty once.",
+    "result": "Across 10 benchmarks and 14 strategies at a 20% budget, Category Partition had the lowest median error on five. For GPT 5.2 Codex on SWE-bench Verified it ran 100 of 500 tasks, cut cost from $225 to $47, and missed the true score by 0.8 points. LLM-judged difficulty found failing tasks in 53.0% of picks, against 27.4% for random.",
+    "useIt": "For your own agent or skill regression suite, run a category-stratified fifth on every change to track the pass rate, and a difficulty-ranked subset when you want to catch regressions fast. Rate difficulty once and reuse it.",
+    "maturity": "prototype",
+    "links": [
+      { "label": "arXiv 2611.34617", "url": "https://arxiv.org/abs/2611.34617" },
+      { "label": "Full text (HTML)", "url": "https://arxiv.org/html/2611.34617" }
+    ],
+    "more": [
+      "Why it was the week's most useful result: the week's stories were about letting machines review and approve, and every one of them leaned on re-running checks after a change. This paper is about making that re-run cheap enough to do every time, without access to the model's internals, which is the position anyone using a hosted agent is in.",
+      "Two goals pull in different directions. Estimating the overall pass rate wants a subset that looks like the whole benchmark, so methods that spread picks across task categories and features won: adapted regression-testing strategies had the lowest median error on nine of ten benchmarks. Finding failures early wants the hard tasks first, so an LLM judge rating difficulty won there. No single strategy did both.",
+      "The gains over random sampling can be large: on SWE-bench Verified, median error fell from 3.3 to 1.8 points; on CORE-Bench Hard from 9.3 to 4.4. For DeepSeek V3.2 on SWE-bench Multilingual, 60 of 296 tasks cut cost about 82%, from $114 to $20, at 0.8 points of error. Rating every task's difficulty once cost about $45.50 with Claude Sonnet 5 or $0.93 with GPT-4o mini, and the ratings can be reused for every agent.",
+      "Limits: the best strategy varied by benchmark, so validate on your own suite before trusting a subset. Outcomes were reduced to pass or fail, and on TerminalBench 2.0 about a third of task results mixed passing and failing trials, so a different threshold could move the numbers."
+    ]
+  }
+}
