@@ -8,6 +8,15 @@ entries under "Folded in".
 
 ## New
 
+- #13 More like: forma: a tiny headless 3D modeler built for agents (2026-12-03)
+  direction: more
+  issue: 2026-12-03
+  block: forma
+  format: spark
+  lane: both
+  
+  Optional note (what exactly, and why):
+
 
 ## Folded in
 
