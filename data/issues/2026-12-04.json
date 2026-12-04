@@ -1,0 +1,1133 @@
+{
+  "date": "2026-12-04",
+  "number": 52,
+  "title": "The program around the model sets the bill, not the score",
+  "dek": "Berkeley measured coding-agent harnesses with the model held still: success barely moved, cost did. Also: Godot's console tools go free, Xbox drops concept approval, and bots that balance a board game.",
+  "theme": {
+    "inks": [
+      "green",
+      "yellow"
+    ],
+    "paper": "sky",
+    "text": "federal-blue",
+    "type": "wide",
+    "mood": "a Friday about overhead: what agents carry, and what ships"
+  },
+  "tldr": [
+    {
+      "text": "**Same model, different harness: success moved about two points, cost about 1.5x.** Unused tool definitions alone were 31% of one agent's bill.",
+      "lane": "ai"
+    },
+    {
+      "text": "Capping tool output at 2,000 tokens cut cost 14% to 26% for free; extra subagents and early compaction cost more and solved nothing extra.",
+      "lane": "ai"
+    },
+    {
+      "text": "Godot's console porting tech moves to its nonprofit foundation and is due free for licensed developers in 2027.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "Xbox drops up-front concept approval and lets a retail console act as a dev kit; on Steam, 83% of November releases never had ten players at once.",
+      "lane": "gamedev"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "harness-tax",
+      "format": "hero",
+      "variant": "split",
+      "lane": "ai",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "title": "The harness changes an agent's bill far more than its score",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Berkeley researchers ran the same AI models inside three coding-agent programs. Which program you use barely changed how often tasks got solved, but it changed the cost a lot, mostly from text resent on every step.",
+      "background": "Claude Code, Codex and Pi are coding agents: programs that wrap a model with tools (read a file, run a command) and keep asking it what to do next.",
+      "takeaway": "For a fixed model, the wrapper moves success by about two points but cost by about 1.5 times. Most of the extra cost is tool definitions and history sent again with every call, including tools the model never uses.",
+      "body": [
+        "The study, posted December 3 by a UC Berkeley team that includes Ion Stoica and Matei Zaharia, ran eight models through three harnesses (Claude Code, Codex and Pi) on four benchmarks. Across models in one harness, success rates spread by about 16 points. Across harnesses with one model, they varied by a standard deviation of only 1.8 points, while cost varied about 1.5 times.",
+        "The authors call the gap the **harness tax**. Its median across 36 like-for-like comparisons was 1.33x; the worst was 5.1x. On Terminal-Bench 4.0, Claude Code cost 2.1 times as much as Pi with Claude Fable 5, with no statistically detectable difference in success. Pi has four tools: read, write, edit and bash. It sat on the cost and success frontier on every benchmark.",
+        "Where the money goes: on that benchmark, Claude Code's first call carried about 32,000 input tokens, mostly tool definitions, for a task of about 600 tokens. On SWE-bench Lite, 18 of its 23 tools were never called in any run, yet their definitions made up 31% of its cost."
+      ],
+      "diagram": {
+        "layout": "layers",
+        "nodes": [
+          {
+            "label": "Tool definitions",
+            "note": "Every tool's description, sent each call, used or not",
+            "key": true
+          },
+          {
+            "label": "Instructions",
+            "note": "The harness's system prompt"
+          },
+          {
+            "label": "History",
+            "note": "Every earlier step, growing as the run goes on"
+          },
+          {
+            "label": "The task",
+            "note": "About 600 tokens in the Terminal-Bench 4.0 example"
+          }
+        ],
+        "caption": "What one model call carries. In the study, the top layers, not the task, drove most of the extra cost."
+      },
+      "stat": {
+        "value": "2.1x",
+        "label": "Claude Code's cost vs a four-tool harness, same model, no detectable success gap"
+      },
+      "why": "If you pay per token for agent work, trimming the tools and instructions your agent carries is a cheaper lever than switching models, and the paper shows which trims were free.",
+      "forYou": "Count the MCP servers and tool definitions loaded in your daily Claude Code sessions and long-running routines; each unused one is resent on every call. Pair it with today's lab paper on minimal patches.",
+      "terms": [
+        {
+          "term": "harness",
+          "def": "The program wrapped around a model that gives it tools, instructions and memory, and runs the loop of asking it what to do next."
+        },
+        {
+          "term": "Terminal-Bench",
+          "def": "A benchmark of practical tasks an agent must finish inside a real command-line environment."
+        },
+        {
+          "term": "SWE-bench Lite",
+          "def": "A benchmark of real bug fixes taken from open-source Python projects, each checked by the project's own tests."
+        },
+        {
+          "term": "tokens",
+          "def": "The small chunks of text a model reads and writes; providers bill by the token."
+        },
+        {
+          "term": "frontier",
+          "def": "The set of options where you cannot get cheaper without getting worse, or better without paying more."
+        }
+      ],
+      "deep": [
+        "Models included Claude Fable 5, Claude Opus 4.8, GPT-5.6 Luna and Sol, among eight. Benchmarks: SWE-bench Lite, Terminal-Bench 2.0 and 4.0, and Terminal-Bench Science 0.1. The worst harness tax (5.1x) was GPT-5.6 Luna on SWE-bench Lite, Claude Code vs Pi, with a success gap of 2.2 points.",
+        "On Terminal-Bench 4.0 with Fable 5, accumulated context made up 51% of Claude Code's extra cost and new output another 25%. Only two same-model success gaps were statistically detectable on the terminal benchmarks (one was Opus 4.8, Codex vs Pi, +17.5 points), and neither survived a correction for multiple comparisons."
+      ],
+      "sources": [
+        {
+          "label": "arXiv: HarnessTax (Pan et al., UC Berkeley)",
+          "url": "https://arxiv.org/abs/2612.05657"
+        },
+        {
+          "label": "Full text with ablations",
+          "url": "https://arxiv.org/html/2612.05657"
+        }
+      ]
+    },
+    {
+      "id": "harness-knobs",
+      "format": "compare",
+      "lane": "ai",
+      "importance": 2,
+      "size": "full",
+      "ink": "b",
+      "texture": "halftone",
+      "title": "Five harness knobs, turned one at a time",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "The same study changed one part of a harness at a time. Capping tool output saved money for free; adding helper agents or compacting early cost more and solved nothing extra.",
+      "intro": "Each row changes one setting and keeps the model fixed. Figures from the HarnessTax paper; 'no change' means no statistically detectable difference.",
+      "left": "What it did to cost",
+      "right": "What it did to success",
+      "rows": [
+        {
+          "aspect": "Subagents on (Codex)",
+          "left": "3.0x on Terminal-Bench 2.0; 14.2x on a science set with about 61 subagents a run",
+          "right": "No change"
+        },
+        {
+          "aspect": "Cap tool output at 2,000 tokens",
+          "left": "14% to 26% cheaper",
+          "right": "No change"
+        },
+        {
+          "aspect": "Shorter tool descriptions",
+          "left": "492 fewer tokens on the first call; total cost flat",
+          "right": "No change"
+        },
+        {
+          "aspect": "Compact earlier (167K down to 64.8K tokens)",
+          "left": "1.47x to 1.70x more; runs about 1.6x longer",
+          "right": "13% to 24% lower at 64.8K"
+        },
+        {
+          "aspect": "Never compact (1M token context window)",
+          "left": "No change",
+          "right": "No change"
+        }
+      ],
+      "verdict": "Cap long tool output, keep helper agents for work that truly splits, and leave compaction thresholds alone.",
+      "why": "These are settings you can change today in most agent tools, and the study measured them with the model held still, which most advice does not.",
+      "forYou": "Your routines lean on subagents; check which steps really run in parallel. A PostToolUse hook that trims long command output is the cheapest experiment here.",
+      "terms": [
+        {
+          "term": "subagents",
+          "def": "Helper agents the main agent starts to handle part of a task, each with its own conversation."
+        },
+        {
+          "term": "compaction",
+          "def": "Squeezing a long conversation into a shorter summary so it fits in the model's context window."
+        },
+        {
+          "term": "context window",
+          "def": "The most text a model can take in at once, counted in tokens."
+        }
+      ],
+      "deep": [
+        "Subagent figures: Terminal-Bench 2.0 at high effort, about 3 subagents a run, success 60.0% vs 63.3%. Terminal-Bench Science 0.1 at max effort, 60.8 subagents a run, success 26.7% to 31.1%. The output cap shortened outputs in 107 of 180 runs. The compaction runs used Claude Code with Opus 5.5 on 15 Terminal-Bench 4.0 tasks; cost rose detectably at 100.8K and success fell detectably at 64.8K."
+      ],
+      "sources": [
+        {
+          "label": "HarnessTax full text",
+          "url": "https://arxiv.org/html/2612.05657"
+        }
+      ]
+    },
+    {
+      "id": "ext-policies",
+      "format": "concept",
+      "lane": "ai",
+      "importance": 3,
+      "size": "wide",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Let the agent write its own harness rules, then prove them before they load",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "A UT Austin team lets an agent write small rules for when to compress its memory or how much to spend, but a checker must prove each rule is safe before the harness will run it.",
+      "plain": "The harness keeps the controls; the agent only writes short policies in a tiny language, and a solver proves each one obeys the operator's rules first.",
+      "body": [
+        "Their system, ext, borrows an idea from eBPF in Linux: untrusted code may tune the kernel only after a verifier accepts it. Policies are loop-free Python with no file, network or state access. The Z3 solver checks each against the rules in about 24 ms and hands back a counterexample when it fails.",
+        "It runs with unmodified Claude Code through its PreCompact, PostToolUse and Stop hooks, plus a local proxy that counts tokens and enforces a spending cap. The warning case: when agents wrote seven $0.50 spending guards for another system, all seven passed its own check and all failed real enforcement tests. Code is not released yet."
+      ],
+      "points": [
+        "Giving the agent memory tools and a live context meter dropped success from 92% to 52%: it rushed to submit.",
+        "Zero rule violations across 556 audited runs and 13,717 model requests.",
+        "Highest reasoning effort cost up to 5.9x the cheapest level that solved the same task."
+      ],
+      "why": "As agents run longer and unattended, the safe split is clear: let the model tune the knobs, never the guardrails, and check its tuning by machine.",
+      "forYou": "You already use these exact hooks. A spending cap enforced outside the agent, rather than a rule in the prompt, is worth copying for long routines.",
+      "terms": [
+        {
+          "term": "eBPF",
+          "def": "A Linux feature that lets small programs run inside the operating system kernel after a checker proves they are safe."
+        },
+        {
+          "term": "Z3",
+          "def": "A solver from Microsoft Research that can prove whether a logical statement holds for every possible input."
+        },
+        {
+          "term": "hooks",
+          "def": "Points where an agent tool runs your own script, such as before compaction or after each tool call."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Wang and Akella (UT Austin): Agent harnesses need their eBPF",
+          "url": "https://ut-infraai.github.io/2026/12/01/agent-harnesses-need-their-ebpf"
+        }
+      ]
+    },
+    {
+      "id": "ext-numbers",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "flat",
+      "title": "One verified policy, same cost, more solved",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "A single reusable rule written by the agent and checked by ext lifted Opus from 14 to 22 solved coding tasks out of 27, at about the same cost.",
+      "stats": [
+        {
+          "value": "22/27",
+          "label": "coding tasks solved by Opus with one ext policy, up from 14/27, at 0.99x the cost"
+        },
+        {
+          "value": "199/204",
+          "label": "incident checks passed by Sonnet 4.6 with ext; plain Claude Code scored 0/204"
+        }
+      ],
+      "body": [
+        "The 0/204 came from compaction thrashing at a 200K window: the run kept summarising and lost its work. All figures are from the authors' own runs."
+      ],
+      "why": "Most of the gains came from deciding when to compact, which is a policy, not a model, problem.",
+      "terms": [
+        {
+          "term": "compaction",
+          "def": "Squeezing a long conversation into a shorter summary so it fits in the model's context window."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Agent harnesses need their eBPF",
+          "url": "https://ut-infraai.github.io/2026/12/01/agent-harnesses-need-their-ebpf"
+        }
+      ]
+    },
+    {
+      "id": "godot-consoles",
+      "format": "spotlight",
+      "lane": "gamedev",
+      "importance": 2,
+      "size": "half",
+      "ink": "a",
+      "texture": "halftone",
+      "title": "Godot's console porting tools are becoming free",
+      "kind": "news",
+      "level": "everyone",
+      "gist": "W4 Games gave the Godot Foundation its paid console porting technology. From 2027 the nonprofit plans to hand it free to any developer the console makers have approved.",
+      "background": "Godot is a free, open-source game engine; until now, shipping a Godot game on consoles meant paying a porting company such as W4.",
+      "name": "Godot console porting",
+      "what": "W4 Games' console middleware, now owned by the Godot Foundation",
+      "body": [
+        "The donation covers source, tooling and infrastructure. W4 says it put millions of dollars and five years into it, and that it has already carried dozens of Godot games to consoles. The Foundation will publish the source of its export templates under the MIT license, except parts under other licenses; the middleware itself stays limited to developers licensed by each console maker. W4 stays on as the recommended paid support partner."
+      ],
+      "facts": [
+        {
+          "k": "Rollout",
+          "v": "Sometime in 2027"
+        },
+        {
+          "k": "First targets",
+          "v": "PlayStation 5 and Xbox Series X|S; Switch in progress"
+        },
+        {
+          "k": "Price",
+          "v": "Free to console-licensed developers"
+        }
+      ],
+      "why": "The last paid step between a free engine and the big consoles is going away, which changes the cost of a console port for any small Godot team.",
+      "forYou": "Not your engine, but it sharpens the competition for small studios choosing an engine for console games.",
+      "terms": [
+        {
+          "term": "middleware",
+          "def": "Software from a third party that sits between your game and a platform and handles one job, here talking to console hardware."
+        },
+        {
+          "term": "export templates",
+          "def": "Prebuilt copies of the engine for each platform that Godot packs your game into."
+        },
+        {
+          "term": "MIT license",
+          "def": "A short open-source license that lets anyone use, change and sell the code if they keep the notice."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Godot Foundation announcement",
+          "url": "https://godotengine.org/article/godot-foundation-receives-donation-of-console-porting-technology-from-w4-games/"
+        }
+      ]
+    },
+    {
+      "id": "xbox-devkit",
+      "format": "list",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Xbox drops concept approval and lets a store-bought console act as a dev kit",
+      "kind": "news",
+      "level": "everyone",
+      "gist": "Microsoft listed a dozen changes to get games onto Xbox faster. The two that matter most to small teams: no approval of your idea up front, and no special hardware to start.",
+      "intro": "From Xbox's 'Making it easier to build and ship games on Xbox' post, as listed by Game Developer on December 3.",
+      "items": [
+        {
+          "title": "Retail console as dev kit",
+          "text": "A normal Xbox from a shop can be used to develop and test. The requirements are in Xbox's own documentation, not in the announcement."
+        },
+        {
+          "title": "No concept approval",
+          "text": "The step where Xbox signed off on a game idea before development is gone; the review process before release is being reworked too."
+        },
+        {
+          "title": "Private playtests",
+          "text": "Playtest gathers feedback on private builds, with single-use codes to hand to reviewers."
+        },
+        {
+          "title": "Setup and graphics",
+          "text": "A new command-line tool automates setup; AMD's FSR 4.1.2 and FSR Lite upscalers are available, and precompiled shaders work on Xbox PC."
+        }
+      ],
+      "why": "Console development used to start with an application and a hardware loan; for a small studio it now starts with an account and a console.",
+      "forYou": "If the action RPG ever targets Xbox, a retail console is now enough to test a UE5 build early instead of waiting on a kit.",
+      "terms": [
+        {
+          "term": "dev kit",
+          "def": "Special console hardware for running and debugging unreleased builds."
+        },
+        {
+          "term": "FSR",
+          "def": "AMD's upscaler: renders a game at lower resolution and sharpens it up to full size to save performance."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Game Developer: Xbox outlines new developer initiatives",
+          "url": "https://www.gamedeveloper.com/console/xbox-outlines-new-developer-initiatives-including-an-overhauled-review-process"
+        },
+        {
+          "label": "GameFromScratch: Convert any Xbox to a devkit",
+          "url": "https://gamefromscratch.com/xbox-convert-any-xbox-to-devkit"
+        }
+      ]
+    },
+    {
+      "id": "greak-coop",
+      "format": "concept",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "wide",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Greak 2 treats single player as a co-op session with one person in it",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "The team behind Greak 2 built solo, couch co-op and online co-op on one code path, so no feature needs a separate single-player version.",
+      "plain": "Solo play is just a multiplayer session with one active player, so every mode runs the same game logic.",
+      "body": [
+        "Navegante's write-up on Unity's blog lays out the rules. The host owns the state of both characters; each player owns only their own input, and client-side prediction lets each player move without waiting for the host. Game state lives in networked variables changed by the simulation; remote calls are kept for UI. Simulation code runs in a fixed network tick, and animation, particles and sound run locally per machine.",
+        "The team's definition of done: a feature works in solo, local and online, or it is not finished. On Switch the networking layer turned out to be the CPU bottleneck; culling objects by distance to both characters raised frame rate by nearly 50% in some levels, by the studio's count."
+      ],
+      "image": {
+        "src": "img/2026-12-04/greak2-2.webp",
+        "alt": "Greak 2 screenshot: two small hooded characters on separate ledges of a dark green ruin, one standing on a glowing purple platform, with a spiky creature nearby.",
+        "credit": "Navegante, Team17 (Steam)",
+        "creditUrl": "https://store.steampowered.com/app/4216840/",
+        "fit": "cover"
+      },
+      "why": "Building single player as the one-player case of multiplayer removes a whole class of bugs that only show up in one mode, and keeps co-op from being bolted on late.",
+      "forYou": "The same split (authoritative simulation in a fixed tick, presentation local) is what makes UE5 replication painless; worth stating in plugin docs for combat and interaction.",
+      "terms": [
+        {
+          "term": "host",
+          "def": "The player's machine that runs the authoritative copy of the game for everyone."
+        },
+        {
+          "term": "client-side prediction",
+          "def": "Moving your own character right away and correcting later if the host disagrees, so controls never feel delayed."
+        },
+        {
+          "term": "culling",
+          "def": "Switching off objects the players cannot see, so the game does less work."
+        }
+      ],
+      "deep": [
+        "Netcode is Photon Fusion in a host and client topology. Logic that touches networked state runs in `FixedUpdateNetwork()` on a `NetworkBehaviour`; visuals run in `Update()` or `Render()`. Root motion is baked at edit time and applied in the simulation, while the in-place animation plays locally. Timeline cutscenes play on each client; a networked manager only says when one starts and ends."
+      ],
+      "sources": [
+        {
+          "label": "Unity blog: Designing Greak 2 for solo, local and online co-op",
+          "url": "https://unity.com/blog/greak-2-unity-solo-local-online-co-op"
+        }
+      ]
+    },
+    {
+      "id": "steam-ten-players",
+      "format": "stat",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Most of November's Steam releases never had ten people playing at once",
+      "kind": "trend",
+      "level": "everyone",
+      "gist": "Of 11,127 games, demos and add-ons released on Steam in November, only 1,925 ever passed ten players at the same moment.",
+      "stats": [
+        {
+          "value": "83%",
+          "label": "of November releases never passed 10 concurrent players (Alinea Analytics)"
+        },
+        {
+          "value": "1,925",
+          "label": "of 11,127 releases did"
+        },
+        {
+          "value": "74k+",
+          "label": "Steam releases so far in 2026, games, demos and DLC (Alinea estimate)"
+        }
+      ],
+      "body": [
+        "The count mixes games, demos and DLC, and concurrent players are not sales: a short single-player game can sell well and never show a crowd."
+      ],
+      "why": "A launch day with no audience is now the normal case on Steam, so the audience has to be built before release.",
+      "forYou": "Same lesson as the wishlist Learn on Dec 2: plan the RPG's page and demo months ahead.",
+      "terms": [
+        {
+          "term": "concurrent players",
+          "def": "How many people are playing a game at the same moment."
+        },
+        {
+          "term": "DLC",
+          "def": "Downloadable content: paid or free add-ons sold separately from a game."
+        }
+      ],
+      "sources": [
+        {
+          "label": "80 Level, citing Alinea Analytics via VGC",
+          "url": "https://80.lv/articles/steam-discoverability-crisis-over-80-of-new-releases-never-pass-10-concurrent-players"
+        }
+      ]
+    },
+    {
+      "id": "pillowfort",
+      "format": "spotlight",
+      "lane": "both",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Google's Pillowfort: pause the game, circle the problem, ask for the fix",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "Google Labs released an experiment that builds small 2D and 3D games in the browser from an idea or a sketch, and takes feedback as marks drawn on a paused game.",
+      "background": "Google Labs is Google's public test bench for early AI products; Pillowfort follows Google Playground, another game experiment, by a few weeks.",
+      "name": "Pillowfort",
+      "what": "An experimental AI game builder from Google Labs",
+      "body": [
+        "You play the game, pause it, and circle, sketch or pin a comment on the screen, then ask for the change in chat. The product lead says it targets two complaints: hours of boilerplate before an idea can be tested, and text-only generators that break working parts when asked for a tweak. Games share as a link or export as a ZIP. No quality results were shown."
+      ],
+      "facts": [
+        {
+          "k": "Model",
+          "v": "Gemini 4 based, per Game Developer"
+        },
+        {
+          "k": "Output",
+          "v": "Browser link or ZIP export"
+        },
+        {
+          "k": "Data",
+          "v": "Google says uploads are not used for training"
+        }
+      ],
+      "tryIt": "labs.google/pillowfort",
+      "why": "Pointing at the broken thing on a frozen frame is a better feedback channel than describing it in words, and any AI tool for game prototypes could copy it.",
+      "forYou": "The pause and annotate loop is a pattern to try for three.js prototypes with Claude: screenshot, mark up, then ask.",
+      "terms": [
+        {
+          "term": "boilerplate",
+          "def": "Routine setup code you must write before the interesting part works."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Game Developer: Google unveils Pillowfort",
+          "url": "https://www.gamedeveloper.com/pc/google-unveils-another-experimental-ai-game-dev-tool-called-pillowfort"
+        },
+        {
+          "label": "Google Labs: Pillowfort",
+          "url": "https://labs.google/pillowfort"
+        }
+      ]
+    },
+    {
+      "id": "ai-sdk-steer",
+      "format": "code",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "title": "AI SDK 7.1 lets you correct an agent while it is still running",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "Vercel's TypeScript toolkit for AI apps added a way to send a correction into an agent mid-turn, or queue a follow-up, instead of stopping and starting over.",
+      "intro": "From Vercel's AI SDK 7.1 post. `steer()` lands during the current turn; `queue()` waits until it ends.",
+      "lang": "typescript",
+      "code": "import {\n  experimental_createSteering,\n  isStepCount, streamText,\n} from 'ai';\n\nconst steering =\n  experimental_createSteering();\n\nconst result = streamText({\n  model: 'openai/gpt-6.2-astra',\n  tools: { weather },\n  stopWhen: isStepCount(10),\n  prompt: 'What is the weather in Paris?',\n  experimental_steering: steering,\n});\n\nawait steering.steer('I meant Paris, Texas.');\nsteering.queue('Then compare it with Austin.');",
+      "explain": [
+        "The release also adds `streamRetries`, which reruns only the failed model step after a provider error, and `toolCallConcurrency: 1` to run tool calls in the order the model wrote them."
+      ],
+      "why": "Agents in products need a way for users to say 'no, not that' without losing the work so far; this makes it a few lines.",
+      "forYou": "Fits the Node and React SaaS stack directly; steering is the missing piece for a chat agent users can interrupt.",
+      "terms": [
+        {
+          "term": "streamText",
+          "def": "The AI SDK function that calls a model and streams its answer back piece by piece."
+        }
+      ],
+      "deep": [
+        "Also in 7.1: harness adapters for Cline, Cursor, GitHub Copilot, Grok Build and fx; provider-independent bash and web fetch tools; tool search; a code mode that runs model-written JavaScript in a QuickJS sandbox; and durable `WorkflowAgent` runs with one OpenTelemetry trace each. The steering and queue lines in the post use a longer follow-up prompt."
+      ],
+      "sources": [
+        {
+          "label": "Vercel: AI SDK 7.1",
+          "url": "https://vercel.com/blog/ai-sdk-7-1"
+        }
+      ]
+    },
+    {
+      "id": "open-weight-lag",
+      "format": "chart",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Open models trail the best closed ones by two to six months",
+      "kind": "trend",
+      "level": "everyone",
+      "gist": "Sebastian Raschka measured how many days passed between a closed model reaching a score and an open-weight model matching it. Recent gaps run from 64 to 175 days.",
+      "intro": "Days between the first public closed model reaching a score and the open-weight release that matched it, on the Artificial Analysis Progress Index v1. Read off Raschka's chart.",
+      "unit": "days",
+      "series": [
+        {
+          "label": "Llama 3.1 405B",
+          "value": 71
+        },
+        {
+          "label": "DeepSeek-R1",
+          "value": 130
+        },
+        {
+          "label": "gpt-oss-120b",
+          "value": 133
+        },
+        {
+          "label": "Gemma 4 31B",
+          "value": 351
+        },
+        {
+          "label": "Kimi K2 Thinking",
+          "value": 91
+        },
+        {
+          "label": "Kimi K2.5",
+          "value": 173
+        },
+        {
+          "label": "Kimi K3",
+          "value": 95
+        },
+        {
+          "label": "Kimi K3.1 Pro",
+          "value": 64,
+          "highlight": true
+        },
+        {
+          "label": "Amazon Ergo",
+          "value": 175,
+          "highlight": true
+        }
+      ],
+      "note": "Lag at release, oldest first. As of December 3 the frontier has moved on: Kimi K3.1 Pro is now 93 days behind and Amazon Ergo 177. Labs may have hit these scores earlier in private.",
+      "why": "A dated rule of thumb for when an open model you can run yourself will be good enough for a task the best closed model does today.",
+      "forYou": "For agent steps that run locally or need cheap bulk calls, expect today's frontier quality in open weights about a season later.",
+      "terms": [
+        {
+          "term": "open-weight",
+          "def": "A model whose trained parameters are published, so anyone can download and run it."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Sebastian Raschka: How far behind are open-weight models?",
+          "url": "https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html"
+        }
+      ]
+    },
+    {
+      "id": "claude-code-2-1-336",
+      "format": "list",
+      "lane": "ai",
+      "importance": 4,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Claude Code 2.1.336: your status line's percentage just changed meaning",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "The latest Claude Code update fixes several stalls and quietly changes what the context percentage in custom status lines measures.",
+      "intro": "Picked from the 2.1.336 changelog for people who script or automate Claude Code.",
+      "items": [
+        {
+          "title": "Status line percentage",
+          "text": "`used_percentage` now counts against the auto-compact limit, like `/context`. For the share of the whole window, divide `total_input_tokens` by `context_window_size`."
+        },
+        {
+          "title": "Fewer stalls",
+          "text": "Fixed a 30 second wait before subagents start in folders where git is slow, and up to 25 seconds before tools appear from some HTTP MCP servers."
+        },
+        {
+          "title": "Unattended runs",
+          "text": "New settings let a subagent stop waiting at some usage limits and give background shell commands longer time limits in SDK and cloud sessions."
+        },
+        {
+          "title": "2.1.335 regression",
+          "text": "Fixed sessions that sometimes stopped answering prompts without an error."
+        }
+      ],
+      "why": "If a script reads the status line to decide when to wrap up, its threshold now fires earlier than before.",
+      "forYou": "Check any status line script or routine that reads used_percentage; it now hits 100 at the auto-compact point, not at the full window.",
+      "terms": [
+        {
+          "term": "status line",
+          "def": "A customisable bar at the bottom of Claude Code that a script can fill with live session details."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol: a standard way to plug tools and data sources into an AI agent."
+        }
+      ],
+      "deep": [
+        "Variable names: `CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS` and `BASH_DEFAULT_BACKGROUND_TIMEOUT_MS`. The release also adds hooks and a status line to settings managed from the Enterprise Admin Console, the `allowedAdminConsoleOrgUUIDs` managed setting, and a `claude plugin validate` warning for files in a plugin's `bin/` folder."
+      ],
+      "sources": [
+        {
+          "label": "Claude Code v2.1.336 release",
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.336"
+        },
+        {
+          "label": "CHANGELOG.md",
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "What the harness costs",
+      "note": "Two studies on the program around the model: where the money goes, and how to let an agent tune it safely.",
+      "ids": [
+        "harness-knobs",
+        "ext-policies",
+        "ext-numbers"
+      ]
+    },
+    {
+      "title": "Getting games out the door",
+      "note": "Consoles get cheaper to reach, a co-op game's one-code-path rule, and the Steam crowd that never comes.",
+      "ids": [
+        "godot-consoles",
+        "xbox-devkit",
+        "greak-coop",
+        "steam-ten-players"
+      ]
+    },
+    {
+      "title": "Tools and models to watch",
+      "note": "An AI game builder you draw on, an agent you can steer, how far open models trail, and a Claude Code update.",
+      "ids": [
+        "pillowfort",
+        "ai-sdk-steer",
+        "open-weight-lag",
+        "claude-code-2-1-336"
+      ]
+    }
+  ],
+  "learn": {
+    "question": "What is an agent harness, and why does each step cost more than the last?",
+    "answer": "A harness is the program around a model that hands it tools and runs the loop. Models remember nothing between calls, so every step resends the instructions, every tool description and the whole history so far.",
+    "analogy": "Calling a consultant with no memory: each time you ring, you read out the brief, the list of things they may use, and every previous call's notes, before asking the next question.",
+    "body": [
+      "An agent works in a loop: the harness packs a request, the model picks the next action, a tool runs it, and the result is added to the history. Then the loop starts again with a longer pack. A thirty-step task pays for the instructions and tool list thirty times and for the early history many times over.",
+      "Providers soften this with prompt caching, which charges less for a repeated opening of the request, but the tokens are still processed. That is why the HarnessTax study found tool definitions and history, not the task, drove most of the extra cost.",
+      "The known failure is the fix itself. When history nears the context window, the harness shrinks it into a summary, a step called compaction. Compact too early and the agent loses track and redoes work; the study saw success fall up to 24% and runs take 1.6 times as long. The ext study saw a run thrash, compacting again and again, and pass none of its checks."
+    ],
+    "diagram": {
+      "layout": "cycle",
+      "nodes": [
+        {
+          "label": "Pack",
+          "note": "Instructions, tool list and full history",
+          "key": true
+        },
+        {
+          "label": "Call",
+          "note": "The model picks the next action"
+        },
+        {
+          "label": "Act",
+          "note": "The harness runs the tool"
+        },
+        {
+          "label": "Append",
+          "note": "The result joins the history"
+        }
+      ],
+      "links": [
+        "send",
+        "decide",
+        "record",
+        "repeat"
+      ],
+      "caption": "One agent step. The Pack grows every lap, which is where the harness tax comes from."
+    },
+    "terms": [
+      {
+        "term": "harness",
+        "def": "The program wrapped around a model that gives it tools, instructions and memory, and runs the loop of asking it what to do next."
+      },
+      {
+        "term": "prompt caching",
+        "def": "A provider discount for the part of a request that is identical to a recent one."
+      },
+      {
+        "term": "context window",
+        "def": "The most text a model can take in at once, counted in tokens."
+      },
+      {
+        "term": "compaction",
+        "def": "Squeezing a long conversation into a shorter summary so it fits in the model's context window."
+      }
+    ],
+    "seenIn": [
+      "harness-tax",
+      "harness-knobs",
+      "ext-policies",
+      "ext-numbers"
+    ],
+    "sources": [
+      {
+        "label": "HarnessTax (arXiv)",
+        "url": "https://arxiv.org/abs/2612.05657"
+      },
+      {
+        "label": "Anthropic docs: prompt caching",
+        "url": "https://docs.claude.com/en/docs/build-with-claude/prompt-caching"
+      },
+      {
+        "label": "Agent harnesses need their eBPF",
+        "url": "https://ut-infraai.github.io/2026/12/01/agent-harnesses-need-their-ebpf"
+      }
+    ]
+  },
+  "tryThis": {
+    "lane": "gamedev",
+    "title": "Let bots play your game a thousand times and find the class that wins too often",
+    "gist": "A quick Monte Carlo balance check: script simple players, run thousands of matches, and see which side wins more than its share before any playtest.",
+    "time": "An hour",
+    "level": "practitioner",
+    "needs": "A turn-based, card or class-based game (or one combat encounter) whose rules you can write in code.",
+    "steps": [
+      {
+        "title": "Write the rules as data",
+        "text": "Put units, cards or classes in a table (CSV or JSON) with their stats, so a rule change is an edit, not a code change. dungeon-bang keeps the board in a graph file and monsters and treasure in CSVs."
+      },
+      {
+        "title": "Script dumb players",
+        "text": "Give each side a simple fixed strategy, plus a little randomness so games differ. They do not need to play well, only the same way for every class."
+      },
+      {
+        "title": "Run and count",
+        "text": "Play a few thousand games from the command line and log the win rate per class. With four classes, a fair game puts each near 25%."
+      },
+      {
+        "title": "Change one rule, rerun",
+        "text": "Tweak a single rule or stat, run again and compare. Keep changes that pull the outliers toward even; the repo's four house rules moved 16% to 34% into 24% to 26%."
+      }
+    ],
+    "code": {
+      "lang": "shell",
+      "code": "# dungeon-bang's own runs\npython3 sim.py --games 2000\npython3 sim.py --games 2000 --rules house\npython3 explore.py rules   # try each house rule"
+    },
+    "check": "A table of win rates per class or side; after your rule change, the spread between the best and worst should shrink.",
+    "terms": [
+      {
+        "term": "Monte Carlo",
+        "def": "Running a random process thousands of times and counting the outcomes to estimate the odds."
+      }
+    ],
+    "from": "dungeon-sim",
+    "forYou": "Point it at one boss fight in the action RPG: write the abilities as a table, script a naive player per build, and see which build trivialises it.",
+    "sources": [
+      {
+        "label": "dungeon-bang on GitHub",
+        "url": "https://github.com/someben/dungeon-bang"
+      },
+      {
+        "label": "Show HN thread",
+        "url": "https://news.ycombinator.com/item?id=50706875"
+      }
+    ]
+  },
+  "ticker": [
+    {
+      "text": "GitHub Copilot code review can now flag a vulnerable or oddly licensed dependency in the pull request that adds it; off by default, public preview.",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-03-copilot-code-review-dependency-scans",
+      "source": "GitHub"
+    },
+    {
+      "text": "Copilot adds 17 verified MCP connectors, including Semgrep, ClickHouse, PlanetScale, Cypress and Trello.",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-03-connect-azure-devops-trello-cypress-and-more-to-copilot",
+      "source": "GitHub"
+    },
+    {
+      "text": "Codex 0.174 starts and resumes cloud chats from the terminal and shows local and cloud tasks in one list.",
+      "lane": "ai",
+      "url": "https://github.com/openai/codex/releases/tag/rust-v0.174.0",
+      "source": "OpenAI"
+    },
+    {
+      "text": "Claude Platform gets a Terraform provider in beta for workspaces, service accounts and Managed Agents resources.",
+      "lane": "ai",
+      "url": "https://platform.claude.com/docs/en/release-notes/api",
+      "source": "Anthropic"
+    },
+    {
+      "text": "AWS will run Claude in customers' own data centres for the first time, through its AI Factories offering.",
+      "lane": "ai",
+      "url": "https://techcrunch.com/2026/12/02/aws-is-making-anthropic-claude-available-on-premises-for-the-first-time",
+      "source": "TechCrunch"
+    },
+    {
+      "text": "OpenAI reverses its plan to cut Cursor, now Grok Build, off from its models after a new deal with SpaceX.",
+      "lane": "ai",
+      "url": "https://techcrunch.com/2026/12/02/openai-reverses-cursor-cutoff-after-new-deal-with-spacex",
+      "source": "TechCrunch"
+    },
+    {
+      "text": "Gemini API can now take new system instructions and tools mid-conversation without breaking the prompt cache (preview).",
+      "lane": "ai",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-mid-conversation-updates",
+      "source": "Google"
+    },
+    {
+      "text": "Vercel lets frameworks choose per request when to skip the CDN cache; Next.js 16.5 now serves link-preview bots from cache.",
+      "lane": "ai",
+      "url": "https://vercel.com/changelog/vercel-cdn-adds-cache-bypass-rules-for-frameworks",
+      "source": "Vercel"
+    },
+    {
+      "text": "Qwen4-35B-A3B is out under Apache 2.0: 35B parameters, 3B active per token, a native context of about one million tokens.",
+      "lane": "ai",
+      "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "source": "Hugging Face"
+    },
+    {
+      "text": "A lab ran the 748B DeepSeek V4.1 Flash on one RTX 4090 at about 79 tokens a second, but with 468 GiB of system RAM behind it.",
+      "lane": "ai",
+      "url": "https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090",
+      "source": "Axel Labs"
+    },
+    {
+      "text": "Marc Brooker built a lock client with agents and never read the code; proofs, model checking and simulation did the reviewing.",
+      "lane": "ai",
+      "url": "https://brooker.co.za/blog/2026/11/30/correctness",
+      "source": "Marc Brooker"
+    },
+    {
+      "text": "Cloudflare moves its full post-quantum target up to 2027; 73% of human traffic it serves is already post-quantum encrypted.",
+      "lane": "ai",
+      "url": "https://blog.cloudflare.com/project-quantum-leap",
+      "source": "Cloudflare"
+    },
+    {
+      "text": "LEGO Digital Play rolled back a six-month feature within weeks; its fix is a minimum lovable prototype before any spec.",
+      "lane": "gamedev",
+      "url": "https://www.pocketgamer.biz/its-much-better-to-find-out-before-development-starts-how-lego-digital-plays-vera-zaitceva-ships-big-features-with-a-small-team/",
+      "source": "PocketGamer.biz"
+    },
+    {
+      "text": "Ubisoft's 3D Rayman Legends remake uses over 7,000 hand-keyframed animations, with cameras that tilt to show landing spots.",
+      "lane": "gamedev",
+      "url": "https://80.lv/articles/how-ubisoft-rebuilt-rayman-legends-in-3d-with-over-7-000-handcrafted-animations",
+      "source": "80 Level"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "runic-fx",
+      "lane": "gamedev",
+      "kind": "tool",
+      "title": "Retro Runic FX: 3D spell effects that read as pixel art in Godot",
+      "where": "Bluesky, itch.io",
+      "signal": "254 likes and 51 reposts on the creator's Bluesky post of December 3 (Bluesky API).",
+      "hook": "Floating runes, rune rings and rune circles drawn by a shader that generates the runes, then snapped to a pixel grid. A free version ships the shaders with three presets; the 24-effect pack is pay what you want from $3.40, CC0.",
+      "borrow": "Expose one 'pixel scale' setting so a single shader snaps to any pixel grid, and generate glyphs in the shader instead of painting textures, so every cast looks a little different.",
+      "url": "https://binbun3d.itch.io/retro-runic-fx",
+      "forYou": "The pixel-snap trick ports to a UE5 material function; procedural runes could dress up spell VFX in a combat plugin demo.",
+      "image": {
+        "src": "img/2026-12-04/runic-fx.webp",
+        "alt": "Retro Runic FX: glowing orange, blue, green and pink rune circles and rune rings on a grey checkered floor, rendered in chunky pixels.",
+        "credit": "binbun3d (itch.io)",
+        "creditUrl": "https://binbun3d.itch.io/retro-runic-fx",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "dungeon-sim",
+      "lane": "gamedev",
+      "kind": "experiment",
+      "title": "24,000 simulated games found the class balance bug in a classic board game",
+      "where": "Hacker News, GitHub",
+      "signal": "117 points and 45 comments on Show HN (November 30).",
+      "hook": "A fan wrote the 2014 edition of Dungeon! as data, let bots play 24,000 four-player games, and found Rogues and Clerics winning about twice as often as Fighters and Wizards. Four house rules brought every class to between 24% and 26%.",
+      "borrow": "Put your rules in data files (board as a graph, monsters and loot as tables), let scripted bots play thousands of rounds, and change one rule at a time until the win rates flatten.",
+      "url": "https://github.com/someben/dungeon-bang",
+      "forYou": "The same loop could balance enemy and class stats in the action RPG before a single playtest.",
+      "image": {
+        "src": "img/2026-12-04/dungeon-sim.webp",
+        "alt": "Hand-drawn comic panel: a stick figure at a computer says 'Play Dungeon! 24,000 times. Who wins?' and the screen answers 'Rogues and Clerics. Try these house rules?'",
+        "credit": "someben, dungeon-bang (GitHub)",
+        "creditUrl": "https://github.com/someben/dungeon-bang",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "redstone-cpu",
+      "lane": "gamedev",
+      "kind": "experiment",
+      "title": "A chip compiler that builds a working RISC-V computer out of Minecraft redstone",
+      "where": "Hacker News, Pure Engineering",
+      "signal": "35 points on Hacker News (December 2), for a build of 842,843 blocks with no hand wiring.",
+      "hook": "Real chip-design tools place and route a 32-bit RISC-V core in redstone: synthesis, simulated annealing placement, a 3D router across 80 layers, repeaters added automatically, then a design rule check. Part two adds memory and a screen.",
+      "borrow": "Treat a game's logic blocks as a hardware target: a deterministic placer plus a rule checker can generate huge working builds, and stacking in 3D shrank one CPU from 100,906 to 15,191 blocks.",
+      "url": "https://www.pureengineering.com/projects/verilog-to-redstone-chip-compiler/",
+      "image": {
+        "src": "img/2026-12-04/redstone-cpu.webp",
+        "alt": "Project card: 'Verilog to redstone, 0 hand wiring', with a Verilog module for a RISC-V core beside a dark Minecraft render of dense redstone circuitry.",
+        "credit": "Pure Engineering",
+        "creditUrl": "https://www.pureengineering.com/projects/verilog-to-redstone-chip-compiler/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "world-driving",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "World Driving: drive anywhere on Earth, built as you go from open map data",
+      "where": "itch.io",
+      "signal": "Number 10 in itch.io's new and popular games of the last 7 days (December 4), rated 4.0 by 13 players.",
+      "hook": "A free Godot game that builds streets, terrain, coastline, buildings and weather on the fly from OpenStreetMap, open terrain tiles, open routing and live weather data, in the browser or on desktop.",
+      "borrow": "A game can be a thin runtime over free public data feeds; players' comments point at where generated cities fall short (bridges, narrow roads, places that all look alike), which is the list of hand-made fixes to prioritise.",
+      "url": "https://thordstudios.itch.io/world-driving",
+      "forYou": "A reference for a three.js browser game built on real map tiles.",
+      "image": {
+        "src": "img/2026-12-04/world-driving.webp",
+        "alt": "World Driving screenshot: a player beside a pink convertible on a sandy lot with tall generated buildings, labelled Las Vegas Strip, with a minimap in the corner.",
+        "credit": "Thord Studios (itch.io)",
+        "creditUrl": "https://thordstudios.itch.io/world-driving",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "havamal",
+      "lane": "both",
+      "kind": "concept",
+      "title": "Hávamál: a programming language where only the alliterating words are code",
+      "where": "Hacker News, browser playground",
+      "signal": "58 points and 15 comments on Hacker News (December 2); written for Advent of Code 2026.",
+      "hook": "Programs are Old Norse style verse: a word only counts as code if it alliterates, and the compiler rejects lines that break the metre. Underneath it is a small stack language with a plain form that converts back and forth to the poem.",
+      "borrow": "A hard formal constraint turns a rule language into a puzzle. For games where players write rules, keeping a plain core form that converts to the themed surface separates logic from flavour.",
+      "url": "https://joisig.com/code-like-a-viking",
+      "image": {
+        "src": "img/2026-12-04/havamal.webp",
+        "alt": "A Hávamál program shown as Icelandic verse, with the alliterating code words coloured red and blue and the other words in black.",
+        "credit": "Joi Sigurdsson",
+        "creditUrl": "https://joisig.com/code-like-a-viking",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "every-last-grain",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Every Last Grain: dig away a whole desert, one scoop at a time",
+      "where": "itch.io",
+      "signal": "Number 3 in itch.io's new and popular games of the last 7 days (December 4), 4.8 average from 476 ratings.",
+      "hook": "A first-person digging game with a one-line premise (the new owner wants the desert gone) and a three-word loop printed on its page: dig, find, upgrade. Junk sits on top; the money lies deep.",
+      "borrow": "Put the loop on the store page in three verbs and make depth the reward curve: shallow digs pay a little, deep digs pay a lot, and each upgrade lets you reach the next layer.",
+      "url": "https://oliver-kuso.itch.io/every-last-grain",
+      "image": {
+        "src": "img/2026-12-04/every-last-grain.webp",
+        "alt": "Every Last Grain's three-step loop card: a shovel in sand labelled Dig, a skeleton half buried labelled Find, and a vacuum nozzle labelled Upgrade.",
+        "credit": "oliver-kuso (itch.io)",
+        "creditUrl": "https://oliver-kuso.itch.io/every-last-grain",
+        "fit": "cover"
+      }
+    }
+  ],
+  "lab": [
+    {
+      "id": "over-engineering",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "Don't Over-Engineer It: AI Coding Agents Write Too Much Code, and a Short Prompt Reduces It",
+      "headline": "Coding agents pad correct fixes with extras; three sentences in the prompt cut patch size by 40%",
+      "authors": "Jay Desai, Fanyou Wu, Srinivasan H. Sengamedu (Amazon)",
+      "where": "AAAI-27 Workshop on Agentic Software Engineering; arXiv preprint",
+      "date": "2026-12-02",
+      "problem": "Agent patches can be correct yet far bigger than needed, with unrequested tests, docs and refactors that cost review time and tokens.",
+      "idea": "Score each patch by its size relative to the human fix (the Over-Engineering Score), measure 14 public agents on SWE-bench Verified, then prepend a three-sentence minimal-change constraint to the system prompt of 14 models from 7 providers.",
+      "result": "Median patch size ran from 0.67 to 8.2 times the human fix by agent. Patches near the human size resolved 59.6% of tasks vs 34.8% above 10 times. The prompt cut mean size 40% (13 of 14 models), only 14% excluding test files, and cut input tokens up to 42%, with no significant change in tasks solved.",
+      "useIt": "Add the constraint for bug-fix work and compare diff sizes over a week; say explicitly when you do want tests, since most of the cut came from tests the agent stopped writing.",
+      "maturity": "idea",
+      "forYou": "Try it as a CLAUDE.md block for routine fixes in the plugin repos, with an explicit line that keeps tests for gameplay logic.",
+      "links": [
+        {
+          "label": "arXiv 2612.04613",
+          "url": "https://arxiv.org/abs/2612.04613"
+        },
+        {
+          "label": "Full text",
+          "url": "https://arxiv.org/html/2612.04613"
+        }
+      ]
+    },
+    {
+      "id": "compose-migrations",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "Compose: Orchestrating Coding Agents for Large-Scale Multi-Repository Code Migrations",
+      "headline": "Microsoft migrated 350 repositories with one agent per repo and a shared written contract",
+      "authors": "Pantazis Deligiannis, Rahee Ghosh Peshawaria, Gabriela Martinez Sanchez, et al. (Microsoft)",
+      "where": "arXiv preprint (cs.SE)",
+      "date": "2026-12-03",
+      "problem": "Agents handle one repository well, but a migration across hundreds needs the same change made the same way everywhere, and humans cannot review hundreds of diffs.",
+      "idea": "A transform contract states the goal, scope, required and forbidden patterns, validation commands and allowed actions. One agent per repository runs in parallel and saves patches with evidence; edits are grouped by syntax-tree shape so reviewers judge groups, and their feedback drives the next pass.",
+      "result": "On a parser SDK migration across 350 Microsoft repositories, 285 (81%) passed build and regression checks on the first pass and two more passes finished the job; 4,036 edits collapsed into 11 review groups. Six of ten historical open-source migrations met every core requirement on the first pass.",
+      "useIt": "For any change across many repos, write the contract first (scope, banned patterns, the exact validation command), run one agent per repo, and review grouped diffs instead of each repo's.",
+      "maturity": "prototype",
+      "forYou": "A pattern for engine-version bumps across several plugin repos: one contract file, one subagent per repo, review by edit shape.",
+      "links": [
+        {
+          "label": "arXiv 2612.06202",
+          "url": "https://arxiv.org/abs/2612.06202"
+        },
+        {
+          "label": "Full text",
+          "url": "https://arxiv.org/html/2612.06202"
+        }
+      ]
+    },
+    {
+      "id": "candor-tests",
+      "lane": "ai",
+      "kind": "paper",
+      "title": "Hallucination to Consensus: Multi-Agent LLMs for End-to-End JUnit Test Generation",
+      "headline": "Let several models vote on what a test should expect, and fewer made-up assertions survive",
+      "authors": "Qinghua Xu, Guancheng Wang, Lionel Briand, Kui Liu",
+      "where": "ACM Transactions on Software Engineering and Methodology (TOSEM)",
+      "date": "2026-11-18",
+      "problem": "Tests written by language models often assert the wrong expected value, so they either fail on correct code or pass on broken code.",
+      "idea": "Separate agents plan, write and inspect a test file; a curator settles each expected value through a panel of different models, on the bet that hallucinated values rarely agree across models. No fine-tuning needed.",
+      "result": "At least 21.1 percentage points more correct test expectations than TOGLL, a fine-tuned baseline, on both correct and faulty code; coverage comparable to EvoSuite with a clearly higher mutation score, per the abstract.",
+      "useIt": "When an agent writes tests, ask a second model for the expected value of each assertion and keep only the ones they agree on; flag the rest for a human.",
+      "maturity": "prototype",
+      "links": [
+        {
+          "label": "TOSEM (DOI)",
+          "url": "https://doi.org/10.1145/3803418"
+        },
+        {
+          "label": "arXiv preprint",
+          "url": "https://arxiv.org/abs/2506.02943"
+        }
+      ]
+    }
+  ],
+  "note": "Five desks read about 60 sources. Epic's UEFN pages and the ACM and Wiley journal pages refused reads; X and TikTok gave nothing verifiable for Sparks."
+}

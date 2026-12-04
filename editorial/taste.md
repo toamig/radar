@@ -96,6 +96,7 @@ The reader rates clever, playful builds highest: a real-world artifact rebuilt a
 scene (an IKEA manual played back step by step in 3D), a systems game whose payoff is absurdly
 large (wire logic gates into a computer, then run DOOM on it). Look for one or two of these every
 day: something built with care that teaches a technique by showing it off.
+Agent-native content tools rate high too: small headless tools an agent can drive to make game content (a text-scripted 3D modeler with a tiny MCP surface that exports GLB), with the tool surface and the export path named.
 The same goes for developer tools that run where nobody expected (a React app rendered inside the
 browser console, readable by an agent as plain text): a clever change of medium that teaches how
 the stack underneath works.

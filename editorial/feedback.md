@@ -8,6 +8,9 @@ entries under "Folded in".
 
 ## New
 
+
+## Folded in
+
 - #13 More like: forma: a tiny headless 3D modeler built for agents (2026-12-03)
   direction: more
   issue: 2026-12-03
@@ -16,9 +19,7 @@ entries under "Folded in".
   lane: both
   
   Optional note (what exactly, and why):
-
-
-## Folded in
+  Lesson (2026-12-04): headless, agent-driven tools that make game content (forma: pipe-language modeling, four MCP tools, GLB export) are a liked spark kind. Added to taste.md.
 
 - #12 More like: Button Sounds: 50+ recorded clicks with several takes each (2026-11-28)
   direction: more
