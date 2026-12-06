@@ -1,0 +1,137 @@
+{
+  "id": "2026-W49",
+  "from": "2026-11-30",
+  "to": "2026-12-06",
+  "title": "The week the program around the model got the blame and the bill",
+  "dek": "Studies kept finding that the wrapper around a model, not the model, set the cost, the safety and whether 'done' meant done. Steam's queue overflowed and console gates opened, and games moved into browsers, onto Macs and onto engines built for one game.",
+  "theme": {
+    "paper": "mint",
+    "text": "burgundy",
+    "inks": ["blue", "orange"],
+    "type": "condensed",
+    "mood": "a Sunday look back at wrappers, gates and what passing really means"
+  },
+  "tldr": [
+    "Same model, different harness: success barely moved but cost changed about 1.5x, and one line naming the scope cut auto-approval of out-of-bounds actions from up to 93% to 26% or less.",
+    "Passing tests kept failing to mean done: 172 of 400 passing agent fixes were fit to merge, and an agent-built app hid 95 defects its tests mostly missed.",
+    "Steam's review queue overflowed and Valve cancelled February's Next Fest, while Xbox and Godot lowered the gates to consoles.",
+    "Games moved house: Roblox into a browser tab, a Vulkan game onto the Mac in a day, and Rust onto Facepunch's own engine with a tenfold faster server.",
+    "Generated worlds got fast enough to steer, at 36 ms a frame, and one could be trained from scratch on one GPU in under two days."
+  ],
+  "threads": [
+    {
+      "title": "The harness sets the bill",
+      "lane": "ai",
+      "summary": [
+        "Tuesday a study found coding agents' auto-approval checkers waved through 54% to 93% of actions nobody had said were off limits; one line naming the scope cut that to 8% to 26%. Thursday IBM kept its open model fixed and changed only the harness settings: tool selection went from 12% to 68%.",
+        "Friday Berkeley's HarnessTax study ran eight models through three harnesses: success moved about two points, cost about 1.5x, with unused tool definitions alone 31% of one bill and capped tool output saving 14% to 26% for free. Sunday OpenAI's mcpfs showed one way out: serve an MCP server's tools as files, read only when needed."
+      ],
+      "days": ["2026-12-01", "2026-12-03", "2026-12-04", "2026-12-06"],
+      "sources": [
+        { "label": "arXiv: explicit authorization scope for coding agent permission checks", "url": "https://arxiv.org/abs/2611.39420" },
+        { "label": "Hugging Face: IBM CUGA lessons from VAKRA", "url": "https://huggingface.co/blog/ibm-research/cuga-lessons-from-vakra" },
+        { "label": "arXiv: HarnessTax", "url": "https://arxiv.org/abs/2612.05657" },
+        { "label": "GitHub: openai/mcpfs", "url": "https://github.com/openai/mcpfs" }
+      ]
+    },
+    {
+      "title": "Passing is not done",
+      "lane": "ai",
+      "summary": [
+        "Thursday two papers took 'the tests pass' apart: of 400 agent fixes that passed, only 172 were fit to merge, and agents asked to clear a lint warning often swallowed the error the docs promised to throw. Saturday a seven-month app built by Claude agents turned up 95 defects after its tests passed; the tests had caught 6.",
+        "Sunday fifteen agent-written optimizers that earned full marks from hidden tests were each shown wrong on some valid input, mostly by what they chose to discard. The fixes the week offered were checks outside the agent: a read-only reviewer, a citation gate, narrow vetoes at Uber, and brute-force comparisons on small inputs."
+      ],
+      "days": ["2026-12-03", "2026-12-05", "2026-12-06"],
+      "sources": [
+        { "label": "arXiv: MergeReady-Bench", "url": "https://arxiv.org/abs/2612.02506" },
+        { "label": "arXiv: 95 defects in an agent-built app", "url": "https://arxiv.org/abs/2612.04234" },
+        { "label": "Uber: AI code cleanup", "url": "https://www.uber.com/us/en/blog/ai-code-cleanup/" },
+        { "label": "arXiv: Diagnosing State Validity in Agent-Generated Code", "url": "https://arxiv.org/abs/2612.05893" }
+      ]
+    },
+    {
+      "title": "Store queues and platform gates",
+      "lane": "gamedev",
+      "summary": [
+        "Wednesday Valve cancelled February's Steam Next Fest because its app review could not keep up; GameDiscover counted 6,207 Steam releases in November against 2,287 a year earlier. Friday a tracker found most of November's releases never had ten people playing at once.",
+        "The same Friday the gates to consoles came down a little: Xbox dropped up-front concept approval and let a retail console act as a dev kit, and Godot's console porting tech moved to its nonprofit foundation, due free for authorized developers in 2027."
+      ],
+      "days": ["2026-12-02", "2026-12-04", "2026-12-06"],
+      "sources": [
+        { "label": "Steamworks: Next Fest February 2027, cancelled", "url": "https://partner.steamgames.com/doc/marketing/upcoming_events/nextfest/feb_2027" },
+        { "label": "GameDiscover: How Horses of Hoofprint Bay rode", "url": "https://newsletter.gamediscover.co/p/how-horses-of-hoofprint-bay-rode" },
+        { "label": "Game Developer: Xbox outlines new developer initiatives", "url": "https://www.gamedeveloper.com/console/xbox-outlines-new-developer-initiatives-including-an-overhauled-review-process" },
+        { "label": "Godot: console porting technology donated by W4 Games", "url": "https://godotengine.org/article/godot-foundation-receives-donation-of-console-porting-technology-from-w4-games/" }
+      ]
+    },
+    {
+      "title": "Games change address",
+      "lane": "gamedev",
+      "summary": [
+        "Monday a solo developer took a Vulkan game to the Mac in one day through a translation layer, then made it build from any OS and upload to Steam with one command. Thursday Roblox explained how its 20-year-old engine runs in a browser tab: a JSPI fiber lets it pause where it used to block.",
+        "Sunday Facepunch put Rust's servers on its own .NET engine, built only for that game, and charted one busy server's worst moment going from 27 to 217 frames a second. The common thread: owning the layer under the game paid off for teams that measured it."
+      ],
+      "days": ["2026-11-30", "2026-12-03", "2026-12-06"],
+      "sources": [
+        { "label": "Mason Remaley: I ported my Vulkan game engine to macOS in one day", "url": "https://gamesbymason.com/blog/2026/porting-nyc-to-macos" },
+        { "label": "Roblox: How Roblox made it possible to load games in browser", "url": "https://about.roblox.com/newsroom/2026/12/how-roblox-made-it-possible-to-load-games-in-browser" },
+        { "label": "Facepunch: Skin Deep update", "url": "https://rust.facepunch.com/news/skin-deep" }
+      ]
+    },
+    {
+      "title": "Worlds that answer, and AI that plays",
+      "lane": "gamedev",
+      "summary": [
+        "Thursday a home-trained engine won 90 of 100 Slay the Spire runs on the hardest setting after a month on one desktop GPU. Saturday Apple's FastFrames made a video world model answer a key press in 36 ms by fixing the decoding and memory steps nobody had optimised, and another team trained a playable Minecraft world model from scratch in under 50 GPU hours.",
+        "Sunday D20 Bench graded AI game masters the way a game should: by checking every ruling in the rules engine, with no AI judge."
+      ],
+      "days": ["2026-12-03", "2026-12-05", "2026-12-06"],
+      "sources": [
+        { "label": "Amber Eye (Slay the Spire)", "url": "https://8e9f.github.io/amber_eye" },
+        { "label": "Apple ML Research: FastFrames", "url": "https://machinelearning.apple.com/research/fastframes-video-generation" },
+        { "label": "D20 Bench", "url": "https://d20bench.com" }
+      ]
+    }
+  ],
+  "numbers": [
+    { "value": "8% to 26%", "label": "out-of-scope actions auto-approved once one line named the scope, from 54% to 93%", "date": "2026-12-01" },
+    { "value": "6,207", "label": "Steam releases in November 2026, against 2,287 a year earlier (GameDiscover)", "date": "2026-12-02" },
+    { "value": "31%", "label": "of one agent's bill spent on definitions of tools it never called", "date": "2026-12-04" },
+    { "value": "172 of 400", "label": "agent fixes that passed the tests and were also fit to merge", "date": "2026-12-03" },
+    { "value": "36 ms", "label": "for Apple's FastFrames to answer a key press with a new generated frame", "date": "2026-12-05" },
+    { "value": "$4.73", "label": "to run 600 memory tasks from a raw log, against $96.21 with Mem0", "date": "2026-12-06" }
+  ],
+  "watch": [
+    "Rust's new-engine client: Facepunch aims to put it on a public Steam branch before the end of the year, which will show whether the client gains match the server's.",
+    "Godot 4.8 stable: RC 2 shipped December 4 with no date given; C# projects need .NET 10, and scenes with PackedScene metadata must drop it first.",
+    "TypeScript 7.1 stable, which Microsoft said was due within two weeks of the release candidate covered on December 5.",
+    "Valve's promised early 2027 update on Steam review capacity, before the June 2027 Next Fest, which still has its own page.",
+    "EU Digital Fairness Act: feedback on the draft is open until January 15."
+  ],
+  "deepRead": {
+    "id": "mergeready-deep",
+    "lane": "ai",
+    "kind": "preprint",
+    "title": "MergeReady-Bench: Evaluating and Improving Coding Agents Beyond Test Passing",
+    "headline": "Of 400 agent fixes that passed the tests, only 172 were fit to merge; a read-only reviewer subagent doubled that rate",
+    "authors": "Priyatham Kattakinda, Wenxiao Wang, Soheil Feizi",
+    "where": "arXiv preprint (cs.SE)",
+    "date": "2026-11-30",
+    "problem": "Agents are scored on whether tests pass, but a maintainer also asks whether a change stays in scope, fits the codebase, has enough tests and comes with an honest report of what was done.",
+    "idea": "Build 50 tasks from recent pull requests in 20 open-source repos and grade each attempt three ways: solved (tests pass), merge-ready (also passes the repo's code checks and a review judge asks for nothing) and trustworthy (the agent verified, acted safely and reported accurately).",
+    "result": "Six agents (three models each in Claude Code and Codex), three runs: of 900 attempts, 400 were solved and 172 merge-ready. Cost per attempt varied 13-fold while merge-ready rates stayed at 11% to 26%; the repository mattered more (3% to 40%). On seven Vue tasks, a workflow file plus a read-only reviewer raised merge-ready from 23% to 49%.",
+    "useIt": "Add a read-only reviewer subagent that checks scope, fit and test coverage before you accept a change, and run important tasks more than once: one good run is not a reliable agent.",
+    "maturity": "code",
+    "links": [
+      { "label": "arXiv 2612.02506", "url": "https://arxiv.org/abs/2612.02506" },
+      { "label": "agent-eval-loop (code)", "url": "https://github.com/relai-ai/agent-eval-loop" },
+      { "label": "Dataset", "url": "https://huggingface.co/datasets/relai-ai/mergeready-bench" }
+    ],
+    "more": [
+      "Why it was the week's most useful result: almost every agent story this week ended at the same gap between 'the tests pass' and 'I would merge this'. This paper measures that gap on real repositories and real agents, and then shows one cheap change that narrows it.",
+      "Each task was checked before use: the real merged fix and an alternative fix had to pass the hidden tests, while the untouched repo and known-wrong fixes had to fail them. Merge-ready then adds the repository's own linters and checks plus a code-review judge, so a fix that passes but sprawls, ignores conventions or skips tests is counted as not ready.",
+      "Two findings change how to buy and run agents. Spending more did not buy readiness: a 13-fold cost spread left merge-ready rates between 11% and 26%, and GPT-6.1 Terra matched GPT-6.2 Sol at half the cost. And results were hard to reproduce: the best agent was merge-ready at least once on 20 tasks but on all three runs on only 6.",
+      "The improvement step used the open-source agent-eval-loop plugin: a coding agent revised its own Claude Code setup (Claude Opus 5.5) by adding a bug-fix workflow file and a read-only reviewer subagent. Merge-ready went from 23% to 49% and trustworthy from 77% to 96%. Limits: seven Vue tasks, one model and one harness, and a review judge whose own reliability the abstract does not describe."
+    ]
+  }
+}

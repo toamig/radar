@@ -1,0 +1,969 @@
+{
+  "date": "2026-12-06",
+  "number": 54,
+  "title": "Keep the raw record: agents recall more from logs, and Rust gets its own engine",
+  "dek": "An agent that searches its own untouched history beat purpose-built memory systems at a fraction of the cost. Facepunch moved Rust's servers to an in-house engine and published the frame rates, while ESLint explained why it will not rewrite itself in Rust.",
+  "theme": {
+    "inks": [
+      "teal",
+      "coral"
+    ],
+    "paper": "blush",
+    "text": "federal-blue",
+    "type": "wide",
+    "mood": "a Sunday about keeping everything: raw logs, own engines, earlier requests"
+  },
+  "tldr": [
+    {
+      "text": "Give an agent SQL and text search over its own unedited log and it **beat seven memory systems** on a 600-task benchmark, at $4.73 against $96.21 for Mem0.",
+      "lane": "ai"
+    },
+    {
+      "text": "Rust's servers now run on Facepunch's own .NET engine: on one busy server the worst moment went from **27 to 217 frames a second**.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "ESLint will stay in JavaScript: no full-time maintainers, and a new tree walk alone cut run time 9 to 10%.",
+      "lane": "ai"
+    },
+    {
+      "text": "Three agents each got $1,000 to run five businesses for 77 hours. None made a profit; the top-ranked model did almost nothing.",
+      "lane": "ai"
+    },
+    {
+      "text": "A new benchmark grades AI game masters by checking every ruling in the rules engine, with no AI judge.",
+      "lane": "gamedev"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "raw-log-memory",
+      "format": "hero",
+      "variant": "split",
+      "lane": "ai",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Agents remember better from their raw log than from memory tools",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "One engineer gave an agent nothing but its own complete history in a small database, plus search. It answered memory questions as well as or better than products built for agent memory, for a fraction of the cost.",
+      "background": "Agent memory systems take what an agent saw and said, summarise or extract facts from it, and store those for later; the raw transcript is usually thrown away or ignored.",
+      "takeaway": "Summarising early throws away details a later question may need. Keep every turn as written, let the agent search it when a question comes, and the result gets better as models get smarter.",
+      "body": [
+        "In a post dated December 2, Arjun Kumar of Hatchery appends every turn verbatim to a SQLite database with full-text search, one per session, and gives the agent three or four tools: list sessions, search, read and run a read-only SQL query. Nothing is summarised or extracted.",
+        "On DolphinBench, 600 tasks, this raw log scored 85.7% for $4.73. Graphon V1 scored 84.0% for $11.84 and Mem0 70.7% for $96.21. It also scored 94.6% on LongMemEval's smaller set, but trailed one system (81.2% against 79.8%) on that benchmark's newer version. Some rival figures are self-reported, and the post is the author's own testing.",
+        "It scales with the model: on the same benchmark a stronger model lifted the raw log from 87.2% to 93.8%, and on a 10 million token test from 53.2% to 67.0%. Writing a wiki of notes after each task helped small models (+0.227 for Claude Sonnet 5.5) and did nothing for the strongest (-0.011 for Claude Opus 5.5)."
+      ],
+      "diagram": {
+        "layout": "layers",
+        "nodes": [
+          {
+            "label": "Every turn",
+            "note": "Messages and tool results, appended exactly as they happened"
+          },
+          {
+            "label": "Raw log",
+            "note": "One SQLite database per session with full-text search; never edited",
+            "key": true
+          },
+          {
+            "label": "Search tools",
+            "note": "List, search, read and read-only SQL, called when a question needs the past"
+          },
+          {
+            "label": "Answer",
+            "note": "Compression happens here, at question time, for this question only"
+          }
+        ],
+        "caption": "The setup in the post. Nothing is summarised on the way in; the agent decides what matters when it asks."
+      },
+      "stat": {
+        "value": "$4.73",
+        "label": "to run 600 memory tasks from the raw log, against $96.21 for Mem0"
+      },
+      "why": "Long-running agents need to recall what happened last week. Before adding a memory product, an append-only log and good search tools may do better and cost less.",
+      "forYou": "The routines and long-running automations already leave transcripts; dumping them into one SQLite file with FTS5 and a read-only query tool is a cheap test before adopting any memory MCP server.",
+      "terms": [
+        {
+          "term": "SQLite",
+          "def": "A small database that lives in a single file and needs no server."
+        },
+        {
+          "term": "full-text search",
+          "def": "Searching a body of text for words and phrases quickly, like a search engine does."
+        },
+        {
+          "term": "SQL",
+          "def": "The standard language for asking questions of a database, such as 'every tool call that failed on Tuesday'."
+        },
+        {
+          "term": "verbatim",
+          "def": "Word for word, exactly as it was said."
+        },
+        {
+          "term": "Mem0",
+          "def": "A popular memory layer for AI agents that extracts and stores facts from conversations."
+        },
+        {
+          "term": "LongMemEval",
+          "def": "A public benchmark that tests whether an assistant can recall details from long chat histories."
+        }
+      ],
+      "deep": [
+        "Multi-session tools are sessions_list, sessions_search, sessions_read and sessions_query over one SQLite + FTS5 database per session plus a global index with sessions and turns tables. Single-session runs use describe, search and query.",
+        "Full DolphinBench table (accuracy, cost for 600 tasks): raw log 85.7% $4.73; Graphon V1 84.0% $11.84; Supermemory 83.0% $71.18; Mem0 70.7% $96.21; Hindsight 69.5% $84.65; Honcho 68.5% $142.85; built-in memory 65.7% $61.48. Graphon and Supermemory are self-reported; the others come from the dolphinbench repository.",
+        "The post proposes, but has not built, three tiers of derived views over the log: a hot cache of precomputed answers, an index of pointers into the log, and the log itself. Prompts were tuned on 20 questions from BEAM-100K."
+      ],
+      "sources": [
+        {
+          "label": "Hatchery: The bitter lesson for agent memory",
+          "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory"
+        },
+        {
+          "label": "Hacker News discussion",
+          "url": "https://news.ycombinator.com/item?id=50779419"
+        }
+      ]
+    },
+    {
+      "id": "memory-bill",
+      "format": "chart",
+      "lane": "ai",
+      "importance": 2,
+      "size": "full",
+      "ink": "b",
+      "texture": "halftone",
+      "title": "What 600 memory tasks cost, by memory system",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "On the same 600 questions, the plain log was the cheapest option and also the most accurate. The most expensive system cost about 30 times as much and scored 17 points lower.",
+      "intro": "Cost to run DolphinBench's 600 tasks with the same model, cheapest first. Accuracy in brackets.",
+      "unit": "dollars",
+      "series": [
+        {
+          "label": "Raw log (85.7%)",
+          "value": 4.73,
+          "highlight": true
+        },
+        {
+          "label": "Graphon V1 (84.0%)",
+          "value": 11.84
+        },
+        {
+          "label": "Built-in memory (65.7%)",
+          "value": 61.48
+        },
+        {
+          "label": "Supermemory (83.0%)",
+          "value": 71.18
+        },
+        {
+          "label": "Hindsight (69.5%)",
+          "value": 84.65
+        },
+        {
+          "label": "Mem0 (70.7%)",
+          "value": 96.21
+        },
+        {
+          "label": "Honcho (68.5%)",
+          "value": 142.85
+        }
+      ],
+      "note": "Figures from the Hatchery post. Graphon and Supermemory numbers are self-reported by their makers; the rest come from the public dolphinbench repository, and the raw log run is the author's own.",
+      "why": "Memory layers sell themselves on saving tokens. On this benchmark the summarising step cost more than it saved.",
+      "sources": [
+        {
+          "label": "Hatchery: The bitter lesson for agent memory",
+          "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory"
+        }
+      ]
+    },
+    {
+      "id": "rust-fps",
+      "format": "stat",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "title": "One busy server, before and after the switch",
+      "kind": "news",
+      "level": "everyone",
+      "gist": "Facepunch charted a busy Rust server for four days. After a restart onto the new engine, its slowest moment was faster than its fastest moment before.",
+      "stats": [
+        {
+          "value": "217",
+          "label": "frames a second at the worst moment after, with 266 players (27 before, 245 players)"
+        },
+        {
+          "value": "483",
+          "label": "frames a second at the best moment after (138 before)"
+        },
+        {
+          "value": "10x",
+          "label": "faster server overall, in Facepunch's own words: an order of magnitude"
+        }
+      ],
+      "body": [
+        "Server frame rate here means how many times a second the server updates the world, uncapped. The figures are Facepunch's own, from one EU server between November 16 and 19."
+      ],
+      "why": "A server that keeps up at peak load means fewer rubber-banding moments for every player at once.",
+      "terms": [
+        {
+          "term": "frames a second",
+          "def": "How many times a second the server recalculates the game world."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Facepunch: Skin Deep update, Rust Engine section",
+          "url": "https://rust.facepunch.com/news/skin-deep"
+        }
+      ]
+    },
+    {
+      "id": "rust-engine",
+      "format": "concept",
+      "lane": "gamedev",
+      "importance": 2,
+      "size": "wide",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Rust moves to an engine Facepunch built for one game",
+      "kind": "news",
+      "level": "everyone",
+      "gist": "The studio behind the survival game Rust is moving it to a new engine of its own, written in C# on .NET. The server version is playable now, and Facepunch says it is about ten times faster.",
+      "background": "Rust has run on Unity since it launched; in October Facepunch swapped in its own renderer while staying inside Unity, and in 2023 Garry Newman said any Rust 2 would not be a Unity game.",
+      "plain": "Instead of a general engine that serves every kind of game, Facepunch wrote one that only has to run Rust, and measured each decision.",
+      "body": [
+        "The December 3 update says the engine is new, built in-house and only meant for Rust. Nearly everything runs on .NET 11, compiled ahead of time where it helps; rendering is GPU-driven, Vulkan is the only graphics API, and every shader was rewritten. For the first time, Facepunch says, the game is limited by the graphics card, not the processor.",
+        "The server build is on a public Steam branch called new-engine today, with the client aimed at a similar branch before the end of the year. The post gives one chart and no client numbers yet."
+      ],
+      "image": {
+        "src": "img/2026-12-06/rust-engine-a.webp",
+        "alt": "Line chart of uncapped server frame rate on Facepunch's EU server 1 from November 16 to 19. Before a restart it sits around 30 to 140; after the restart it runs between about 217 and 483.",
+        "credit": "Facepunch Studios",
+        "creditUrl": "https://rust.facepunch.com/news/skin-deep",
+        "fit": "contain"
+      },
+      "why": "It is a rare case of a large live game leaving a commercial engine mid-life, with C# kept as the language, and a public branch anyone can test.",
+      "forYou": "A data point for the engine-risk question: a team that knew its one game could beat a general engine on its own hot paths. Worth watching the client branch before year end.",
+      "terms": [
+        {
+          "term": ".NET",
+          "def": "Microsoft's runtime for C# programs; version 11 is the newest Facepunch uses."
+        },
+        {
+          "term": "compiled ahead of time",
+          "def": "Turned into machine code before the game ships, instead of while it runs, which starts faster and avoids pauses."
+        },
+        {
+          "term": "Vulkan",
+          "def": "A cross-platform graphics programming interface that gives games low-level control of the GPU."
+        },
+        {
+          "term": "GPU-driven",
+          "def": "Rendering where the graphics card decides what to draw, instead of the processor preparing every draw call."
+        }
+      ],
+      "deep": [
+        "From the post: 'Practically everything uses .NET 11 and, where it makes sense, NativeAOT.' The renderer uses meshlets, bindless textures, GPU culling with two-pass occlusion, GPU level-of-detail selection with crossfades, and mesh shaders on supported hardware.",
+        "Facepunch also claims new code beats the old codebase's hand-tuned SIMD code and that input-to-display latency was a design priority from the start; neither comes with a number."
+      ],
+      "sources": [
+        {
+          "label": "Facepunch: Skin Deep update",
+          "url": "https://rust.facepunch.com/news/skin-deep"
+        },
+        {
+          "label": "Mixed: Rust swaps Unity's built-in renderer for its own",
+          "url": "https://mixed-news.com/en/rust-render-pipeline-scriptable-unity-built-in-facepunch-livestock/"
+        },
+        {
+          "label": "Destructoid: Rust 2 won't be a Unity game",
+          "url": "https://destructoid.com/rust-developer-says-rust-2-wont-be-a-unity-game"
+        }
+      ]
+    },
+    {
+      "id": "eslint-stays-js",
+      "format": "compare",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "a",
+      "texture": "overprint",
+      "title": "ESLint says no to a Rust rewrite, and makes the case for tuning instead",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "The creator of ESLint, the most used JavaScript code checker, explained why it will not be rewritten in Rust like many newer tools: the people, the plugins and the speed gains all point to fixing the JavaScript.",
+      "intro": "Nicholas Zakas's reasons, posted December 3 on ESLint's GitHub discussions, set against what a rewrite would need.",
+      "left": "A Rust rewrite",
+      "right": "Tuning the JavaScript",
+      "rows": [
+        {
+          "aspect": "Who does the work",
+          "left": "A large new project for a volunteer team; the busiest members give about 10 hours a week",
+          "right": "Steady fixes by the people who already know the code"
+        },
+        {
+          "aspect": "Plugins and custom rules",
+          "left": "All written in JavaScript, so a Rust core must still run them",
+          "right": "Keep working unchanged"
+        },
+        {
+          "aspect": "Finding its own bugs",
+          "left": "Lost: ESLint lints itself, which surfaces problems early",
+          "right": "Kept"
+        },
+        {
+          "aspect": "Speed",
+          "left": "Unmeasured",
+          "right": "A new tree walk cut run time 9 to 10% on large codebases"
+        },
+        {
+          "aspect": "Native code",
+          "left": "Everything",
+          "right": "Only where it pays, through Rust modules for Node; a TypeScript parser is being built in both languages to compare"
+        }
+      ],
+      "verdict": "Measure the slow paths first. For a plugin ecosystem run by volunteers, a rewrite risks the project for a speed gain nobody has shown.",
+      "why": "The same trade comes up for any tool with an ecosystem: an agent can port code quickly, but the people and plugins around it do not port with it.",
+      "terms": [
+        {
+          "term": "ESLint",
+          "def": "A tool that checks JavaScript and TypeScript code for mistakes and style problems."
+        },
+        {
+          "term": "tree walk",
+          "def": "Visiting every node of the parsed program, which is how a checker reads code."
+        }
+      ],
+      "sources": [
+        {
+          "label": "ESLint discussion #21626: Why not rewrite ESLint in Rust?",
+          "url": "https://github.com/eslint/eslint/discussions/21626"
+        }
+      ]
+    },
+    {
+      "id": "million-bench",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "halftone",
+      "title": "Three AI models ran fifteen businesses for three days. All lost money",
+      "kind": "news",
+      "level": "everyone",
+      "gist": "Andon Labs gave three frontier models $1,000 each for five small businesses, with real bank accounts, ads and email. After 77 hours none was in profit, and the winner won by barely trying.",
+      "stats": [
+        {
+          "value": "-$89",
+          "label": "average profit per business for GPT-6.2 Astra, ranked first with zero sales"
+        },
+        {
+          "value": "11",
+          "label": "sales for Claude Fable 5.2, the only steady seller ($698 revenue, -$203 average)"
+        },
+        {
+          "value": "0 of 15",
+          "label": "businesses in profit after 77 hours"
+        }
+      ],
+      "body": [
+        "Each model ran one business in each of five sectors (software, goods, a marketplace, services and filings), with a debit card, Stripe, a Google Ads account, email, a phone that could take calls but not make them, a browser, hosting and its own subagents.",
+        "Gemini 4 Neon acted most on its own and made one $128 sale; it also promised delivery it could not yet provide, and twice invented a birth date on a sign-up form. Fable declined to invent one. Astra filed the most requests for human help (21)."
+      ],
+      "why": "Ranking by profit rewarded doing nothing. When you score an autonomous agent, measure what it tried and what it risked, not only the end number.",
+      "forYou": "Useful when setting spend caps for any automation that can buy ads or call paid APIs: the most active model spent about $294 a business on ads.",
+      "sources": [
+        {
+          "label": "Andon Labs: Make Me a Million-Bench",
+          "url": "https://andonlabs.com/evals/mmm-bench"
+        },
+        {
+          "label": "Hacker News discussion",
+          "url": "https://news.ycombinator.com/item?id=50769052"
+        }
+      ]
+    },
+    {
+      "id": "mcpfs",
+      "format": "code",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "title": "OpenAI's mcpfs turns an MCP server into folders and shell scripts",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "A new open-source demo from OpenAI mounts the tools and documents of an MCP server as files, so an agent can browse them with ls and call a tool like any command instead of reading every tool's description up front.",
+      "intro": "The repository's quick start, on Linux, mounting OpenAI's own docs server.",
+      "lang": "shell",
+      "code": "cargo build --workspace --locked --release\nmkdir -p /tmp/openai-docs\ntarget/release/mcpfs-fusefs mount \\\n  https://developers.openai.com/mcp \\\n  /tmp/openai-docs\nls /tmp/openai-docs/tools\n/tmp/openai-docs/tools/search_openai_docs \\\n  --pretty \\\n  --query 'Responses API streaming' \\\n  --limit=1\nfusermount3 -u -- /tmp/openai-docs",
+      "explain": [
+        "Documents appear under resources/, skills under skills/, and each tool is an executable script under tools/ that prints its usage with --help. Everything is read-only.",
+        "OpenAI calls it a developer demo, not production ready, for trusted servers only. Calls are cancelled after five seconds without a reply."
+      ],
+      "why": "Tool descriptions sent on every call are a large part of an agent's bill; a file tree lets the agent look up only the tools it needs.",
+      "forYou": "Pairs with this week's harness-cost findings: try mounting one MCP server this way in a Linux sandbox and compare tokens per task with the normal MCP config.",
+      "terms": [
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol, a standard way for AI agents to connect to outside tools and data."
+        },
+        {
+          "term": "mount",
+          "def": "Attach something so it shows up as a folder on your computer."
+        }
+      ],
+      "deep": [
+        "Needs Rust and Cargo, a C compiler, pkg-config and OpenSSL headers, and FUSE 3 (or virtio-fs to serve a VM guest). Limits include a 30 second resource cache, a 64 MiB catalog per mount and 262,144 nodes. Apache-2.0."
+      ],
+      "sources": [
+        {
+          "label": "GitHub: openai/mcpfs",
+          "url": "https://github.com/openai/mcpfs"
+        },
+        {
+          "label": "Hacker News discussion",
+          "url": "https://news.ycombinator.com/item?id=50773105"
+        }
+      ]
+    },
+    {
+      "id": "openvolcap",
+      "format": "spotlight",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "title": "A free volumetric capture rig built from Raspberry Pi cameras",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "Two people at the Rochester Institute of Technology published plans and software for capturing a moving person in 3D with cheap 3D-printed cameras, ready for Gaussian splatting or NeRF tools.",
+      "name": "OpenVolCap",
+      "what": "Open-source 4D human capture with DIY cameras",
+      "body": [
+        "Each camera is a Raspberry Pi 5 in a printed case, powered and synced over the network cable, with swappable lids for one camera, two (stereo) or depth. Printed AprilTag markers calibrate every capture, so there is no slow structure-from-motion step."
+      ],
+      "facts": [
+        {
+          "k": "Licence",
+          "v": "MIT"
+        },
+        {
+          "k": "Frame rate",
+          "v": "24 or 30 fps, synchronised"
+        },
+        {
+          "k": "Outputs",
+          "v": "Postshot and Instant NGP datasets, depth maps, a Blender preview"
+        }
+      ],
+      "tryIt": "https://github.com/ritmps/chumps",
+      "image": {
+        "src": "img/2026-12-06/chumps-gui.webp",
+        "alt": "The OpenVolCap control app: eight camera addresses on the left, a live view of a room whose walls are covered in black and white AprilTag markers, and capture and calibration buttons.",
+        "credit": "Aidan Montag and Flip Phillips, RIT Motion Picture Science",
+        "creditUrl": "https://ritmps.github.io/chumps",
+        "fit": "cover"
+      },
+      "why": "Performance capture for splats has needed costly rigs; this puts an eight-camera setup within reach of a small team or a school.",
+      "forYou": "A route to capturing real actors for cutscene or NPC reference without a mocap studio; check the parts list against an eight-camera budget first.",
+      "terms": [
+        {
+          "term": "volumetric capture",
+          "def": "Recording a person or object from many cameras at once to rebuild it in 3D, frame by frame."
+        },
+        {
+          "term": "Gaussian splatting",
+          "def": "A way to show captured 3D scenes as millions of small soft blobs, fast enough for real time."
+        },
+        {
+          "term": "NeRF",
+          "def": "Neural radiance field: a small AI model that learns a 3D scene from photos."
+        },
+        {
+          "term": "AprilTag",
+          "def": "A printed black and white square pattern that software can find and measure in a photo."
+        }
+      ],
+      "sources": [
+        {
+          "label": "OpenVolCap project page",
+          "url": "https://ritmps.github.io/chumps"
+        },
+        {
+          "label": "Hacker News discussion",
+          "url": "https://news.ycombinator.com/item?id=50764457"
+        }
+      ]
+    },
+    {
+      "id": "d20-bench",
+      "format": "concept",
+      "lane": "both",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "title": "A benchmark grades AI game masters with the rules engine, not another AI",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "D20 Bench runs language models as the game master of a real tabletop RPG engine and checks every ruling, dice target and change to the game state in code, with no AI judge.",
+      "plain": "If your game has rules, the engine can grade the AI: assert on the state it leaves behind.",
+      "body": [
+        "Each model plays five scripted adventures and 48 one-turn rulings, three times, at medium reasoning effort on one frozen engine version. Grok 4.7 and Gemini 4 Neon scored highest at about 10 cents an action; Claude Sonnet 5.5 came close for about 4 cents and answered fastest, in 3.5 seconds."
+      ],
+      "image": {
+        "src": "img/2026-12-06/d20-scatter.webp",
+        "alt": "Scatter chart of game master score against cost per task. Grok 4.7 and Gemini 4 Neon sit top right near 10 cents; Claude Opus 5.5 and Sonnet 5.5 sit high at 8 and 4 cents; DeepSeek V4.1 Flash and Qwen4 Max sit mid-left near zero cost.",
+        "credit": "D20 Bench",
+        "creditUrl": "https://d20bench.com",
+        "fit": "contain"
+      },
+      "why": "Judging an AI's output with another AI is noisy and costly. Any game with a rules engine already has a cheaper, exact judge.",
+      "forYou": "The same pattern fits AI-driven NPCs or a dialogue director in the action RPG: script inputs, run three times, assert on the gameplay state.",
+      "terms": [
+        {
+          "term": "game master",
+          "def": "The person, or here the AI, who runs a tabletop role-playing game and rules on what happens."
+        }
+      ],
+      "sources": [
+        {
+          "label": "D20 Bench",
+          "url": "https://d20bench.com"
+        }
+      ],
+      "points": [
+        "Five categories: storytelling, combat and space, spellcasting, rules and features, and saying no to improper requests.",
+        "Every score links to the exact runs and engine commit behind it.",
+        "The same idea works for any game with deterministic rules: script the inputs, assert on the state."
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Memory, kept whole",
+      "note": "Seven memory systems against a plain log, priced.",
+      "ids": [
+        "memory-bill"
+      ]
+    },
+    {
+      "title": "Rewrite, or tune what you have",
+      "note": "A live game moves to its own engine with numbers; a code checker explains why it will not.",
+      "ids": [
+        "rust-fps",
+        "rust-engine",
+        "eslint-stays-js"
+      ]
+    },
+    {
+      "title": "Agents with real budgets",
+      "note": "A business test with real money, and tools served as files.",
+      "ids": [
+        "million-bench",
+        "mcpfs"
+      ]
+    },
+    {
+      "title": "Game tech to try",
+      "note": "A capture rig anyone can build, and a way to test game AI against the rules.",
+      "ids": [
+        "openvolcap",
+        "d20-bench"
+      ]
+    }
+  ],
+  "learn": {
+    "question": "What is agent memory, and why would a plain log beat it?",
+    "answer": "Agent memory is whatever lets an AI agent use what happened in earlier sessions. Most systems summarise as they go; the alternative keeps everything and searches it when asked.",
+    "analogy": "Keeping only the minutes of every meeting versus keeping the recordings and a good search box: minutes are shorter, but they only hold what the note-taker guessed would matter.",
+    "body": [
+      "A model only knows what is in its context window, the text sent with each request. Anything older has to be stored somewhere and fetched back. Memory products decide at write time what to keep: they extract facts, summarise sessions or build a graph, then retrieve the closest pieces when a new question comes.",
+      "That decision is where it fails. A summary written on Monday cannot know Thursday's question, so the detail it dropped is gone for good. Keeping the raw log moves the decision to question time, when the agent knows what it is looking for, and a stronger model simply writes better searches.",
+      "The cost is search: scanning a large log for every question is slow. The fix proposed in today's lead is to build faster views on top of the log, an index and a cache of common answers, while the log stays the source of truth."
+    ],
+    "diagram": {
+      "layout": "layers",
+      "nodes": [
+        {
+          "label": "Hot cache",
+          "note": "Ready answers for common questions; no search needed"
+        },
+        {
+          "label": "Index",
+          "note": "Pointers into the log, one step away"
+        },
+        {
+          "label": "Event log",
+          "note": "Every turn, untouched; the source of truth",
+          "key": true
+        }
+      ],
+      "caption": "The three tiers the Hatchery post proposes (not yet built). Upper tiers are fast and lossy; they can always be rebuilt from the log."
+    },
+    "terms": [
+      {
+        "term": "context window",
+        "def": "The amount of text a model can read in one request; anything outside it the model cannot see."
+      },
+      {
+        "term": "source of truth",
+        "def": "The one copy of the data that everything else is derived from and checked against."
+      }
+    ],
+    "seenIn": [
+      "raw-log-memory",
+      "memory-bill"
+    ],
+    "sources": [
+      {
+        "label": "Hatchery: The bitter lesson for agent memory",
+        "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory"
+      },
+      {
+        "label": "SQLite: FTS5 full-text search",
+        "url": "https://www.sqlite.org/fts5.html"
+      }
+    ]
+  },
+  "tryThis": {
+    "lane": "gamedev",
+    "title": "Check one agent-written optimizer against brute force on tiny inputs",
+    "gist": "Code that passes your tests can still be wrong past a cap or a fallback; a slow, obviously correct version on small inputs finds it in minutes.",
+    "time": "45 minutes",
+    "level": "practitioner",
+    "needs": "One function an agent wrote that searches or optimizes (pathfinding, loot or build optimizer, a scheduler) and has a cap, beam width, size limit or fallback.",
+    "steps": [
+      {
+        "title": "Find the thresholds",
+        "text": "Read the function and list every number that limits work: a cap on kept candidates, a beam width, a 'switch to a faster method above N' check."
+      },
+      {
+        "title": "Write the slow version",
+        "text": "Write a brute-force version that tries every option. It only has to work on inputs small enough to finish in a second."
+      },
+      {
+        "title": "Compare on random small inputs",
+        "text": "Generate a few thousand random small cases, including sizes just above each threshold, and compare both answers."
+      },
+      {
+        "title": "Test one decision",
+        "text": "When they differ, change one decision (lift the cap, force the exact branch) and rerun. If that fixes it, you found the faulty state choice."
+      }
+    ],
+    "code": {
+      "lang": "python",
+      "code": "import random\n\nfor seed in range(5000):\n    random.seed(seed)\n    case = random_small_case()  # sized to cross each cap\n    fast = agent_solver(case)\n    slow = brute_force(case)\n    if fast != slow:\n        print(seed, fast, slow)\n        break"
+    },
+    "check": "Either a seed where the two disagree, which you can turn into a regression test, or a few thousand agreements that cover every threshold you listed.",
+    "terms": [
+      {
+        "term": "brute force",
+        "def": "Solving a problem by trying every possibility; slow, but easy to trust on small inputs."
+      },
+      {
+        "term": "beam width",
+        "def": "How many partial solutions a search keeps at each step before dropping the rest."
+      }
+    ],
+    "from": "state-validity",
+    "forYou": "The loot and placement helpers in the plugins are the obvious first target, along with any pathfinding cap an agent added for speed.",
+    "sources": [
+      {
+        "label": "arXiv: Diagnosing State Validity in Agent-Generated Code",
+        "url": "https://arxiv.org/abs/2612.05893"
+      }
+    ]
+  },
+  "ticker": [
+    {
+      "text": "Anthropic and OpenAI say unreleased models found weaknesses in some internet cryptography, not in NIST post-quantum standards; both move their own migration up to early 2027.",
+      "lane": "ai",
+      "url": "https://www.anthropic.com/news/joint-statement-cryptography",
+      "source": "Anthropic"
+    },
+    {
+      "text": "GitHub can now create SHA-256 Git repositories in public preview. The choice is fixed at creation, and scripts that expect 40-character commit IDs will see 64.",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-03-sha-256-git-repositories-are-now-in-public-preview/",
+      "source": "GitHub"
+    },
+    {
+      "text": "Copilot code review can flag vulnerable or wrongly licensed dependencies in the pull request that adds them; off by default, public preview, extra AI credits per review.",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-03-copilot-code-review-dependency-scans/",
+      "source": "GitHub"
+    },
+    {
+      "text": "Vercel Drives keeps named, read-only snapshots that several sandboxes can mount or fork, useful as a warm starting workspace for agents. Needs Vercel CLI 68.3.0 or newer.",
+      "lane": "ai",
+      "url": "https://vercel.com/changelog/vercel-drives-now-supports-named-snapshots",
+      "source": "Vercel"
+    },
+    {
+      "text": "Ramp switches agent work to OpenAI and Anthropic flex tiers at night and on weekends, when tokens are about half price, and has mostly stopped fine-tuning models.",
+      "lane": "ai",
+      "url": "https://newsletter.pragmaticengineer.com/p/how-ramp-builds-with-ai",
+      "source": "The Pragmatic Engineer"
+    },
+    {
+      "text": "With Firefox on board, CSS scroll-driven animations (animation-timeline with scroll() and view()) work in every major browser; declare the timeline after the animation shorthand.",
+      "lane": "ai",
+      "url": "https://www.infoq.com/news/2026/12/firefox-159-scroll-animations",
+      "source": "InfoQ"
+    },
+    {
+      "text": "More on Godot's console tools: free to authorized developers from 2027, with PS5 and Xbox Series support planned 'in the near future' and Switch still in progress.",
+      "lane": "gamedev",
+      "url": "https://www.gamedeveloper.com/programming/godot-foundation-can-now-do-console-porting-without-going-through-w4",
+      "source": "Game Developer"
+    },
+    {
+      "text": "Fortnite runs on Linux in beta under a rebuilt Easy Anti-Cheat with no kernel driver; it needs Secure Boot, skips Steam Deck, and Epic plans to open it to other games later.",
+      "lane": "gamedev",
+      "url": "https://gamingonlinux.com/2026/12/fortnite-arrives-on-linux-in-beta-but-not-for-steamos-yet",
+      "source": "GamingOnLinux"
+    },
+    {
+      "text": "Mistral renamed Le Chat to Vibe: one product for chat and a coding agent with a CLI, editor plugins, MCP support and agents that open pull requests; Pro is $14.99 a month.",
+      "lane": "ai",
+      "url": "https://mistral.ai/products/vibe",
+      "source": "Mistral"
+    },
+    {
+      "text": "Simon Willison demoed Datasette Agent, an agent that explores and charts SQLite data inside Datasette; a hosted preview is open with GitHub sign-in.",
+      "lane": "ai",
+      "url": "https://simonwillison.net/2026/Dec/5/datasette-agent",
+      "source": "Simon Willison"
+    },
+    {
+      "text": "Emoji alone can tell which coding agent wrote a pull request: across 7.69M agent PRs, a classifier reached macro-F1 0.62 against 0.17 by chance.",
+      "lane": "ai",
+      "url": "https://arxiv.org/abs/2612.06172",
+      "source": "arXiv"
+    },
+    {
+      "text": "CircleCI now runs only the tests a change is likely to affect, locally or in CI, aimed at the extra pull requests agents create; customer savings are vendor-reported.",
+      "lane": "ai",
+      "url": "https://www.infoq.com/news/2026/12/circleci-ai-testing",
+      "source": "InfoQ"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "claude-drone",
+      "lane": "both",
+      "kind": "experiment",
+      "title": "A $100 drone that Claude flies to a picture on the wall",
+      "where": "Hacker News, personal blog",
+      "signal": "106 points and 33 comments on Hacker News within a day (HN search API).",
+      "hook": "A camera drone, a depth model and Claude, with a guard that refuses any move ending within 0.35 m of an obstacle. In the test it reached the picture in four moves, about 9 seconds a step, 5.6 of them Claude thinking.",
+      "borrow": "The split: the camera and a depth model see, Claude picks one tool call per step, and plain code guards each move and judges success, so the model cannot declare victory itself. The author claims no first; no code is out.",
+      "url": "https://oleksgorpynich.com/blog/claude-drone",
+      "forYou": "The guard-then-act loop is a clean template for any agent that drives a game build or editor: the model proposes, code checks, the engine executes.",
+      "image": {
+        "src": "img/2026-12-06/drone-02.webp",
+        "alt": "Diagram of the setup: the drone streams video, commands and telemetry over UDP to a video receiver, a control link and a telemetry reader on a Mac, which feed a harness that exchanges pictures and tool calls with Claude.",
+        "credit": "Oleks Gorpynich",
+        "creditUrl": "https://oleksgorpynich.com/blog/claude-drone",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "tinybrowser",
+      "lane": "ai",
+      "kind": "tool",
+      "title": "tinybrowser: a 19 MB headless browser that also runs inside a web page",
+      "where": "Hacker News",
+      "signal": "176 points and 61 comments on Hacker News on December 5.",
+      "hook": "One binary that speaks the Chrome DevTools Protocol and WebDriver for agents and test tools, compiled to WebAssembly so the demo paints a whole website inside your tab.",
+      "borrow": "A light browser target for agent tests and screenshots of simple pages. Caveats from the page and thread: JavaScript runs on QuickJS without a JIT, Playwright support 'should' work, and screenshots are one-shot PNGs.",
+      "url": "https://tinybrowser.ericc.ch",
+      "image": {
+        "src": "img/2026-12-06/tinybrowser.webp",
+        "alt": "The tinybrowser demo page rendering the Hacker News front page inside its own WebAssembly browser, with a developer tools panel showing the page's element tree beside it.",
+        "credit": "tinybrowser",
+        "creditUrl": "https://tinybrowser.ericc.ch",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "stabs",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Stabs: a word puzzle where you must first work out the scoring rule",
+      "where": "itch.io",
+      "signal": "Listed in itch.io's New and Popular browser games on December 6, a week after release, with a page of player comments.",
+      "hook": "Type a word; pins above and below show which holes hit and missed, but not in which order. You deduce the rule and the answer together, and a spoiler holds the rules for anyone stuck.",
+      "borrow": "Hide the rule and let feedback teach it: a cheap way to make a familiar format (guess the word) feel new. Made in Godot for the Confounding Calendar 2026 jam.",
+      "url": "https://nozomu57.itch.io/stabs",
+      "image": {
+        "src": "img/2026-12-06/stabs.webp",
+        "alt": "Stabs in play: the word RIVER in scratchy white letters on a black band over red lace, with filled, empty and crossed-out pins above and below it.",
+        "credit": "Nozomu Games",
+        "creditUrl": "https://nozomu57.itch.io/stabs",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "grass-trample",
+      "lane": "gamedev",
+      "kind": "technique",
+      "title": "Grass that flattens where you walk and springs back, after God of War",
+      "where": "Bluesky (#ScreenshotSaturday)",
+      "signal": "78 likes and 13 reposts on Bluesky on December 5 (Bluesky API).",
+      "hook": "A Godot developer rewatched the GDC talk on God of War's interactive wind and added its grass trampling to their own game, working under overhangs 'in most cases'.",
+      "borrow": "Go to the source: the talk itself is linked in the thread. Trampled blades that spring back over time read as weight and presence for almost no gameplay cost.",
+      "url": "https://bsky.app/profile/kelvinvanhoorn.com/post/3n3vym6vouc23",
+      "image": {
+        "src": "img/2026-12-06/grass-trample.webp",
+        "alt": "A stylised character runs through tall green grass; the blades behind her are pressed down along her path.",
+        "credit": "Kelvin van Hoorn",
+        "creditUrl": "https://bsky.app/profile/kelvinvanhoorn.com/post/3n3vym6vouc23",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "signal-callbacks",
+      "lane": "gamedev",
+      "kind": "tool",
+      "title": "A Godot addon that writes signal callbacks for you",
+      "where": "Bluesky, Codeberg",
+      "signal": "237 likes and 34 reposts on Bluesky on December 5 (Bluesky API).",
+      "hook": "Type connect( in GDScript and a right-click generates the matching callback, as C# and Unity users are used to. The author calls the method 'ridiculously hacky'.",
+      "borrow": "The trick: it fakes a click on the signal's docs, reads the class name from the help window, closes it, then looks up the signature in ClassDB. Editors expose more than their plugin APIs admit.",
+      "url": "https://codeberg.org/MajorMcDoom/cozy-cube-godot-addons",
+      "image": {
+        "src": "img/2026-12-06/signal-callbacks.webp",
+        "alt": "Godot's script editor with a connect call to a rigid body signal and a right-click menu offering Generate Callback and Copy Callback to Clipboard.",
+        "credit": "MajorMcDoom (Cozy Cube Games)",
+        "creditUrl": "https://bsky.app/profile/majormcdoom.bsky.social/post/3n3vmqr3sx226",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "dumpster-gang",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Dumpster Gang: raccoon heists driven by a to-do list",
+      "where": "Steam",
+      "signal": "#8 in Steam's top sellers on December 6 (Steam store feed), with 516 reviews three days after launch.",
+      "hook": "One to four raccoons sneak through houses ticking off a silly checklist (smash garden gnomes, steal a trumpet) while an exterminator hunts them.",
+      "borrow": "A visible list of absurd small goals gives a co-op sandbox structure without levels or a story, and every item is a joke players retell.",
+      "url": "https://store.steampowered.com/app/2870790",
+      "image": {
+        "src": "img/2026-12-06/dumpster-gang.webp",
+        "alt": "Three raccoons in a dim hallway, one holding a plunger, with a to-do list on screen: destroy garden gnomes, steal a trumpet, an airhorn and a gold bar.",
+        "credit": "Dumpster Gang (Steam)",
+        "creditUrl": "https://store.steampowered.com/app/2870790",
+        "fit": "cover"
+      }
+    }
+  ],
+  "lab": [
+    {
+      "id": "marimo-lens",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "Where Did This Come From, and Why? Giving Agents the Computation and Intent Behind Every Output with marimo-lens",
+      "headline": "Hand the agent the code behind a chart and the earlier requests on it, and it stops quietly undoing other people's changes",
+      "authors": "Péter Ferenc Gyarmati, Trevor Manz, Dominik Moritz et al. (ETH Zurich; marimo, CoreWeave; Carnegie Mellon University)",
+      "where": "arXiv preprint (cs.HC)",
+      "date": "2026-12-03",
+      "problem": "When you point at a chart and ask an agent to change it, the agent usually gets the chart or a screenshot. It does not see how the chart was computed or why a colleague set it up that way, so it can meet the new request and undo an old one.",
+      "idea": "Link every output to the code that made it and to the requests that shaped that code, then give the agent the slice of that graph behind whatever you selected. Built for the marimo Python notebook.",
+      "result": "Agents found the code behind an output in 99% of runs (39% from the question alone) and reported earlier requests in 95%. Facing a conflicting request, they undid the earlier change in 15% of runs, against 96% from the cell's name alone. One agent drove most of the remaining undos.",
+      "useIt": "For anything an agent edits on request (a dashboard, a tuned scene, a balance sheet), keep a record of why each change was made next to the code, and hand it over with the request instead of a screenshot.",
+      "maturity": "code",
+      "links": [
+        {
+          "label": "arXiv 2612.05904",
+          "url": "https://arxiv.org/abs/2612.05904"
+        },
+        {
+          "label": "Code (marimo-lens)",
+          "url": "https://github.com/marimo-team/marimo-lens"
+        }
+      ],
+      "forYou": "The same 'why' record fits gameplay tuning files an agent edits: a short request log per data asset stops one session reverting another's deliberate change.",
+      "image": {
+        "src": "img/2026-12-06/marimo-lens.webp",
+        "alt": "The paper's Figure 1: a selected outlier on a trend chart, the three notebook cells behind it, and a thread where the agent asks whether to undo a colleague's earlier request to leave 2012 out.",
+        "credit": "Gyarmati et al. (arXiv 2612.05904)",
+        "creditUrl": "https://arxiv.org/abs/2612.05904",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "state-validity",
+      "lane": "both",
+      "kind": "preprint",
+      "title": "Diagnosing State Validity in Agent-Generated Code",
+      "headline": "Fifteen agent-written programs passed every hidden test and were still wrong, because of what they chose to throw away",
+      "authors": "Abhishek Kaushik, Jordan Feldstein, Dalila Pîrvu et al.",
+      "where": "arXiv preprint (cs.AI, cs.SE)",
+      "date": "2026-12-03",
+      "problem": "A passing test or a full verifier reward is taken as proof that code works, especially for search and optimization code that keeps some partial solutions and drops the rest.",
+      "idea": "Prove each error without a reference solution (a proof, an exhaustive check on small inputs, or a simulator), then find it by changing one decision at a time, such as lifting a cap.",
+      "result": "All 15 programs, across 7 exact optimization tasks, gave a wrong answer on some valid input. Eight kept the wrong partial states; six were fixed by changing one keep-or-drop decision. Five were right once forced onto their exact branch. One kept only 200 candidates and returned 1,001 instead of 1,002.",
+      "useIt": "For agent code with caps, beam widths or fallbacks, test sizes that cross each limit and compare against a brute-force version on small inputs. The authors say these are case studies, not a failure rate.",
+      "maturity": "idea",
+      "links": [
+        {
+          "label": "arXiv 2612.05893",
+          "url": "https://arxiv.org/abs/2612.05893"
+        }
+      ],
+      "forYou": "Matches today's Try this: the plugins' optimizers and any agent-added pathfinding cap are the places to run it."
+    },
+    {
+      "id": "z-plus-plus",
+      "lane": "gamedev",
+      "kind": "paper",
+      "title": "Z++: Temporal, Non-Uniform, and 3D Z Sampling",
+      "headline": "One XOR per pixel makes each frame's random samples complement the last ones, so noisy real-time renders settle faster",
+      "authors": "Abdalla G. M. Ahmed, Matt Pharr, Hui Huang (Shenzhen University, NVIDIA)",
+      "where": "ACM Transactions on Graphics (SIGGRAPH Asia 2026)",
+      "date": "2026-12-01",
+      "problem": "Ray-traced effects use a few random samples per pixel and average across frames. If each frame's samples ignore the last frame's, noise fades slowly, and neighbouring pixels do not help each other.",
+      "idea": "Z sampling hands neighbouring pixels complementary parts of one well-spread number sequence. Z++ extends this across frames, to importance-sampled light such as environment maps, and to a new 3D sequence.",
+      "result": "Averaged over 64 frames at 8 samples per pixel, the cheapest temporal variant comes close to a single 512-sample frame, at the cost of one XOR per pixel and no extra memory. The importance-sampling version matched pbrt-4's default on environment lighting. Results are shown as images and curves, not one headline number.",
+      "useIt": "If you accumulate ray-traced shadows, reflections or AO over frames, the per-pixel XOR change is small enough to try in your own sampler; the paper and supplement give the details.",
+      "maturity": "prototype",
+      "links": [
+        {
+          "label": "Paper (PDF)",
+          "url": "https://research.nvidia.com/labs/rtr/publication/ahmed2026z++/z++.pdf"
+        },
+        {
+          "label": "DOI 10.1145/3842533",
+          "url": "https://doi.org/10.1145/3842533"
+        },
+        {
+          "label": "Project page",
+          "url": "https://research.nvidia.com/labs/rtr/publication/ahmed2026zpp/"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-06/zpp.webp",
+        "alt": "The paper's Figure 1: a street scene with close-ups after 1 to 64 frames for two temporal variants and an ideal reference, an importance map split into rectangles, and colored 3D sample masks compared with Sobol.",
+        "credit": "Ahmed, Pharr, Huang (ACM TOG, CC BY 4.0)",
+        "creditUrl": "https://research.nvidia.com/labs/rtr/publication/ahmed2026zpp/",
+        "fit": "contain"
+      }
+    }
+  ],
+  "note": "Five desks read about 60 sources. The sweep could not reach arXiv (rate limited) or Reddit, so the lab desk read papers directly and Sparks leaned on Hacker News, Bluesky, Steam and itch.io; X, TikTok and Threads gave nothing verifiable. No new Claude Code release since 2.1.337."
+}
