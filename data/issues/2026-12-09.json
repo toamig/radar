@@ -1,0 +1,1057 @@
+{
+ "date": "2026-12-09",
+ "number": 57,
+ "title": "A tiny learned cloth solver reaches browsers and phones in two days",
+ "dek": "NeDO, a 110,000-parameter network that steps cloth physics without letting it pass through the body, was ported to the web, Blender, Macs and a phone filter within two days of release. Elsewhere: agents on call at OpenAI and Meta.",
+ "theme": {
+  "inks": [
+   "green",
+   "fluoro-pink"
+  ],
+  "paper": "lilac",
+  "text": "black",
+  "type": "poster",
+  "mood": "a Wednesday about small things that travel fast"
+ },
+ "tldr": [
+  {
+   "text": "NeDO, a learned cloth solver with 110K parameters, ran **five times faster** than a fast GPU solver on a two-layer outfit with zero intersections (authors' numbers).",
+   "lane": "gamedev"
+  },
+  {
+   "text": "Within two days developers had it in three.js on WebGPU, in Blender, on Apple Silicon and in a Snapchat Lens at about 30 fps.",
+   "lane": "gamedev"
+  },
+  {
+   "text": "OpenAI's Codex agents ran 1,700 ChatGPT slowdown investigations in three months; a second agent tries to disprove each diagnosis.",
+   "lane": "ai"
+  },
+  {
+   "text": "Claude Code 2.1.340 makes accept edits mode ask before every `mv`, so unattended runs in that mode need an allow rule.",
+   "lane": "ai"
+  },
+  {
+   "text": "Mobile game spending fell 4.9% this year while sort puzzles nearly quadrupled to $868M.",
+   "lane": "gamedev"
+  }
+ ],
+ "blocks": [
+  {
+   "id": "nedo",
+   "format": "hero",
+   "variant": "poster",
+   "lane": "gamedev",
+   "importance": 1,
+   "size": "full",
+   "ink": "a",
+   "texture": "flat",
+   "title": "A cloth solver small enough to ship went from paper to browsers, Blender and phones in two days",
+   "kind": "news",
+   "level": "everyone",
+   "gist": "Researchers released NeDO, a tiny neural network that does the hard part of cloth simulation, and within two days other developers had it dressing characters in a browser tab, in Blender, on Macs and in a Snapchat phone filter.",
+   "background": "NeDO is a paper from researchers at Dalian University of Technology and NVIDIA, released with its code on December 6.",
+   "body": [
+    "Every frame, a cloth simulator has to find a position for each point of fabric that balances gravity, stretching and contact with the body. Classic solvers get there by repeating small corrections. NeDO keeps that loop but lets a small graph network propose each correction, and between its steps a plain numerical check cuts back any move that would push cloth through itself or the body. It learned with no example simulations: the physics energy it must lower is its only training signal. Training took 98 minutes on one RTX 4090, on 15 garments and 56 motion clips.",
+    "On a two-layer outfit of 45.4K triangles, the authors report 64.98 effective FPS with five iterations and zero intersections. VBD, a fast GPU solver, managed 12.12 with 294 cloth and body intersections per frame; learned simulators with 5 to 141 million parameters slid off the body or failed. Trained only on single garments, NeDO also handled seams, creases, soft volumes and tearing it never saw.",
+    "The project page, live since December 6, lists what people built next: a three.js port on WebGPU that dresses an animated character, an npm package that runs both the network and the solver in WebGPU compute shaders, two Blender add-ons, Apple Silicon and Rust ports, and a Snapchat Lens running a 1.3 MB export at about 30 fps on a phone. These are community demos, mostly shown as videos; one Mac port takes 127 ms a step where the authors report 3.08 ms on an RTX 4090."
+   ],
+   "image": {
+    "src": "img/2026-12-09/nedo-hero.webp",
+    "alt": "The paper's teaser: three mannequins in single garments labelled Training Set, beside a crowd of dancers in layered, multicolored outfits, a robot arm folding a shirt, a flag and soft toys labelled Generalization.",
+    "credit": "Zhou, Zhou, Cao, Macklin and Chen (NeDO)",
+    "creditUrl": "https://zhoujingyu.com/nedo/",
+    "fit": "cover"
+   },
+   "stat": {
+    "value": "110K",
+    "label": "parameters in the whole solver; the learned rivals it beat use 5M to 141M"
+   },
+   "why": "Games mostly fake clothing with bones and baked animation because real cloth simulation is slow and clips through bodies. A solver this small and this stable, with public code and weights, puts simulated clothing within reach of web and small-team games.",
+   "forYou": "Unity, Godot and Unreal ports are listed as in development by a community project, none shipped: a UE5 cloth component built on NeDO is an open Fab niche today. For the browser games, try the npm package on one character first.",
+   "terms": [
+    {
+     "term": "graph network",
+     "def": "A neural network that works on a mesh as points joined by edges, passing information between neighbours."
+    },
+    {
+     "term": "iterations",
+     "def": "Repeated correction steps inside one frame; more of them cost time and buy accuracy."
+    },
+    {
+     "term": "effective FPS",
+     "def": "Frames of simulation finished per second of real time, measured against a 60 Hz display."
+    },
+    {
+     "term": "VBD",
+     "def": "Vertex Block Descent, a fast GPU solver for cloth and soft bodies, used here as the main classic baseline."
+    },
+    {
+     "term": "WebGPU",
+     "def": "The browser API that gives web pages modern access to the graphics card, including general compute."
+    },
+    {
+     "term": "triangles",
+     "def": "The flat pieces a 3D garment mesh is made of; more triangles mean finer folds and more work."
+    }
+   ],
+   "deep": [
+    "Method: NeDO minimizes the incremental potential of an implicit Euler step, so its iterates are ordinary optimization states and numerical steps such as penetration truncation can run between learned updates. The authors report it reaches a residual two orders of magnitude lower than VBD and four lower than Newton in the same wall-clock time.",
+    "Breaking dance scene (27.4K triangles): NeDO with 20 iterations ran at 21.55 effective FPS with zero intersections; with 5 iterations it diverged, as did VBD at 5 and 20 iterations; ClothTransformer ran out of memory. Size and training: NeDO 0.11M parameters, 98 minutes; HOOD 5.15M, at least 24 hours; ClothTransformer 140.9M, at least 300 hours.",
+    "Community ports listed on the page include nedo-web-sim on npm (WGSL compute shaders for inference and per-step solving), NeDO-Metal on MLX (45,411 triangles, 127 ms a step on a base M1), a Rust plus Vulkan port under Apache-2.0, a Warp-on-Metal run on an M4, and a Lens Studio integration (ONNX on SnapML, 640 cloth points, 10 solver steps a frame)."
+   ],
+   "sources": [
+    {
+     "label": "NeDO project page",
+     "url": "https://zhoujingyu.com/nedo/"
+    },
+    {
+     "label": "Paper (PDF)",
+     "url": "https://zhoujingyu.com/nedo.pdf"
+    },
+    {
+     "label": "Code",
+     "url": "https://github.com/zhojyu/nedo"
+    },
+    {
+     "label": "GameFromScratch: TinyNeDO",
+     "url": "https://gamefromscratch.com/tinynedo-real-time-cloth-physics-in-22kb"
+    },
+    {
+     "label": "Hacker News discussion",
+     "url": "https://news.ycombinator.com/item?id=50803387"
+    }
+   ]
+  },
+  {
+   "id": "nedo-speed",
+   "format": "chart",
+   "lane": "gamedev",
+   "importance": 2,
+   "size": "half",
+   "ink": "b",
+   "texture": "halftone",
+   "title": "Faster than the usual solvers, and nothing passes through the body",
+   "kind": "lesson",
+   "level": "everyone",
+   "gist": "Same outfit, same dance: the small learned solver finished more frames per second than every rival the authors tested, and was the only fast one with no cloth sinking into the body.",
+   "intro": "Effective frames per second on a two-layer outfit of 45.4K triangles, as reported by the authors.",
+   "unit": "fps",
+   "series": [
+    {
+     "label": "NeDO, 5 iterations",
+     "value": 64.98,
+     "highlight": true
+    },
+    {
+     "label": "NeDO, 20 iterations",
+     "value": 28.4
+    },
+    {
+     "label": "SENC (learned, 1/30 s steps)",
+     "value": 12.62
+    },
+    {
+     "label": "VBD, 5 iterations",
+     "value": 12.12
+    },
+    {
+     "label": "ContourCraft (learned, 1/30 s)",
+     "value": 11.65
+    },
+    {
+     "label": "VBD, 20 iterations",
+     "value": 4.67
+    },
+    {
+     "label": "GIPC",
+     "value": 0.28
+    }
+   ],
+   "note": "Intersections per frame: NeDO 0; VBD at 5 iterations had 294 cloth and body pairs; SENC over 1,500 in total. GIPC is also intersection-free but runs at 0.28 fps. Measured by the authors on one GPU at a 60 Hz target.",
+   "why": "Speed alone is not the point: the fast learned rivals buy their speed with cloth that sinks into the body, which is exactly what players notice.",
+   "sources": [
+    {
+     "label": "NeDO project page (comparison tables)",
+     "url": "https://zhoujingyu.com/nedo/"
+    }
+   ]
+  },
+  {
+   "id": "nedo-phone",
+   "format": "stat",
+   "lane": "gamedev",
+   "importance": 3,
+   "size": "half",
+   "ink": "a",
+   "texture": "flat",
+   "title": "Small enough to train on one card and run in a phone filter",
+   "kind": "trend",
+   "level": "everyone",
+   "gist": "The solver trains in under two hours on one gaming graphics card, and a developer already runs it live in a Snapchat Lens on a phone.",
+   "stats": [
+    {
+     "value": "98 min",
+     "label": "to train the whole solver on one RTX 4090"
+    },
+    {
+     "value": "1.3 MB",
+     "label": "the exported model inside a Snapchat Lens"
+    },
+    {
+     "value": "30 fps",
+     "label": "about, on a phone, with 640 cloth points"
+    }
+   ],
+   "body": [
+    "The Lens runs the network once per frame with 10 solver steps, and the cloth collides with the real person using Snap's body tracking. Nothing is baked or recorded ahead of time, says its developer, who calls it an early test.",
+    "A training run this short means a studio could retrain the solver on its own garments rather than wait for a vendor."
+   ],
+   "why": "Small models change where physics can run: a phone camera filter, a web page, a plugin, not only a film studio's render farm.",
+   "sources": [
+    {
+     "label": "NeDO project page (community projects)",
+     "url": "https://zhoujingyu.com/nedo/"
+    }
+   ]
+  },
+  {
+   "id": "perf-factory",
+   "format": "concept",
+   "lane": "ai",
+   "importance": 2,
+   "size": "wide",
+   "ink": "b",
+   "texture": "flat",
+   "title": "OpenAI's agents chase ChatGPT slowdowns from alert to fix, and a second agent argues back",
+   "kind": "lesson",
+   "level": "everyone",
+   "gist": "When ChatGPT gets slower, an alert now starts a Codex agent that finds the cause and drafts a fix, while a separate agent tries to prove the diagnosis wrong before any engineer reviews it.",
+   "body": [
+    "OpenAI calls it the Performance Factory. Alerts, engineers or other agents create tasks; a dispatch loop hands ready tasks to fresh cloud Codex sessions, and subscriptions wake a paused task when a PR comment, CI result or deploy arrives. In just over three months it ran more than 1,700 investigations and found the root cause in over 600, about 17 a day.",
+    "Early agents stopped at the first plausible explanation, so OpenAI added adversarial review: another Codex session rechecks assumptions and tests counterfactuals, such as whether unexposed requests stayed healthy. In a manual check of 100 root causes, 70% were accurate and 30% needed work or did not prove causality. Humans still review and merge every fix."
+   ],
+   "points": [
+    "One shared skill holds the investigation steps: when it started, which requests, which deploys and flags.",
+    "Agents run under scoped service identities, and instruction changes are tested against past incidents."
+   ],
+   "image": {
+    "src": "img/2026-12-09/perf-factory-arch.webp",
+    "alt": "OpenAI's orchestrator diagram: alerts, engineers and other agents create tasks in a task service; a dispatch loop starts Codex turns in fresh cloud environments; external events such as PR comments and deployments wake waiting tasks.",
+    "credit": "OpenAI",
+    "creditUrl": "https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/",
+    "fit": "contain"
+   },
+   "why": "This is the same shape a small team can build with scheduled agents, skills and hooks, and it comes with an honest accuracy number: about one diagnosis in three still needed a human.",
+   "forYou": "The routine setup already has tasks, skills and hooks; the missing piece is the adversarial reviewer. Try this on the plugin repos' CI failures before trusting an agent's root cause.",
+   "terms": [
+    {
+     "term": "root cause",
+     "def": "The underlying change or fault that made something go wrong, as opposed to its symptoms."
+    },
+    {
+     "term": "adversarial review",
+     "def": "A second reviewer whose job is to try to disprove a conclusion rather than confirm it."
+    },
+    {
+     "term": "counterfactuals",
+     "def": "Checks of what would have happened without the suspected cause, such as comparing requests that never saw a change."
+    }
+   ],
+   "sources": [
+    {
+     "label": "OpenAI: How the Performance Factory keeps ChatGPT fast",
+     "url": "https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/"
+    },
+    {
+     "label": "InfoQ coverage",
+     "url": "https://www.infoq.com/news/2026/12/openai-performance-factory"
+    }
+   ]
+  },
+  {
+   "id": "meta-asea",
+   "format": "quote",
+   "lane": "ai",
+   "importance": 3,
+   "size": "third",
+   "ink": "a",
+   "texture": "overprint",
+   "title": "Meta's capacity agents found savings faster than engineers could check them",
+   "kind": "lesson",
+   "level": "everyone",
+   "gist": "Meta's agent fleet for tuning its ads servers met about two thirds of a yearly efficiency target in four months, and the team says checking the agents' proposals is now the slow part.",
+   "quote": "Validation, not discovery, is now the bottleneck.",
+   "speaker": "Meta Engineering",
+   "role": "on ASEA, its ads serving efficiency agent",
+   "context": "One orchestrator directs subagents for autoscaling, load balancing and retiring idle deployments. They only draft proposals; engineers approve, and changes roll out in canaries with rollback. One team launched a model needing twice the compute per request on roughly the same servers.",
+   "why": "Two large companies report the same wall this week: agents generate fixes faster than people can verify them, so the verification step is where to invest.",
+   "sources": [
+    {
+     "label": "Meta Engineering: From domain expertise to AI agents",
+     "url": "https://engineering.fb.com/2026/12/07/ml-applications/from-domain-expertise-to-ai-agents-scaling-ads-inference-fleet-optimization-at-meta"
+    }
+   ]
+  },
+  {
+   "id": "harness-cost",
+   "format": "stat",
+   "lane": "ai",
+   "importance": 3,
+   "size": "third",
+   "ink": "b",
+   "texture": "flat",
+   "title": "Most of an agent's bill is chosen by the harness, not the model",
+   "kind": "lesson",
+   "level": "everyone",
+   "gist": "A company measured its own coding agent and found that fixing how it reuses earlier context halved the cost of a long session, with the same model doing the same work.",
+   "stats": [
+    {
+     "value": "51%",
+     "label": "cheaper 12-turn session on Opus 5.5 after harness fixes"
+    },
+    {
+     "value": "17-40%",
+     "label": "saved by lowering effort from high to medium"
+    }
+   ],
+   "body": [
+    "XON studied puq code, its own terminal agent, over 504 test-graded sessions; these are vendor-reported numbers. Four kinds of bug silently re-billed context already paid for, such as re-picking the effort level every turn or the agent editing its own instruction file mid-session. Savings of 40 to 61% on one-shot tasks shrank to noise over whole sessions."
+   ],
+   "why": "Cache-breaking habits in a harness cost more than model choice; judge any saving on whole sessions, not single calls.",
+   "terms": [
+    {
+     "term": "harness",
+     "def": "The program around a model that builds each request, runs tools and keeps the conversation going."
+    }
+   ],
+   "deep": [
+    "The four defect classes: effort re-chosen per turn invalidating the cache, the tool list changing mid-session, the agent rewriting an instruction file that sits in the system prompt, and annotations on old tool results displacing the newest cache breakpoint. Two numbers in every usage report (cache writes and fresh input) expose them. The fix for the first cut cache writes from 232k to 44k tokens in an 8-turn Opus 5 session."
+   ],
+   "sources": [
+    {
+     "label": "arXiv: Where the Tokens Go (2612.11850)",
+     "url": "https://arxiv.org/abs/2612.11850"
+    }
+   ]
+  },
+  {
+   "id": "local-vs-cloud",
+   "format": "compare",
+   "lane": "ai",
+   "importance": 3,
+   "size": "wide",
+   "ink": "a",
+   "texture": "flat",
+   "title": "A local model planned as well as a cloud one, then needed more than twice the corrections",
+   "kind": "lesson",
+   "level": "everyone",
+   "gist": "A developer gave one real work task to a model running on his laptop and to a paid cloud model: the plans were close, but the local one took half an hour longer to finish because it guessed his unstated requirements worse.",
+   "intro": "One frontend and backend task, same prompts, plan first, then implement, in VS Code with Copilot: Qwen4 35B A3B on his laptop against GPT Terra 6.1 in the cloud. One run each.",
+   "left": "Local (Qwen4)",
+   "right": "Cloud (GPT Terra)",
+   "rows": [
+    {
+     "aspect": "Planning",
+     "left": "4 min 30 s; missed some security parts",
+     "right": "5 min"
+    },
+    {
+     "aspect": "Implementation",
+     "left": "89 min",
+     "right": "58 min"
+    },
+    {
+     "aspect": "Corrections needed",
+     "left": "10",
+     "right": "4"
+    },
+    {
+     "aspect": "Issues found in review",
+     "left": "2, both security",
+     "right": "0"
+    },
+    {
+     "aspect": "Cost",
+     "left": "Free, on a $6,000 laptop",
+     "right": "202 credits, about $2"
+    }
+   ],
+   "verdict": "His conclusion: the local model wrote code as well but filled gaps in the request worse. He suggests planning with the cloud model and implementing locally, a split he has not measured yet.",
+   "why": "Local models are now close enough to test on real tickets; the measurable gap was in guessing intent, which a better plan can close.",
+   "terms": [
+    {
+     "term": "A3B",
+     "def": "Shorthand for a model that uses only about 3 billion of its parameters for each token, which makes it fast on a laptop."
+    }
+   ],
+   "sources": [
+    {
+     "label": "Klabbet: Local LLM development is here?",
+     "url": "https://blog.klabbet.com/2026/12/07/local-llm-development-is-here"
+    },
+    {
+     "label": "Hacker News discussion",
+     "url": "https://news.ycombinator.com/item?id=50806994"
+    }
+   ]
+  },
+  {
+   "id": "claude-code-340",
+   "format": "list",
+   "lane": "ai",
+   "importance": 3,
+   "size": "wide",
+   "ink": "b",
+   "texture": "flat",
+   "title": "Claude Code 2.1.340 changes what unattended runs are allowed to do",
+   "kind": "release",
+   "level": "everyone",
+   "gist": "The newest Claude Code release tightens several permissions, and scheduled or background runs that relied on the old behaviour can now stop and wait for an approval nobody gives.",
+   "intro": "The four changes most likely to touch an automated setup, from the official changelog.",
+   "items": [
+    {
+     "title": "Accept edits mode asks before every mv",
+     "text": "Headless, background and scheduled runs in that mode need an allow rule such as `Bash(mv *)`."
+    },
+    {
+     "title": "Auto mode can block MCP browser actions",
+     "text": "Playwright clicks and simulator actions from MCP servers are blocked when the safety check flags them, even if a rule allows them."
+    },
+    {
+     "title": "Oversized skill files stop loading",
+     "text": "Skills, commands and agents whose frontmatter is over 64 KB no longer load; `/status` names the file."
+    },
+    {
+     "title": "Self-hosted runners: breaking change",
+     "text": "Sessions now use the cloud provider and sign-in command in managed settings, billed to your cloud; remove any you do not want before updating."
+    }
+   ],
+   "why": "A permission change in an agent tool shows up as a silent stall in automation, not an error, so read release notes for the word \"Changed\" before updating unattended machines.",
+   "forYou": "Check every routine and scheduled job that runs in accept edits mode for file moves, and add the `Bash(mv *)` rule where they rename files.",
+   "terms": [
+    {
+     "term": "headless",
+     "def": "Run without anyone at the screen, for example from a script or a schedule."
+    },
+    {
+     "term": "frontmatter",
+     "def": "The settings block at the top of a skill or command file."
+    }
+   ],
+   "deep": [
+    "Other fixes in 2.1.340: auto mode no longer refuses many actions a hook had changed; MCP tools recover after a slow remote reply; HTTP hooks at localhost work again on some machines; resumed conversations keep messages after a crash; `claude respawn --all` no longer repeats commands. Windows Bash now treats backslashes like Git Bash, so check skills for doubled backslashes."
+   ],
+   "sources": [
+    {
+     "label": "Claude Code CHANGELOG",
+     "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+    },
+    {
+     "label": "Release v2.1.340",
+     "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.340"
+    }
+   ]
+  },
+  {
+   "id": "r2-price",
+   "format": "stat",
+   "lane": "ai",
+   "importance": 4,
+   "size": "third",
+   "ink": "a",
+   "texture": "flat",
+   "title": "Cloudflare raises R2 storage prices for 2027",
+   "kind": "news",
+   "level": "everyone",
+   "gist": "Cloudflare's file storage will cost about a quarter more per gigabyte stored; downloads stay free.",
+   "stats": [
+    {
+     "value": "$0.0185",
+     "label": "per GB-month for Standard storage, up from $0.015"
+    },
+    {
+     "value": "Mar 15",
+     "label": "when existing pay-as-you-go accounts move to the new rate"
+    }
+   ],
+   "body": [
+    "New or renewed pay-as-you-go plans pay the new rate from January 1, 2027; contracts keep their rates until renewal. Operations, Infrequent Access storage and free egress are unchanged. Cloudflare cites rising hardware costs."
+   ],
+   "why": "Free egress was R2's draw and it stays; storage-heavy projects should rerun the numbers.",
+   "terms": [
+    {
+     "term": "egress",
+     "def": "Data sent out of a storage service to users, which many clouds charge for."
+    }
+   ],
+   "sources": [
+    {
+     "label": "Cloudflare changelog",
+     "url": "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update"
+    }
+   ]
+  },
+  {
+   "id": "supabase-mcp",
+   "format": "steps",
+   "lane": "ai",
+   "importance": 3,
+   "size": "full",
+   "ink": "b",
+   "texture": "flat",
+   "title": "Supabase lets you fence an agent into one database project, and asks before risky SQL",
+   "kind": "action",
+   "level": "everyone",
+   "gist": "An agent connected to Supabase can now be limited to chosen projects, gets no more rights than the person who connected it, and has to ask in the chat before running destructive SQL.",
+   "intro": "What changed in Supabase's MCP server on December 8, and how to use it.",
+   "steps": [
+    {
+     "title": "Turn on the two OAuth app settings",
+     "text": "In the Supabase OAuth app, enable \"Ask for specific projects\" and \"Use the permissions of the person who connects\". Each is one-way, so try it on a staging copy first."
+    },
+    {
+     "title": "Connect with selected projects only",
+     "text": "When the agent connects, pick Selected projects, such as staging for a refactor. Add another later by connecting again. Admins get an email per connection."
+    },
+    {
+     "title": "Let it ask before risky changes",
+     "text": "The server now asks in the client before destructive SQL, paid projects or branches. Edge Function secrets are typed in the Dashboard, so the agent never sees them."
+    },
+    {
+     "title": "Keep approvals and a dev branch",
+     "text": "Supabase's warning: inside a project, text in a ticket or log can still trick the agent into leaking data. Keep tool approval on."
+    }
+   ],
+   "why": "Giving an agent a database is the riskiest connection most teams make; per-project scope and confirmation prompts turn it from all-or-nothing into something reviewable.",
+   "forYou": "Until the default Claude connector gets these settings, use a scoped personal access token for the SaaS projects, limited to staging.",
+   "terms": [
+    {
+     "term": "MCP",
+     "def": "Model Context Protocol, the standard way coding agents connect to outside tools and services."
+    },
+    {
+     "term": "OAuth app",
+     "def": "A registered app that people sign in to with their account, which then acts on their behalf with permissions they approve."
+    }
+   ],
+   "sources": [
+    {
+     "label": "Supabase: Scoped access for Supabase MCP",
+     "url": "https://supabase.com/blog/scoped-access-for-supabase-mcp"
+    }
+   ]
+  },
+  {
+   "id": "mobile-genres",
+   "format": "chart",
+   "lane": "gamedev",
+   "importance": 3,
+   "size": "half",
+   "ink": "a",
+   "texture": "halftone",
+   "title": "Mobile spending fell this year, except in puzzle games",
+   "kind": "trend",
+   "level": "everyone",
+   "gist": "Players spent 4.9% less in mobile game stores this year, and puzzle games were the only big genre that grew, carried by merge and sorting games.",
+   "intro": "Change in in-app purchase revenue, January to November 2026 against the same months of 2025.",
+   "unit": "%",
+   "series": [
+    {
+     "label": "Puzzle",
+     "value": 15,
+     "highlight": true
+    },
+    {
+     "label": "Whole market",
+     "value": -4.9
+    },
+    {
+     "label": "Casino",
+     "value": -13
+    },
+    {
+     "label": "Strategy",
+     "value": -14
+    },
+    {
+     "label": "RPG",
+     "value": -14
+    },
+    {
+     "label": "Action",
+     "value": -18
+    }
+   ],
+   "note": "Sensor Tower data via Gradient Universe. It counts App Store and Google Play purchases only, so web-store payments and ad revenue are missing; the drop may partly be spending moving to web stores.",
+   "why": "Inside puzzle, merge-2 games made $2.7 billion (up 81%) and sort games $868 million, against $222 million a year earlier, and the sort market is getting less concentrated: room for small teams with a fresh twist.",
+   "terms": [
+    {
+     "term": "merge-2",
+     "def": "Puzzle games where you combine two matching items into a better one."
+    }
+   ],
+   "sources": [
+    {
+     "label": "PocketGamer.biz: The mobile games market in 2026",
+     "url": "https://www.pocketgamer.biz/the-mobile-games-market-in-2026-why-puzzle-is-growing-while-the-market-declines/"
+    }
+   ]
+  },
+  {
+   "id": "bonfire",
+   "format": "timeline",
+   "lane": "gamedev",
+   "importance": 3,
+   "size": "half",
+   "ink": "b",
+   "texture": "flat",
+   "title": "Eight years of work, eleven days on sale: a well-reviewed game closes its studio",
+   "kind": "lesson",
+   "level": "everyone",
+   "gist": "Bonfire Studios, founded by a former Blizzard creative chief, shut down eleven days after launching its first game, which players rated well but too few people knew about.",
+   "intro": "Arkheron, a team player-versus-player game, from first work to servers off.",
+   "events": [
+    {
+     "when": "2018",
+     "text": "Rob Pardo founds Bonfire after leaving Blizzard and work on the game begins."
+    },
+    {
+     "when": "Nov 27, 2026",
+     "text": "Arkheron launches in Steam Early Access, Game Pass and on PS5; Steam reviews are Very Positive."
+    },
+    {
+     "when": "Dec 8",
+     "text": "The studio closes: \"We're clearly much better at making games than we are at marketing them.\""
+    },
+    {
+     "when": "Dec 31",
+     "text": "Servers are due to shut down; players are offered refunds."
+    }
+   ],
+   "why": "Good reviews do not create an audience; a multiplayer game needs one on day one, so awareness has to be built long before launch.",
+   "sources": [
+    {
+     "label": "Game Developer",
+     "url": "https://www.gamedeveloper.com/pc/blizzard-vet-rob-pardo-s-studio-announces-shutdown-eleven-days-after-game-launch"
+    }
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "title": "Cloth, solved small",
+   "note": "How fast the learned solver runs, and where it already runs.",
+   "ids": [
+    "nedo-speed",
+    "nedo-phone"
+   ]
+  },
+  {
+   "title": "Agents on the night shift",
+   "note": "Two production agent fleets, and the bottleneck they both hit.",
+   "ids": [
+    "perf-factory",
+    "meta-asea"
+   ]
+  },
+  {
+   "title": "Bills, limits and permissions",
+   "note": "What an agent run costs, and what it is now allowed to touch.",
+   "ids": [
+    "harness-cost",
+    "local-vs-cloud",
+    "claude-code-340",
+    "r2-price",
+    "supabase-mcp"
+   ]
+  },
+  {
+   "title": "Where players spend",
+   "note": "A shrinking mobile market, and a launch nobody heard about.",
+   "ids": [
+    "mobile-genres",
+    "bonfire"
+   ]
+  }
+ ],
+ "learn": {
+  "question": "What does a cloth solver do, and why does game cloth pass through bodies?",
+  "answer": "Each frame, a cloth solver searches for new positions of every point of fabric that best balance motion, stretching and contact. Run out of time before it settles, and cloth stretches or sinks into the body.",
+  "analogy": "Like smoothing a bedsheet over someone sleeping: you make many small adjustments, and if you stop too early there is a bump in the wrong place.",
+  "body": [
+   "Cloth in a game is a mesh of points joined into triangles. Each frame the solver first predicts where every point would go under its velocity and gravity alone. That guess stretches the fabric and pushes it into the body, so the solver then corrects it step by step, each step lowering a single score, the energy, that adds up stretching, bending and how far the guess strays from the prediction.",
+   "The known failure is the budget. A frame lasts milliseconds, so the solver stops after a fixed number of steps whether or not it has settled. Too few, and cloth stretches, jitters or passes through. Learned one-shot simulators skip the steps entirely and guess the answer, which is fast but leaves hundreds of intersections a frame.",
+   "NeDO's fix keeps the steps and makes each one smarter: a small network proposes the correction, and a plain geometric check cuts it back if it would cross a surface. More steps still buy accuracy. In the authors' fast dance test, 5 steps diverged where 20 held."
+  ],
+  "diagram": {
+   "layout": "cycle",
+   "nodes": [
+    {
+     "label": "Predict",
+     "note": "Move every point by its speed and gravity"
+    },
+    {
+     "label": "Correct",
+     "note": "The network proposes a step that lowers the energy",
+     "key": true
+    },
+    {
+     "label": "Check",
+     "note": "Cut the step back if cloth would cross a surface"
+    },
+    {
+     "label": "Next frame",
+     "note": "Stop after a fixed number of steps"
+    }
+   ],
+   "links": [
+    "score it",
+    "clip it",
+    "repeat or stop",
+    "new frame"
+   ],
+   "caption": "One frame of an iterative cloth solver. Classic solvers use math for Correct; NeDO uses a 110K-parameter network."
+  },
+  "terms": [
+   {
+    "term": "energy",
+    "def": "A single number that measures how unbalanced the cloth is; the right position is where it is lowest."
+   },
+   {
+    "term": "one-shot simulators",
+    "def": "Neural networks that predict the next frame of cloth in one pass instead of refining it step by step."
+   }
+  ],
+  "seenIn": [
+   "nedo",
+   "nedo-speed"
+  ],
+  "sources": [
+   {
+    "label": "NeDO project page",
+    "url": "https://zhoujingyu.com/nedo/"
+   },
+   {
+    "label": "NeDO paper (PDF)",
+    "url": "https://zhoujingyu.com/nedo.pdf"
+   }
+  ]
+ },
+ "tryThis": {
+  "lane": "ai",
+  "title": "Rewrite one agent skill: where to look first, then numbered steps",
+  "gist": "A controlled study found a skill helped a coding agent mostly by telling it where the problem lives, and its ordered procedure is what got the first edit made quickly; reshape one of your skills that way and time it.",
+  "time": "40 minutes",
+  "level": "practitioner",
+  "needs": "Claude Code with a skill you use often, and a task in your repo that the skill covers.",
+  "steps": [
+   {
+    "title": "Time a baseline",
+    "text": "Give the agent a task the skill covers. Count the turns until its first edit to the file that actually needed changing."
+   },
+   {
+    "title": "Lead with where to look",
+    "text": "Open the skill's SKILL.md and put a short section first: which folders, files or search commands lead to this kind of problem."
+   },
+   {
+    "title": "Turn prose into an ordered procedure",
+    "text": "Replace general advice with numbered steps from \"found the spot\" to \"verified the fix\". Cut padding; the study found single sections moved pass rates little."
+   },
+   {
+    "title": "Check every command, then rerun",
+    "text": "Run each command the skill prescribes yourself to make sure it works in your setup. Then repeat the same task and count turns to the first right edit again."
+   }
+  ],
+  "check": "The agent reaches the right file in fewer turns. Do not judge by pass or fail on a handful of tasks: the paper's section effects were too small to see that way.",
+  "terms": [
+   {
+    "term": "skill",
+    "def": "A short instruction file a coding agent loads when a task matches it, with steps and context for that kind of work."
+   }
+  ],
+  "from": "skill-ablation",
+  "forYou": "Start with the skill the morning routine leans on most, or the plugin repos' build-and-package skill, and time it on a real task.",
+  "sources": [
+   {
+    "label": "arXiv: What Makes an Agent Skill Effective? (2612.12725)",
+    "url": "https://arxiv.org/abs/2612.12725"
+   },
+   {
+    "label": "Claude Code docs: skills",
+    "url": "https://code.claude.com/docs/en/skills"
+   }
+  ]
+ },
+ "ticker": [
+  {
+   "text": "Codex 0.175 adds `codex exec --cloud` for scripted cloud tasks and lets agent plugins declare hooks; the old `codex cloud` and `codex apply` commands are gone.",
+   "lane": "ai",
+   "url": "https://github.com/openai/codex/releases/tag/rust-v0.175.0",
+   "source": "OpenAI"
+  },
+  {
+   "text": "GitHub Security Lab's `gh secure` turns on branch protection, secret scanning, Dependabot, CodeQL and private reporting for a repo in one command.",
+   "lane": "ai",
+   "url": "https://blog.github.com/security/secure-your-repository-in-two-minutes-gh-secure",
+   "source": "GitHub"
+  },
+  {
+   "text": "Anthropic now bars using Claude to develop new ways to break widely used cryptography; it expects the safeguard to touch under 0.006% of Opus sessions.",
+   "lane": "ai",
+   "url": "https://claude.com/changelog/cyber-safeguards-cryptanalysis",
+   "source": "Anthropic"
+  },
+  {
+   "text": "Claude Managed Agents can call OAuth-protected MCP servers as themselves, with no stored secret, through workload authorization grants (beta).",
+   "lane": "ai",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "source": "Anthropic"
+  },
+  {
+   "text": "Roblox brings Build, its prompt-to-game mobile tool, to the US; the company says 1.3M players have made 300,000 games with it.",
+   "lane": "gamedev",
+   "url": "https://techcrunch.com/2026/12/08/roblox-brings-its-ai-game-creation-tool-build-to-the-us",
+   "source": "TechCrunch"
+  },
+  {
+   "text": "Sketchfab's founders launch lepoly, a private 3D asset library with versioning and visual diffs; an API and MCP server are planned.",
+   "lane": "gamedev",
+   "url": "https://80.lv/articles/sketchfab-founders-are-back-with-a-new-3d-platform-called-lepoly",
+   "source": "80 Level"
+  },
+  {
+   "text": "RenderMan 28 renders Gaussian splats natively and ran a whole Toy Story 5 sequence on its hybrid GPU and CPU renderer.",
+   "lane": "gamedev",
+   "url": "https://80.lv/articles/pixar-releases-renderman-28-brings-toy-story-5-rendering-to-more-vfx-pipelines",
+   "source": "80 Level"
+  },
+  {
+   "text": "Google's Gemini Decisions API answers up to 1,000 yes, no or choice questions about one input in a single pass, at $0.10 per million input tokens.",
+   "lane": "ai",
+   "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/",
+   "source": "Google"
+  },
+  {
+   "text": "A faster rustc debug backend (TPDE) barely helped until the compiler front end was parallelized; ripgrep debug builds then fell 25%.",
+   "lane": "ai",
+   "url": "https://technop.org/blog/tpde",
+   "source": "technop.org"
+  },
+  {
+   "text": "GitHub secret scanning now checks Actions workflow logs, for Enterprise Cloud with Secret Protection; masked secrets raise no alerts.",
+   "lane": "ai",
+   "url": "https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/",
+   "source": "GitHub"
+  },
+  {
+   "text": "Dependabot on self-hosted runners will need Docker Engine 23 or newer from February 1, 2027.",
+   "lane": "ai",
+   "url": "https://blog.github.com/changelog/2026-12-08-dependabot-will-require-docker-v23-or-higher-ga/",
+   "source": "GitHub"
+  },
+  {
+   "text": "OpenAI describes using Codex to trace exposure and test temporary mitigations for NemesIIS, a .NET flaw shared by Exchange and SharePoint.",
+   "lane": "ai",
+   "url": "https://openai.com/index/vulnerability-response-with-ai",
+   "source": "OpenAI"
+  }
+ ],
+ "sparks": [
+  {
+   "id": "game-anything",
+   "lane": "both",
+   "kind": "tool",
+   "title": "Game-Anything: agents turn any topic into a game that bots can also train on",
+   "where": "GitHub",
+   "signal": "3,711 stars at three days old, up 949 this week, #10 on Trendoday's GitHub rising board.",
+   "hook": "A CLI and a set of agent skills build a browser game whose rules teach the topic (sorting algorithms become a warehouse), and every game doubles as a headless training environment.",
+   "borrow": "The contract: each game declares its observations, actions and seeds in one file, so the same simulation serves a player in the browser and an agent in a loop. A `verify` step checks it runs and newcomers can follow it.",
+   "forYou": "The \"game is also an agent environment\" contract maps onto automated playtests for the action RPG: expose observations and actions once, then let bots grind balance.",
+   "url": "https://github.com/HKUDS/Game-Anything",
+   "image": {
+    "src": "img/2026-12-09/game-anything.webp",
+    "alt": "Big-O Warehouse, a pixel-style game: bars of crates waiting to be sorted, with cards for insertion sort, merge sort and quicksort along the bottom.",
+    "credit": "HKUDS, Game-Anything (MIT)",
+    "creditUrl": "https://github.com/HKUDS/Game-Anything",
+    "fit": "cover"
+   }
+  },
+  {
+   "id": "pixelcore",
+   "lane": "both",
+   "kind": "tool",
+   "title": "pixelcore: an agent skill that lights pixel art instead of painting it",
+   "where": "GitHub",
+   "signal": "2,042 stars at five days old, up 461 this week, #23 on Trendoday's GitHub rising board.",
+   "hook": "No sprite sheets: scenes are built from depth planes, materials and lights, and a tiny WebGL2 engine computes the lighting, then snaps it to a fixed palette.",
+   "borrow": "Compute light, then quantize: moving lamps and shadows stay coherent in pixel art because the palette is applied last. It also ships headless tools so the agent can check its own frames.",
+   "url": "https://github.com/xikhar/pixelcore",
+   "image": {
+    "src": "img/2026-12-09/pixelcore.webp",
+    "alt": "A pixel art glasshouse in afternoon sun, with palms, hanging plants and light falling through the iron frame, from a six-second loop.",
+    "credit": "xikhar, pixelcore",
+    "creditUrl": "https://github.com/xikhar/pixelcore",
+    "fit": "cover"
+   }
+  },
+  {
+   "id": "drunken-goddess",
+   "lane": "gamedev",
+   "kind": "game",
+   "title": "Drunken Goddess Reflux: Russian roulette where drinking breaks the rules",
+   "where": "Steam",
+   "signal": "Released December 8 and #2 on Steam's top sellers a day later, per Trendoday; 8,236 recommendations on its store page.",
+   "hook": "A drinking duel with a demon: the more you drink, the more the game's own rules fall apart.",
+   "borrow": "Rule decay as progression: tie rule changes to one rising number and a single familiar mechanic escalates without new content. A $4.99 scope that reads in one screenshot.",
+   "url": "https://store.steampowered.com/app/4150720",
+   "image": {
+    "src": "img/2026-12-09/drunken-goddess.webp",
+    "alt": "An anime-style demon behind a bar with two pink drinks; a cartoon hand reaches for a glass while two score counters glow on the right.",
+    "credit": "Alliance Arts, WHO YOU (Steam)",
+    "creditUrl": "https://store.steampowered.com/app/4150720",
+    "fit": "cover"
+   }
+  },
+  {
+   "id": "sorting-order",
+   "lane": "gamedev",
+   "kind": "game",
+   "title": "Sorting Order: an idle game about sorting arrays",
+   "where": "itch.io",
+   "signal": "On itch.io's new and popular list a day after release, with 6 ratings; small, but early.",
+   "hook": "An incremental where progress means running better sorting algorithms on ever bigger arrays, on a dystopian office terminal.",
+   "borrow": "Algorithm upgrades as levelling: the cost of a choice shows directly as time on screen. Its developer states no generative AI was used.",
+   "url": "https://vin-vlad.itch.io/sorting-order",
+   "image": {
+    "src": "img/2026-12-09/sorting-order.webp",
+    "alt": "A green-lit retro computer terminal showing bar charts, under the title Sorting Order.",
+    "credit": "vin-vlad (itch.io)",
+    "creditUrl": "https://vin-vlad.itch.io/sorting-order",
+    "fit": "cover"
+   }
+  },
+  {
+   "id": "extinguish-sun",
+   "lane": "gamedev",
+   "kind": "game",
+   "title": "Extinguish the Sun: cool a 15,000,000 degree sun with a spray bottle",
+   "where": "itch.io",
+   "signal": "New and popular on itch.io the day it launched; a v1.1 with a 3D overhaul and new ending followed within a day.",
+   "hook": "A first-person incremental whose whole joke is scale: a spray bottle against a miniature star, finished in 12 to 20 minutes.",
+   "borrow": "An absurdly large goal plus a short, complete run: an incremental feels finished when it has an ending event, not just bigger numbers.",
+   "url": "https://ikaazuchi.itch.io/extinguish-the-sun",
+   "image": {
+    "src": "img/2026-12-09/extinguish-sun.webp",
+    "alt": "Cover art: a burning miniature sun inside a brass ring in a workshop, with a gloved hand spraying it with a blue spray bottle.",
+    "credit": "ikaazuchi (itch.io)",
+    "creditUrl": "https://ikaazuchi.itch.io/extinguish-the-sun",
+    "fit": "cover"
+   }
+  },
+  {
+   "id": "nugget-linux",
+   "lane": "ai",
+   "kind": "experiment",
+   "title": "Nugget Linux: current mainline Linux on a 1986 Macintosh Plus",
+   "where": "Hacker News",
+   "signal": "189 points on Hacker News on December 6.",
+   "hook": "Linux 7.3 on a 7.83 MHz 68000 with no MMU and 4 MB of RAM, booting from 800K floppies, with a shell, networking and a small desktop.",
+   "borrow": "Constraints show the stack: one floppy fits a BusyBox shell, but networking needs a second disk because the kernel grows too big. A good way to learn what each layer of a system costs.",
+   "url": "https://github.com/ActionRetro/nugget-linux",
+   "image": {
+    "src": "img/2026-12-09/nugget-linux.webp",
+    "alt": "Close-up of a Macintosh Plus screen showing a Linux shell and a system summary that lists a Motorola 68000 CPU and BusyBox.",
+    "credit": "Action Retro (YouTube)",
+    "creditUrl": "https://youtu.be/66Vu42qfWV4",
+    "fit": "cover"
+   }
+  }
+ ],
+ "lab": [
+  {
+   "id": "skill-ablation",
+   "lane": "ai",
+   "kind": "preprint",
+   "title": "What Makes an Agent Skill Effective? A Controlled Leave-One-Out Ablation of Skill Components for LLM Coding Agents",
+   "headline": "A skill file lifted a small coding model past a bigger one, mostly by telling it which file to fix",
+   "authors": "Md Juhaer Adittya Pasha, Yash Ram Nimbalkar, Aishwarya Pramod Sawant et al. (Macquarie University)",
+   "where": "arXiv preprint",
+   "date": "2026-12-08",
+   "problem": "Agent skills, the short documents a coding agent reads before it starts, are shared by the thousand but written by intuition. Nobody had measured which parts of one actually help.",
+   "idea": "Write one skill per task with four sections (procedure, examples, validation, recovery advice), then remove each section in turn. Run Claude Haiku 4.5 and Sonnet 5 inside Claude Code on 12 real GitHub issues and 12 seeded-bug repositories, six times each: 1,728 logged runs.",
+   "result": "On the real issues, a skill raised Haiku 4.5 from 30.6% to 88.9% solved and Sonnet 5 from 80.6% to 100%, mainly by pointing at the right file. Where the issue already named the package, it did nothing. Dropping the procedure delayed the first edit most (p < 0.001). The authors note some skills state the fix.",
+   "useIt": "Put \"where to look\" and a numbered procedure at the top of your skills, check that every command they prescribe runs in your setup, and judge them by turns to the first right edit, not pass rate on a dozen tasks.",
+   "maturity": "idea",
+   "forYou": "The plugin and routine skills are long; this says lead with localization and procedure. See Try this.",
+   "links": [
+    {
+     "label": "arXiv 2612.12725",
+     "url": "https://arxiv.org/abs/2612.12725"
+    },
+    {
+     "label": "Full text (HTML)",
+     "url": "https://arxiv.org/html/2612.12725"
+    }
+   ]
+  },
+  {
+   "id": "byte-ntc",
+   "lane": "gamedev",
+   "kind": "preprint",
+   "title": "Compressing the Compression: Byte-Compressible Feature Grids for Neural Texture Compression",
+   "headline": "Neural texture compression that unpacks to ordinary BC7 while streaming, so rendering never runs a network",
+   "authors": "Dongwei Ye, Yixuan Tong, Weitao Zhang et al. (Nanjing University)",
+   "where": "arXiv preprint",
+   "date": "2026-12-08",
+   "problem": "Neural texture compression either runs a small network on every texture lookup, which is slow on GPUs, or decodes to standard block-compressed textures on load but only beats Oodle Texture on disk at poor quality.",
+   "idea": "Train multiresolution feature grids with a penalty that keeps smooth regions smooth, so the general-purpose compressor Oodle Kraken shrinks them further on disk. Decode whole textures to BC7 as they stream in, using stored hints to make that encode fast.",
+   "result": "Beats NVIDIA's NV-NTC on size for the same quality, on PBR sets from a production game and ambientCG. It stays smaller than Oodle Texture up to about 37.7 dB PSNR at 0.62 bits per channel; above that Oodle wins. Dense normal maps blur at low bitrates.",
+   "useIt": "If texture size drives your download, watch this: it keeps the standard BCn runtime path that engines already use. No code yet; when it appears, test it against Oodle Texture on your own PBR sets.",
+   "maturity": "prototype",
+   "forYou": "Asset-heavy Fab packs and UE5 pak sizes are the case this targets; nothing to adopt until code ships.",
+   "links": [
+    {
+     "label": "arXiv 2612.12666",
+     "url": "https://arxiv.org/abs/2612.12666"
+    },
+    {
+     "label": "Full text (HTML)",
+     "url": "https://arxiv.org/html/2612.12666"
+    }
+   ],
+   "image": {
+    "src": "img/2026-12-09/ntc-teaser.webp",
+    "alt": "The paper's teaser: a park bench close-up compressed four ways (Oodle Texture BC7, NV-NTC BC7, the new method BC7, and the reference), with quality and bits per channel above each.",
+    "credit": "Ye et al. (arXiv 2612.12666)",
+    "creditUrl": "https://arxiv.org/abs/2612.12666",
+    "fit": "contain"
+   }
+  },
+  {
+   "id": "diffkemp",
+   "lane": "ai",
+   "kind": "paper",
+   "title": "Automatically Checking Semantic Equivalence between Versions of Large-Scale C Projects",
+   "headline": "A checker that tells you which functions a big refactor left behaving exactly the same, fast enough for the Linux kernel",
+   "authors": "Viktor Malík, Tomáš Vojnar, František Nečas (Brno University of Technology and Red Hat)",
+   "where": "ACM Transactions on Software Engineering and Methodology",
+   "date": "2026-11-18",
+   "problem": "Projects that are refactored constantly still need some core functions and settings to behave exactly as before. Formal equivalence tools do not scale to real C code bases.",
+   "idea": "Compile both versions to LLVM IR and compare functions with a mix of pattern matching for known safe changes, light static analysis and control-flow rewriting; slice out only the code that global control variables influence.",
+   "result": "Per the paper, it compares thousands of functions in minutes with few false \"not equal\" verdicts, and unlike other tools gives useful results at Linux kernel scale. It cannot prove equivalence on heavily rewritten code.",
+   "useIt": "When an agent refactors C code, compare semantics before and after instead of reading the whole diff, and review only the functions it flags. The tool is open source; C++ support is not stated.",
+   "maturity": "code",
+   "links": [
+    {
+     "label": "ACM TOSEM (DOI)",
+     "url": "https://doi.org/10.1145/3801958"
+    },
+    {
+     "label": "DiffKemp code",
+     "url": "https://github.com/diffkemp/diffkemp"
+    }
+   ]
+  }
+ ],
+ "note": "Sweep sources at Reddit, GamesIndustry.biz, Ars Technica and The Verge refused reads today (403), and X and TikTok could not be searched for this week; Sparks leaned on GitHub, Steam, itch.io and Hacker News. NeDO's community ports are cited from the project page's own list."
+}
