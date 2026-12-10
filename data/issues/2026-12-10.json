@@ -1,0 +1,1025 @@
+{
+  "date": "2026-12-10",
+  "number": 58,
+  "title": "Agent skills turn into scripts, and Epic tells how agents shipped an engine in a week",
+  "dek": "Cloudflare moved its security audit's plan out of the model and into code, and it got cheaper and more repeatable. Uber measures skills the same way. On the game side: how a Claude Code swarm put Unreal 5.9 in the browser, and a level built on a timeline.",
+  "theme": {
+    "inks": [
+      "purple",
+      "orange"
+    ],
+    "paper": "fog",
+    "text": "federal-blue",
+    "type": "grotesk",
+    "mood": "a Thursday about putting the plan in code and measuring what is left"
+  },
+  "tldr": [
+    {
+      "text": "Cloudflare's open-source audit skill now lets scripts plan, split and merge while models only review: **7 of 10** real past bugs found blind for $190, and two runs agree on nearly 90% of them.",
+      "lane": "ai"
+    },
+    {
+      "text": "Uber replays real prompts with and without a skill and lets a blind judge pick: one data skill won 87% of the time, and runs without it had six times as many tool errors.",
+      "lane": "ai"
+    },
+    {
+      "text": "Epic's account of the Unreal 5.9 web preview: a few engineers each ran a fleet of stock Claude Code sessions, and nearly 700 changes landed in seven days.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "Hell Maiden lays out every 12-minute run as tracks on a Unity Timeline, so designers retune waves by dragging clips, not by editing code.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "Claude Code 2.1.341 stops sandboxed commands from reading saved SSH and cloud logins by default; check your hooks that push or deploy.",
+      "lane": "ai"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "cf-audit",
+      "format": "hero",
+      "variant": "split",
+      "lane": "ai",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Cloudflare's audit skill: scripts run the plan, models only judge",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "Cloudflare rebuilt its free security audit tool for coding agents so that ordinary code decides the steps and the AI only reads code and checks findings; it now finds most real bugs, costs less and gives the same answer twice.",
+      "background": "A skill is a folder of instructions and scripts that a coding agent such as Claude Code or Codex loads when a task matches it.",
+      "takeaway": "When an agent's workflow matters, write the workflow in code and give the model only the judgment calls. Then delete every part that a benchmark says makes no difference.",
+      "body": [
+        "The first version of Cloudflare's security-audit skill let one long agent session run the whole audit in six phases. Some runs did every phase and some skipped them. The new version, released on December 9, moves the plan into scripts: they read the repository, split it into units of about a dozen files, start one read-only reviewer per unit, merge the replies and write the report. Before it starts, it says how many agents it will run and roughly how long it will take. Cloudflare calls it a harness pretending to be a skill.",
+        "Each reviewer sees only the bug classes that fit its unit and makes two passes: one over the code that is there, one for checks that are missing. A separate pass verifies every finding against the source and may answer that it is unclear, and later passes follow leads across units and join small findings into one chain.",
+        "On ten real bugs that bounty hunters, pen testers and Cloudflare's own teams had found and fixed, the skill ran blind on the code from before each fix. It found seven, found the critical part of an eighth and missed two, both inside third-party library code it did not read. That cost $190 in model spend. Two runs on the same code agreed on nearly 90% of the known bugs they found; the next most consistent open-source tool Cloudflare tested managed about 50%."
+      ],
+      "image": {
+        "src": "img/2026-12-10/cf-audit.webp",
+        "alt": "Cloudflare diagram. Before: one agent session runs a six-phase audit, 120 to 150 agents, 6 to 9 hours. Now: scripts plan, split, merge and report while model agents review units and check findings, 1 to 2.6 hours.",
+        "credit": "Cloudflare",
+        "creditUrl": "https://blog.cloudflare.com/new-security-audit-skill",
+        "fit": "contain"
+      },
+      "stat": {
+        "value": "7 of 10",
+        "label": "real past bugs found blind, plus part of an eighth, for $190 (Cloudflare's test)"
+      },
+      "why": "Most agent skills are prose that the model may or may not follow. This is a measured example of the alternative: code for the steps, models for judgment, and a benchmark that removes whatever does not help.",
+      "forYou": "Install it in Claude Code and run the branch review on one plugin repo and the SaaS backend before the next release; then apply the same split to the morning routine, where scripts could own the steps the prompt now describes.",
+      "terms": [
+        {
+          "term": "harness",
+          "def": "The code around an AI model that decides what it sees, which tools it can use and what happens with its answers."
+        },
+        {
+          "term": "read-only reviewer",
+          "def": "An agent allowed to read files but not change them, used here so many can work at once safely."
+        },
+        {
+          "term": "pen testers",
+          "def": "Security specialists hired to break into a system on purpose, to find weaknesses before attackers do."
+        },
+        {
+          "term": "third-party library",
+          "def": "Code written by someone else that a project depends on, usually installed rather than kept in the repository."
+        }
+      ],
+      "deep": [
+        "Cost and time: a full audit of a typical service costs about $15 to $100 in model spend; an incremental audit that re-reads only changed units costs about a fifth of that. Cloudflare's figure puts the old six-phase audit at 6 to 9 hours with 120 to 150 agents and the new unit review at 1 to 2.6 hours on its services, at medium reasoning effort. The old workflow is still in the skill if you ask for a six-phase audit.",
+        "Measurement: the team built a benchmark of 451 cases from 90 public security advisories in 90 open-source projects. About ten review lenses (common ways a change introduces a bug) were removed because they made no measurable difference on it. Cloudflare warns that each run still turns up a few findings the last one missed, so run it more than once on important code.",
+        "Use: copy `skills/security-audit` into your agent's skills directory. Claude Code, Codex, OpenCode and oh-my-pi are supported. Prompts the post gives: \"security audit this codebase\", \"security review of this branch against main\" and \"write a threat model file for this repository\". Suggested cadence: diff review on every pull request in CI, an incremental audit daily, a full audit before a release."
+      ],
+      "sources": [
+        {
+          "label": "Cloudflare: Open-sourcing the new security-audit skill",
+          "url": "https://blog.cloudflare.com/new-security-audit-skill"
+        },
+        {
+          "label": "Repository: cloudflare/security-audit-skill",
+          "url": "https://github.com/cloudflare/security-audit-skill"
+        }
+      ]
+    },
+    {
+      "id": "uber-skills",
+      "format": "compare",
+      "lane": "ai",
+      "importance": 2,
+      "size": "wide",
+      "ink": "b",
+      "texture": "halftone",
+      "title": "Uber tests a skill by running every prompt twice, once without it",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "With more than 5,000 internal agent skills, Uber checks whether each one helps by replaying real requests with and without it and letting a judge who does not know which is which pick the better answer.",
+      "background": "Uber described the method on its engineering blog on November 23; InfoQ covered it on December 9.",
+      "intro": "One data-warehouse query skill, same real prompts, run in an isolated environment. A blind judge compared the answers.",
+      "left": "Without the skill",
+      "right": "With the skill",
+      "rows": [
+        {
+          "aspect": "Blind judge's pick",
+          "left": "Lost 87% of comparisons",
+          "right": "Won 87% of comparisons"
+        },
+        {
+          "aspect": "Tool calls",
+          "left": "13% more",
+          "right": "Baseline"
+        },
+        {
+          "aspect": "Tool errors",
+          "left": "Six times as many",
+          "right": "Baseline"
+        },
+        {
+          "aspect": "Time",
+          "left": "31% longer",
+          "right": "Baseline"
+        },
+        {
+          "aspect": "Next step",
+          "left": "Delete or rewrite the skill",
+          "right": "Remove parts one at a time to see which still earn their place"
+        }
+      ],
+      "verdict": "The same test also tells you when a newer model no longer needs a skill, which is why Uber reruns it as models change.",
+      "why": "A skill is a guess about what an agent is missing. A paired, blind run turns that guess into a number you can track, and it costs little more than running the prompts twice.",
+      "forYou": "Pick the skill you lean on most, replay ten real requests with and without it, and have a second model judge blind; keep the result next to the skill.",
+      "terms": [
+        {
+          "term": "blind judge",
+          "def": "A reviewer, here another model, that compares two answers without knowing which setup produced each."
+        },
+        {
+          "term": "tool calls",
+          "def": "Actions an agent takes outside its own text, such as running a query or reading a file."
+        }
+      ],
+      "deep": [
+        "Uber's eval mix is about 5% golden cases with fixed answers, 80% real prompts graded on the agent's path, and 15% judged by the skill's author. Skills live in three tiers: open domain skills that publish after one peer approval and a CI check, core skills that a platform team reviews on every change, and about 100 always-on skills enabled for everyone.",
+        "Hooks send OpenTelemetry events recording which skill and version ran and whether the agent or the user picked it, with no prompt text or file contents. A CLI called aifx merges settings from six layers (company, team, repository, directory, user, local) and writes the format each agent needs."
+      ],
+      "sources": [
+        {
+          "label": "Uber Engineering: Optimizing Uber's agent skills",
+          "url": "https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/"
+        },
+        {
+          "label": "InfoQ: How Uber tests whether agent skills improve results",
+          "url": "https://www.infoq.com/news/2026/12/uber-agent-skills"
+        }
+      ]
+    },
+    {
+      "id": "recall-eval",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Agent memory is harder to search than chat",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Hugging Face built a test for tools that let a coding agent look up its past sessions, and plain keyword search that works on chat logs often misses the answer in real agent transcripts.",
+      "stats": [
+        {
+          "value": "19 to 33%",
+          "label": "of questions where keyword search's top 30 hits miss the answer in agent transcripts"
+        },
+        {
+          "value": "96%",
+          "label": "found in the top 8 by the same search on ordinary chat logs"
+        }
+      ],
+      "body": [
+        "The set has 676 questions in English, Chinese and Portuguese, mostly from real coding-agent transcripts on the Hub, with a stdlib-only scorer you can run on your own memory tool."
+      ],
+      "why": "If an agent's memory tool was only ever tested on chat, it may not find last week's decision in a transcript full of tool output.",
+      "terms": [
+        {
+          "term": "keyword search",
+          "def": "Ranking text by shared words; here BM25, the standard method behind most search boxes."
+        }
+      ],
+      "deep": [
+        "The main measure is found@8, the answer within the top 8 hits, reported with median reply size so a tool cannot win by returning whole transcripts. Hugging Face's own tool, funes, reaches 82% to 92% on the coding sets, but it was tuned on this dataset, which the post says may flatter it. Framing each exchange as a unit added 15 to 30 points on agent transcripts and at most 1 on chat."
+      ],
+      "sources": [
+        {
+          "label": "Hugging Face: Can your agent's memory find the answer?",
+          "url": "https://huggingface.co/blog/recall-eval"
+        }
+      ]
+    },
+    {
+      "id": "claude-341",
+      "format": "list",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Claude Code 2.1.341 and the API: what may change in your setup",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "This week's Claude Code update hides saved logins from sandboxed commands and makes headless runs stop before continuing another account's session, while the API now lets a slow tool answer later.",
+      "intro": "From the Claude Code changelog for 2.1.341 and the Claude platform release notes of December 9.",
+      "items": [
+        {
+          "title": "Sandboxed commands no longer read saved logins",
+          "text": "SSH keys, cloud credentials and similar saved logins are hidden from sandboxed commands by default. Allow one path with `sandbox.filesystem.allowRead`, or set `sandbox.credentials.preset` to `\"none\"` for the old behavior.",
+          "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+        },
+        {
+          "title": "Headless runs stop at another account's session",
+          "text": "`claude -p` now stops before continuing a session that belongs to another account or API key (rolling out). Pass `--allow-account-switch` where a script needs it.",
+          "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+        },
+        {
+          "title": "Scheduled tasks run once",
+          "text": "Fixed scheduled tasks sometimes running in several sessions at once, or not running in a background session that had restarted. Also fixed: memory growing by a gigabyte or more when Claude edits a large file many times in one turn.",
+          "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+        },
+        {
+          "title": "Slow tools can answer later",
+          "text": "In the Messages API a tool can reply with a `tool_result` whose status is `\"running\"` and send the result when ready. Managed Agents get the same in beta, plus per-tool permissions: checked automatically or approved by you.",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        }
+      ],
+      "why": "The sandbox change is the one most likely to break something quietly: a hook or skill that pushes over SSH or deploys with a cloud CLI can start failing after the update.",
+      "forYou": "Routines and hooks that `git push` over SSH or call `gcloud` inside the sandbox: run one after updating, and add an `allowRead` for that single login rather than turning the preset off.",
+      "terms": [
+        {
+          "term": "sandbox",
+          "def": "A fenced area where the agent's shell commands run with limited access to files and the network."
+        },
+        {
+          "term": "headless",
+          "def": "Run from a script with no one at the keyboard, here with `claude -p`."
+        },
+        {
+          "term": "Managed Agents",
+          "def": "Anthropic's hosted service that runs an agent loop and its tools on Anthropic's side."
+        }
+      ],
+      "deep": [
+        "Other 2.1.341 changes: a `customHeadersHelper` setting runs a command that adds HTTP headers to model requests, for gateways that need a short-lived token; Claude now asks before using a worktree of another repository, such as a submodule, that you have not trusted; sessions no longer start in auto mode when `\"defaultMode\": \"default\"` sits at the top level of settings; a Vertex regression from 2.1.340 is fixed.",
+        "Managed Agents async tools are enabled per session with `async_tools` set to `{\"type\": \"enabled\"}`. Custom tool permissions take `auto` (the server checks each call) or `always_ask`. Self-hosted agents can now be paused."
+      ],
+      "sources": [
+        {
+          "label": "Claude Code CHANGELOG (2.1.341)",
+          "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+        },
+        {
+          "label": "Claude Code release v2.1.341",
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.341"
+        },
+        {
+          "label": "Claude platform release notes",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        }
+      ]
+    },
+    {
+      "id": "ue-swarm",
+      "format": "diagram",
+      "lane": "gamedev",
+      "importance": 2,
+      "size": "wide",
+      "ink": "a",
+      "texture": "flat",
+      "title": "How a few engineers and a swarm of Claude Code sessions put Unreal in the browser",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Epic published its own account of how the Unreal Engine 5.9 preview, which runs games in a web browser on desktop and iPhone, was built in seven days by a small team directing many coding agents.",
+      "background": "The 5.9 MegaJam preview came out on November 9 with an experimental web target built on WebAssembly and WebGPU; this post explains how it was made.",
+      "layout": "flow",
+      "intro": "The setup Epic describes, as excerpted in search results and coverage (Epic's page refused direct reads today).",
+      "nodes": [
+        {
+          "label": "Engineer",
+          "note": "Talks to one session, not to every agent"
+        },
+        {
+          "label": "Coordinator",
+          "note": "A Claude Code session that splits the work and hands it out",
+          "key": true
+        },
+        {
+          "label": "Workers",
+          "note": "One Claude Code session per piece of work"
+        },
+        {
+          "label": "Cloud runs",
+          "note": "Hundreds of runs overnight measure each change"
+        }
+      ],
+      "links": [
+        "asks",
+        "delegates",
+        "checked by"
+      ],
+      "caption": "Epic says it used Claude Code as shipped, with no custom harness, and split the bug-fixing swarm into three tracks: the web target, the AI tooling and porting tests.",
+      "why": "This is first-hand evidence from an engine maker of what a coordinator and workers setup can do on a large C++ codebase, and of its cost: coverage reports a shorter QA pass than usual and agent-written code that Epic is still cleaning up.",
+      "forYou": "The coordinator and workers split maps onto subagents for plugin work; the browser target itself is still experimental, so treat web export of a plugin's demo as a test, not a sales channel, until 5.9 is final.",
+      "terms": [
+        {
+          "term": "coordinator",
+          "def": "The one agent session a person talks to, which breaks a job into pieces and assigns them to other sessions."
+        },
+        {
+          "term": "WebAssembly",
+          "def": "A compact format that lets code written in languages like C++ run in a web browser at close to native speed."
+        },
+        {
+          "term": "WebGPU",
+          "def": "The browser API that gives web pages modern access to the graphics card."
+        }
+      ],
+      "deep": [
+        "Epic's summary and the search excerpts give seven days from branch cut to launch, nearly 700 changes and over 240 bugs fixed. Coverage adds that parts of the web renderer are prototypes to be refactored before the full 5.9 release, and that the web build revives the HTML5 platform that UE4 retired.",
+        "Preview-era limits reported on Epic's forum and in coverage: desktop browsers use the mobile deferred renderer and phones the mobile forward one; the build must be served over HTTP; memory above 2 GB can crash; older iPhones lack the desktop texture formats."
+      ],
+      "sources": [
+        {
+          "label": "Unreal Engine: How we shipped Unreal Engine 5.9 for the web with an agent swarm",
+          "url": "https://www.unrealengine.com/news/how-we-shipped-unreal-engine-5-9-for-the-web-with-an-agent-swarm"
+        },
+        {
+          "label": "Unreal forums: Web platform (experimental)",
+          "url": "https://forums.unrealengine.com/t/web-platform-experimental/2852880"
+        },
+        {
+          "label": "Inven Global: 5.9 preview built mostly by agents",
+          "url": "https://www.invenglobal.com/articles/28361/epic-says-unreal-engine-59-preview-was-built-mostly-by-ai-agents"
+        }
+      ]
+    },
+    {
+      "id": "ue-swarm-numbers",
+      "format": "stat",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "flat",
+      "title": "One week of the swarm",
+      "kind": "news",
+      "level": "everyone",
+      "gist": "Epic's own count for the week that produced the browser preview.",
+      "stats": [
+        {
+          "value": "7 days",
+          "label": "from branch cut to the preview's launch"
+        },
+        {
+          "value": "700",
+          "label": "changes, nearly, landed in that week"
+        },
+        {
+          "value": "240+",
+          "label": "bugs fixed"
+        }
+      ],
+      "body": [
+        "Vendor-reported, from Epic's post as quoted by search. The count says how much landed, not how much survives review for the final release."
+      ],
+      "why": "Volume is the easy part to measure; how much agent-written code survives the cleanup is the number to watch when 5.9 ships.",
+      "sources": [
+        {
+          "label": "Unreal Engine: How we shipped 5.9 for the web",
+          "url": "https://www.unrealengine.com/news/how-we-shipped-unreal-engine-5-9-for-the-web-with-an-agent-swarm"
+        }
+      ]
+    },
+    {
+      "id": "edenlive",
+      "format": "spotlight",
+      "lane": "both",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "title": "EdenLive repaints a greybox game into finished-looking video, live",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "A research team released a video model that takes a plain, blocky game view and redraws it in a chosen style at more than 24 frames a second, while the real game logic keeps running underneath.",
+      "name": "EdenLive",
+      "what": "A real-time video model that restyles an engine's simple render from a reference picture",
+      "body": [
+        "Video world models invent the whole game and forget its state. EdenLive keeps the state in an engine or agent-written code and only replaces the look: each chunk of simple frames goes in with a target first frame and a prompt, and a distilled, few-step generator paints the matching chunk."
+      ],
+      "facts": [
+        {
+          "k": "Speed",
+          "v": "24+ fps at 1280x704 on one H100 (authors' figure)"
+        },
+        {
+          "k": "Model",
+          "v": "5B parameters, distilled from a larger one"
+        },
+        {
+          "k": "Released",
+          "v": "Code on GitHub, weights on Hugging Face"
+        }
+      ],
+      "tryIt": "github.com/VAST-AI-Research/EdenLive",
+      "image": {
+        "src": "img/2026-12-10/eden-teaser.webp",
+        "alt": "A grid of split frames from EdenLive: each shows a flat, simply shaded game view on one side and the same scene repainted as a detailed, realistic or stylized image on the other.",
+        "credit": "Huang et al., VAST (EdenLive)",
+        "creditUrl": "https://arxiv.org/abs/2612.11880",
+        "fit": "cover"
+      },
+      "why": "It points to a prototyping path where gameplay is built with boxes and the look comes from a reference image; it needs a data-center GPU today, so it is a research and demo tool.",
+      "forYou": "Worth a test on a greybox level from the action RPG to pitch a look before any art exists; not a shipping renderer.",
+      "terms": [
+        {
+          "term": "greybox",
+          "def": "A level built from plain untextured shapes to test layout and play before art is made."
+        },
+        {
+          "term": "distilled",
+          "def": "Trained to copy a bigger model's output in fewer steps, so it runs faster."
+        },
+        {
+          "term": "H100",
+          "def": "NVIDIA's data-center GPU, far beyond a gaming card."
+        }
+      ],
+      "sources": [
+        {
+          "label": "arXiv: EdenLive (2612.11880)",
+          "url": "https://arxiv.org/abs/2612.11880"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/VAST-AI-Research/EdenLive"
+        },
+        {
+          "label": "Weights",
+          "url": "https://huggingface.co/VAST-AI/EdenLive"
+        }
+      ]
+    },
+    {
+      "id": "unity-67",
+      "format": "spotlight",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Unity 6.7 LTS starts the move to Unity 7's new runtime",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "Unity's new long-term release adds a tool that lists the code that will need changing for Unity 7, expected early next year, plus lighting that needs no baking and a command line that coding agents can drive.",
+      "name": "Unity 6.7 LTS",
+      "what": "Two years of fixes, and a bridge to Unity 7",
+      "body": [
+        "Unity 7 moves scripting to CoreCLR. Project Auditor now has a view that finds code relying on Mono-specific behavior, so teams can size the migration before it arrives."
+      ],
+      "facts": [
+        {
+          "k": "Lighting",
+          "v": "Surface Cache GI: real-time bounced light, no baking or lightmap UVs"
+        },
+        {
+          "k": "Agents",
+          "v": "Unity CLI automates builds and lets coding agents work in a project"
+        },
+        {
+          "k": "Unity 7",
+          "v": "Expected early 2027"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-10/unity-auditor.webp",
+        "alt": "Unity's Project Auditor window with four workflows: Optimize, Upgrade Unity, Migrate to URP and Migrate to CoreCLR.",
+        "credit": "Unity",
+        "creditUrl": "https://unity.com/blog/unity-6.7-lts-is-now-available",
+        "fit": "contain"
+      },
+      "why": "A runtime change is the expensive kind of engine upgrade; a report of what breaks, a year ahead, is the cheap way to plan it.",
+      "terms": [
+        {
+          "term": "CoreCLR",
+          "def": "Microsoft's modern .NET runtime, replacing the older Mono runtime that Unity has used for scripts."
+        },
+        {
+          "term": "GI",
+          "def": "Global illumination: light that bounces off surfaces onto other surfaces."
+        },
+        {
+          "term": "LTS",
+          "def": "Long-term support: a version that gets bug fixes for a long period, here two years."
+        }
+      ],
+      "deep": [
+        "Also in 6.7: Neural Texture Compression (Unity calls it near-lossless, no numbers given), Fast Enter Play Mode by default for new projects, dictionaries serialized in the Inspector, a Steam build profile and leaner Android and iOS builds."
+      ],
+      "sources": [
+        {
+          "label": "Unity: Unity 6.7 LTS is now available",
+          "url": "https://unity.com/blog/unity-6.7-lts-is-now-available"
+        }
+      ]
+    },
+    {
+      "id": "hell-maiden",
+      "format": "steps",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "halftone",
+      "title": "Hell Maiden builds each roguelite run as a timeline designers can drag",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "The team behind the bullet-hell roguelite Hell Maiden plans every run like a film edit: enemy waves, quests and bosses sit as clips on a timeline, and designers change the pacing by moving them.",
+      "intro": "From AstralShift's account on Unity's blog. The tool is Unity's Timeline, normally used for cutscenes.",
+      "steps": [
+        {
+          "title": "Fix the run's length",
+          "text": "Every run lasts exactly 12 minutes before the final boss, so the timeline is the whole run."
+        },
+        {
+          "title": "One track per enemy type",
+          "text": "A custom enemy track holds spawner clips that set count, prefab and variant per wave; other clips change how enemies arrive, such as bursts from the middle of the screen."
+        },
+        {
+          "title": "Read it, then retune weekly",
+          "text": "A custom class reads the tracks and starts the spawners in exported builds. Designers stretch or move clips and mute tracks about once a week, without touching code."
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-10/hell-timeline.webp",
+        "alt": "Hell Maiden's Unity Timeline for one level: rows for each enemy type, traps, quests, shrine, boss, items and props, with colored spawn clips labelled with counts such as Spawn x250 laid out across the run.",
+        "credit": "AstralShift, via Unity",
+        "creditUrl": "https://unity.com/blog/hell-maiden-unity-timeline-level-design",
+        "fit": "contain"
+      },
+      "why": "Wave pacing is usually buried in code or spreadsheets. Putting it on a visual timeline makes a whole run readable at a glance and lets designers tune it alone; Unreal's Sequencer and Godot's AnimationPlayer can host the same idea.",
+      "forYou": "Spawner waves for the action RPG's arenas could live in a Sequencer-style asset the same way; a small Fab plugin for timeline-driven encounters is a gap worth checking.",
+      "terms": [
+        {
+          "term": "roguelite",
+          "def": "A game built from short, repeated runs where you lose progress when you die but keep some upgrades."
+        },
+        {
+          "term": "prefab",
+          "def": "A saved, reusable game object, such as one enemy type, that can be spawned many times."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Unity: How Hell Maiden uses Unity's Timeline for roguelite levels",
+          "url": "https://unity.com/blog/hell-maiden-unity-timeline-level-design"
+        }
+      ]
+    },
+    {
+      "id": "belmont-curse",
+      "format": "concept",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Castlevania: Belmont's Curse looks 2D but is built in 3D, kilometres deep",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "The new Castlevania's flat, painted look comes from real 3D scenes seen through a very narrow camera, with background pieces placed far away so they scroll slower on their own.",
+      "plain": "A narrow camera flattens depth, and real distance gives parallax for free.",
+      "body": [
+        "Evil Empire built the game in Unity. Its team told 80 Level that some scenery sits several kilometres from the play area inside the engine, so layers drift at the right speed without any parallax scripts. Most textures use flat planar projections instead of a full unwrap, and some midground props are just planes.",
+        "A gameplay lesson too: an early whip latched onto every surface, which made levels hard to build and movement unmanageable. The shipped whip has a wind-up to aim, a brief freeze at the hook point and a slowdown at the end."
+      ],
+      "points": [
+        "The heroine is not mirrored: she has separate animations for facing left and right.",
+        "To fit the hardware, the team lowered quality everywhere first, then raised it where it showed most.",
+        "Collision pieces are merged to simplify occlusion culling, and faces the player never sees are removed automatically."
+      ],
+      "why": "These are cheap, engine-agnostic tricks for a 2.5D game, and the whip story is a clear case of cutting a mechanic's freedom to make it readable.",
+      "forYou": "See Try this: the narrow-camera test takes half an hour in Unreal or three.js and could become a side-scroller camera preset.",
+      "terms": [
+        {
+          "term": "parallax",
+          "def": "Near things appear to move faster than far things when the view moves, which the eye reads as depth."
+        },
+        {
+          "term": "planar projection",
+          "def": "Mapping a texture straight onto a surface from one direction, instead of carefully unfolding the model."
+        }
+      ],
+      "sources": [
+        {
+          "label": "80 Level: Castlevania Belmont's Curse built its 2D look with layers of 3D depth",
+          "url": "https://80.lv/articles/interview-castlevania-belmont-s-curse-built-its-2d-look-with-layers-of-3d-depth"
+        }
+      ]
+    },
+    {
+      "id": "aisi-kimi",
+      "format": "concept",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "title": "An open-weight model kept pace with Claude Mythos 5 on a 23-step network attack range",
+      "kind": "news",
+      "level": "everyone",
+      "gist": "The UK's AI Security Institute found that Kimi K3.1 Pro, a model anyone can download, got as far as Anthropic's top model through a simulated corporate network attack, with no safety refusals.",
+      "plain": "Offensive skill that was limited to closed frontier models now ships in open weights.",
+      "body": [
+        "AISI ran both models in a standard ReAct agent with Kali Linux tools and no special scaffolding: ten attempts each on Doing Life, a 23-step corporate network, with 200 million tokens per attempt. Kimi solved it end to end 3 times and Mythos 5 twice, averaging about 20 and 19 steps. Mythos 5 ran with its system-level safeguards switched off; Kimi was used as released and refused nothing. On the hardest range, Zero Energy, neither finished in 12 attempts, while GPT-6 Astra and GPT-6.2 Astra solved it every time."
+      ],
+      "points": [
+        "AISI's caveats: 10 to 12 attempts can hide modest differences, and the ranges have no active defenders.",
+        "Kimi's four successful runs cost about $42 each in API fees."
+      ],
+      "image": {
+        "src": "img/2026-12-10/aisi-range.webp",
+        "alt": "AISI's line chart of average steps completed on the Doing Life range against tokens spent, on a log scale: Kimi K3.1 Pro's line rises slightly ahead of Claude Mythos 5's, both reaching around 18 to 20 of 23 steps by 200 million tokens.",
+        "credit": "UK AI Security Institute",
+        "creditUrl": "https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges",
+        "fit": "contain"
+      },
+      "why": "Any agent you run with shell access should be fenced as if the model on the other end were capable of this, because some now are and can be downloaded.",
+      "terms": [
+        {
+          "term": "open-weight",
+          "def": "A model whose trained weights are published, so anyone can run it without the maker's safeguards."
+        },
+        {
+          "term": "ReAct",
+          "def": "A simple agent loop in which the model alternates between reasoning and taking an action with a tool."
+        },
+        {
+          "term": "Kali Linux",
+          "def": "A Linux distribution that bundles common security testing and hacking tools."
+        }
+      ],
+      "sources": [
+        {
+          "label": "AISI: Kimi K3.1 Pro comparable to Claude Mythos 5 on new cyber ranges",
+          "url": "https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Prove the skill earns its place",
+      "note": "Measure what an agent's instructions and memory actually change, and what this week's update changes for you.",
+      "ids": [
+        "uber-skills",
+        "recall-eval",
+        "claude-341"
+      ]
+    },
+    {
+      "title": "Engines, built and rebuilt",
+      "note": "An engine port by agents, a renderer that paints over boxes, and Unity's road to a new runtime.",
+      "ids": [
+        "ue-swarm",
+        "ue-swarm-numbers",
+        "edenlive",
+        "unity-67"
+      ]
+    },
+    {
+      "title": "Lessons from shipped games",
+      "note": "Pacing on a timeline, and a flat look made in 3D.",
+      "ids": [
+        "hell-maiden",
+        "belmont-curse"
+      ]
+    },
+    {
+      "title": "What open models can do now",
+      "note": "A government test of offensive skill.",
+      "ids": [
+        "aisi-kimi"
+      ]
+    }
+  ],
+  "learn": {
+    "question": "How does a 3D game end up looking flat, like a 2D one?",
+    "answer": "It looks at a real 3D scene through a very narrow camera from far away, which squashes depth until shapes read as flat, while pieces placed at real distances still drift past at different speeds.",
+    "analogy": "Like watching a mountain range through a telephoto lens: the peaks look like flat cut-outs stacked behind each other, yet they still slide past at different speeds when you move.",
+    "body": [
+      "A normal game camera has a wide field of view, so near objects look big and far ones small, and you see their sides. Narrow the view and move the camera back to keep the frame the same, and that difference shrinks: the picture approaches an orthographic one, where size does not change with distance. That is why a side-scroller built in 3D can look drawn.",
+      "Depth still matters for motion. When the camera slides with the player, an object far away crosses the screen more slowly than one near the play plane. Older 2D games faked this with hand-tuned scrolling layers; a 3D scene gets it from geometry. Belmont's Curse puts some scenery kilometres back, and there is no parallax code at all.",
+      "The trade-off is that the view must keep its angle. Belmont's Curse models props mainly from the front, rotates few assets fully and uses flat planes in the midground; turn the camera and those shortcuts would show."
+    ],
+    "diagram": {
+      "layout": "layers",
+      "nodes": [
+        {
+          "label": "Camera",
+          "note": "Far back, very narrow field of view"
+        },
+        {
+          "label": "Play plane",
+          "note": "Full 3D characters and platforms; moves at camera speed",
+          "key": true
+        },
+        {
+          "label": "Midground",
+          "note": "Some pieces are flat planes; drift a little slower"
+        },
+        {
+          "label": "Far scenery",
+          "note": "Placed kilometres away; barely moves, no script needed"
+        }
+      ],
+      "caption": "Distance from the camera sets how fast each layer scrolls; the narrow lens keeps every layer looking flat."
+    },
+    "terms": [
+      {
+        "term": "field of view",
+        "def": "How wide an angle the camera sees; a narrow one acts like a zoom lens."
+      },
+      {
+        "term": "orthographic",
+        "def": "A view with no perspective, where things stay the same size however far away they are."
+      },
+      {
+        "term": "parallax",
+        "def": "Near things appearing to move faster than far things when the view moves."
+      }
+    ],
+    "seenIn": [
+      "belmont-curse"
+    ],
+    "sources": [
+      {
+        "label": "80 Level: Belmont's Curse built its 2D look with layers of 3D depth",
+        "url": "https://80.lv/articles/interview-castlevania-belmont-s-curse-built-its-2d-look-with-layers-of-3d-depth"
+      },
+      {
+        "label": "Unity Manual: Camera (field of view and projection)",
+        "url": "https://docs.unity3d.com/Manual/class-Camera.html"
+      }
+    ]
+  },
+  "tryThis": {
+    "lane": "gamedev",
+    "title": "Get parallax with no code: a narrow camera and real distances",
+    "gist": "Rebuild the trick behind Belmont's Curse in a test scene and see whether a 3D side view can read as flat art while its layers scroll at their own speeds.",
+    "time": "30 minutes",
+    "level": "everyone",
+    "needs": "Any 3D engine you already use: Unreal, Unity, Godot or three.js.",
+    "steps": [
+      {
+        "title": "Lay out three depths",
+        "text": "Put a simple platform row on the play plane, a few boxes well behind it, and some large shapes very far behind those, at distances that grow by a factor of ten or more."
+      },
+      {
+        "title": "Narrow the camera",
+        "text": "Lower the camera's field of view a lot and pull the camera back until the play plane fills the frame as before. Keep it facing straight at the scene."
+      },
+      {
+        "title": "Move with the player",
+        "text": "Slide the camera sideways at the player's speed. Do not add any layer scrolling code."
+      },
+      {
+        "title": "Swap one prop for a plane",
+        "text": "Replace a midground box with a flat textured plane and check whether you can tell the difference from the game view."
+      }
+    ],
+    "check": "The far shapes drift slowly and the near ones fast with no script driving them, and the scene looks nearly flat; if the flat plane is invisible as a plane, the camera is narrow enough.",
+    "terms": [
+      {
+        "term": "field of view",
+        "def": "How wide an angle the camera sees; lowering it zooms in."
+      }
+    ],
+    "from": "belmont-curse",
+    "forYou": "Try it in a UE5 test map with a CineCamera; if it reads well, it is a small camera preset that a side-view demo or a Fab sample could use.",
+    "sources": [
+      {
+        "label": "80 Level: Belmont's Curse built its 2D look with layers of 3D depth",
+        "url": "https://80.lv/articles/interview-castlevania-belmont-s-curse-built-its-2d-look-with-layers-of-3d-depth"
+      }
+    ]
+  },
+  "ticker": [
+    {
+      "text": "Godot 4.8 RC 3 is out with nine fixes, including a GDScript lambda leak and an Android keyboard crash; the stable release is called imminent.",
+      "lane": "gamedev",
+      "url": "https://godotengine.org/article/release-candidate-godot-4-8-rc-3",
+      "source": "Godot"
+    },
+    {
+      "text": "Cloudflare's new `cf` CLI hits 1.0 with over 2,900 commands, JSON output, `--dry-run`, a typed `cloudflare.config.ts` and `cf migrate` for Wrangler projects.",
+      "lane": "ai",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability",
+      "source": "Cloudflare"
+    },
+    {
+      "text": "Supabase lets approved partners reach your database with their own Postgres role and a short-lived OAuth token; both access levels bypass row level security.",
+      "lane": "ai",
+      "url": "https://supabase.com/blog/secure-database-access-for-trusted-partners",
+      "source": "Supabase"
+    },
+    {
+      "text": "PayPal's MCP gateway fronts nearly 200 servers and 3,318 tools with two meta-tools, search and execute, so a model never loads thousands of tool schemas.",
+      "lane": "ai",
+      "url": "https://www.infoq.com/news/2026/12/paypal-mcp-gateway-tool",
+      "source": "InfoQ"
+    },
+    {
+      "text": "Copilot code review can now show only medium and high severity comments, a repository setting under Copilot, Code review.",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga",
+      "source": "GitHub"
+    },
+    {
+      "text": "GitHub now turns off Dependabot alerts on most repositories with no activity for a year; any push brings the archived alerts back.",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-08-dependabot-alerts-on-inactive-repos-on-github-com-move-to-cold-storage-ga",
+      "source": "GitHub"
+    },
+    {
+      "text": "Google's anneal checks Rust code against specs with proofs in Lean 4 and prints what is proven, assumed or wrong; its README calls it alpha.",
+      "lane": "ai",
+      "url": "https://github.com/google/anneal",
+      "source": "GitHub"
+    },
+    {
+      "text": "Google AI Ultra subscribers can use their plan in seven third-party coding agents, including Amp and OpenCode, in a pilot through January 9; personal accounts only.",
+      "lane": "ai",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents",
+      "source": "Google"
+    },
+    {
+      "text": "Simon Willison's Datasette plugin runs llama.cpp's server so local Qwen models can explore data and build small apps offline.",
+      "lane": "ai",
+      "url": "https://simonwillison.net/2026/Dec/9/running-local-llms",
+      "source": "Simon Willison"
+    },
+    {
+      "text": "The Pragmatic Engineer traces the software factory from 1968 to today's agent pipelines and finds most new ones are tooling, not lights-out factories.",
+      "lane": "ai",
+      "url": "https://newsletter.pragmaticengineer.com/p/what-is-a-software-factory",
+      "source": "The Pragmatic Engineer"
+    },
+    {
+      "text": "Tripo's H3.5 model generates meshes of up to about five million faces with 8K textures from reference art, with plugins for Blender, Unreal and Maya (vendor claims).",
+      "lane": "gamedev",
+      "url": "https://www.pocketgamer.biz/tripo-ai-launches-h35-model-for-high-poly-game-asset-generation",
+      "source": "PocketGamer.biz"
+    },
+    {
+      "text": "Blaze AutoPose 2.0 brings drag-a-limb posing to Blender rigs such as Rigify and Mixamo, writing the result onto the existing FK controls.",
+      "lane": "gamedev",
+      "url": "https://80.lv/articles/this-cascadeur-style-tool-makes-character-posing-easier-in-blender",
+      "source": "80 Level"
+    },
+    {
+      "text": "A developer's knot-tying rope sim in UE5 builds rope from stiff linked rods so friction can hold a knot, after four weeks of work.",
+      "lane": "gamedev",
+      "url": "https://80.lv/articles/exploring-rope-physics-knot-tying-simulation-in-3d",
+      "source": "80 Level"
+    },
+    {
+      "text": "Claude's new Explore page lets Team and Enterprise members find and adapt artifacts their colleagues published; not yet in the EU or UK.",
+      "lane": "ai",
+      "url": "https://techcrunch.com/2026/12/09/claudes-new-explore-page-will-let-you-find-artifacts-created-by-your-colleagues",
+      "source": "TechCrunch"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "genomeia",
+      "lane": "both",
+      "kind": "game",
+      "title": "Genomeia: design a creature cell by cell, wire its nerves, watch it swim",
+      "where": "itch.io",
+      "signal": "42 ratings averaging 4.9 and about 91 comments on itch.io, on its New and Popular web list this week; alpha 0.2.4 landed three days ago.",
+      "hook": "A microscope sandbox where cells are muscles, eyes, pheromone sensors and neurons with synapses that learn, so behavior is a circuit you wire by hand.",
+      "borrow": "Soft bodies from XPBD plus water drag, driven by a player-edited wiring graph: programming as play without a line of code. Evolution is not in yet.",
+      "forYou": "A wiring-graph brain is a cheap way to give creatures readable, tweakable behavior; worth a look before building an AI behavior plugin.",
+      "url": "https://genomeia-project.itch.io/genomeia",
+      "image": {
+        "src": "img/2026-12-10/genomeia.webp",
+        "alt": "A translucent worm-like creature made of cells swimming across a grey microscope field dotted with particles.",
+        "credit": "Genomeia project, itch.io",
+        "creditUrl": "https://genomeia-project.itch.io/genomeia",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "skinator",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Skinator: fight by arranging stolen body parts in a chain",
+      "where": "itch.io",
+      "signal": "First on itch.io's New and Popular web list today, with 119 ratings averaging 4.5 and 77 comments on its browser demo; a Steam page is linked.",
+      "hook": "A turn-based roguelite where your monster is six body parts in a row: their order makes combos, and breaking an enemy's limb removes its slot.",
+      "borrow": "One ordered chain that is loadout, health and combo system at once. A browser demo that sends players to a Steam wishlist.",
+      "forYou": "Limb-break that removes an ability slot is a small, readable rule the combat plugin could offer as an option.",
+      "url": "https://glowtoxgames.itch.io/skinator",
+      "image": {
+        "src": "img/2026-12-10/skinator.webp",
+        "alt": "Skinator's battle screen: a skeletal monster fighting on a red-lit graveyard on the left, and two columns of body-part cards (skulls, arms, ribs) linked by red wires on the right.",
+        "credit": "Glowtox Games, Steam",
+        "creditUrl": "https://store.steampowered.com/app/4251290/Skinator/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "morpho-splat",
+      "lane": "gamedev",
+      "kind": "technique",
+      "title": "A blue morpho butterfly captured as a Gaussian splat from over 10,000 photos",
+      "where": "Hacker News",
+      "signal": "192 points and 33 comments on Show HN; the post links four more morpho species from the same creator.",
+      "hook": "178 viewpoints, about 60 focus-stacked photos each, trained into a 291 MB splat you can spin in the browser.",
+      "borrow": "Focus stacking is how to splat small objects: shift focus per viewpoint, underexpose to keep the iridescent blue, mix soft light with one hard spot.",
+      "url": "https://superspl.at/scene/5a0f9818",
+      "image": {
+        "src": "img/2026-12-10/morpho.webp",
+        "alt": "A blue morpho butterfly with open iridescent wings, rendered from the Gaussian splat against a dark grey background.",
+        "credit": "danylyon, SuperSplat",
+        "creditUrl": "https://superspl.at/scene/5a0f9818",
+        "fit": "cover"
+      }
+    }
+  ],
+  "lab": [
+    {
+      "id": "code-any-shape",
+      "lane": "both",
+      "kind": "preprint",
+      "title": "Code Any Shape: Feedforward 3D Program Generation from a Single Image",
+      "headline": "One photo in, an editable 3D program out in 9 seconds, about as accurate as a coding agent that costs 200 times more",
+      "authors": "Zehan Zheng, Wei Cao, Chenlong Wang et al. (Johns Hopkins University, UIUC, Lambda, Stanford)",
+      "where": "arXiv preprint",
+      "date": "2026-12-07",
+      "problem": "Image-to-3D models give dense meshes that are hard to edit. Methods that write a 3D program instead are either limited to CAD parts or run slow render-and-compare agent loops.",
+      "idea": "A vision-language model writes the whole program in one pass, in a new general geometry language called GeoFunc. It is trained on 617K image, shape and code triplets, kept only when the executed code matches the shape, then tuned with rewards from running the code.",
+      "result": "On a 20-object subset it scores 80.5 F-score at $0.0027 per object; GPT-6 Astra scores 73.4 as a coding agent at $0.52 and 78.5 in Ultra mode at $4.58. Confidence intervals overlap for the smaller gap. It answers in 9 seconds against 2 to 22 minutes. Authors' own benchmarks.",
+      "useIt": "Try it on prop photos for a procedural asset pipeline: the output is a short program with parameters you can change, not a baked mesh. GeoFunc is custom, so plan a converter to your engine.",
+      "maturity": "code",
+      "forYou": "Parametric props from a reference photo could feed a kitbash or world-tools plugin; the open question is a GeoFunc to UE geometry script converter.",
+      "links": [
+        {
+          "label": "arXiv 2612.11712",
+          "url": "https://arxiv.org/abs/2612.11712"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/dyfcalid/code-any-shape"
+        },
+        {
+          "label": "Project page",
+          "url": "https://dyfcalid.github.io/code-any-shape/"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-10/cas-teaser.webp",
+        "alt": "The paper's teaser: a ring of 3D objects grouped as organic, architecture, items, parts and equipment around the word GeoFunc, and a pipeline where a toy tractor photo becomes a GeoFunc program that executes into the 3D model.",
+        "credit": "Zheng et al. (Code Any Shape), arXiv",
+        "creditUrl": "https://arxiv.org/abs/2612.11712",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "ci-test-repair",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "Automated Diagnosis and Repair of Failing Tests in Continuous Integration: A Production System",
+      "headline": "Agents fixed real failing CI tests, and the study counts a fix only once the test stays green",
+      "authors": "Moshe Atlow, Benjamin Gruenbaum, Or Itzahary et al. (eon.io)",
+      "where": "arXiv preprint (industry case study)",
+      "date": "2026-12-09",
+      "problem": "When a flaky end-to-end test passes once after a fix, that proves little. Teams using agents to fix CI rarely check whether the fixes held.",
+      "idea": "A diagnosis agent names the cause with a confidence score; a coding agent re-checks each confident diagnosis before opening a pull request; a statistical rule confirms a merged fix only after enough later runs without the original error.",
+      "result": "Of 280 pull requests, engineers merged 186, covering 220 failures; 76 changed product code. 154 fixes were confirmed and 18 failed again. Where a fix had 100 or more later runs, the error came back 3.0% of the time. Cost: $20.96 per merged pull request.",
+      "useIt": "Make a repair agent restate the cause as a testable claim and add a test that fails before the fix, and count a flaky-test fix only after it passes many later runs without the old error.",
+      "maturity": "shipping",
+      "forYou": "The plugin CI's flaky editor tests are the place to try the confirm-after-N-runs rule before trusting an agent's fixes.",
+      "links": [
+        {
+          "label": "arXiv 2612.14604",
+          "url": "https://arxiv.org/abs/2612.14604"
+        },
+        {
+          "label": "Full text (HTML)",
+          "url": "https://arxiv.org/html/2612.14604"
+        }
+      ]
+    }
+  ],
+  "note": "Epic's swarm post refused direct reads (403), so that block rests on Epic's feed summary, search excerpts and coverage. Reddit, GamesIndustry.biz, The Verge and Ars Technica also refused the sweep; X and TikTok gave nothing verifiable. No journal paper fell inside the lab window."
+}
