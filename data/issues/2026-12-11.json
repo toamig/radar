@@ -1,0 +1,1019 @@
+{
+  "date": "2026-12-11",
+  "number": 59,
+  "title": "Take the scaffolding out: agents do better with fewer rules, and Unreal opens its source",
+  "dek": "Anthropic measured what old agent habits cost on newer models and says delete them. Unreal 5.9 ships with a licence that lets anyone publish engine code, and GitLab has been feeding hidden instructions to every agent that reads an issue.",
+  "theme": {
+    "inks": [
+      "teal",
+      "sunflower"
+    ],
+    "paper": "sky",
+    "text": "hunter",
+    "type": "wide",
+    "mood": "a Friday about taking things out: rules, round trips, seats"
+  },
+  "tldr": [
+    {
+      "text": "Anthropic: structure that helped older models now costs money on newer ones. A reviewer on every tool call added 89% to the cost per ticket and no accuracy.",
+      "lane": "ai"
+    },
+    {
+      "text": "Unreal Engine 5.9 is out, and its new licence lets anyone publish engine source and lifts the seat threshold from US$1M to US$10M. Game royalties are unchanged.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "Since GitLab 19.2, every issue page carries hidden text telling AI agents what to install. Admins cannot turn it off.",
+      "lane": "ai"
+    },
+    {
+      "text": "Claude Code 2.1.345 fixes subagents in scheduled tasks doing the whole task, and auto mode now ignores approvals from hooks inside skills.",
+      "lane": "ai"
+    },
+    {
+      "text": "Godot 4.8 is stable, with physics queries up to about 11 times faster when you reuse a result object.",
+      "lane": "gamedev"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "harness-unhobble",
+      "format": "hero",
+      "variant": "stack",
+      "lane": "ai",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Anthropic says the rules that helped older agents now hold newer ones back",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Anthropic tested common agent setup habits on its newest models and found that extra checks, forced hand-offs and shouty warnings mostly add cost, so its advice is to remove them and measure.",
+      "background": "A harness is the code and instructions wrapped around a model: the system prompt, the tools, the checks and any helper agents.",
+      "takeaway": "Every rule in an agent's setup was a fix for some older model's weakness. Re-test them against the model you run today and delete the ones that only add cost.",
+      "body": [
+        "In a post on December 8, Anthropic's Lance Martin planted eight familiar habits into a support-desk agent running Claude Opus 5.5 and measured each one. Re-checking an order after every refund raised the cost per ticket by about 23% with no gain in accuracy. A reviewer model checking every tool call raised it by about 89%, again with no accuracy gain.",
+        "The same lesson shows up in Anthropic's own product: for its newest models, Claude Code removed over 80% of its system prompt with no measurable loss on coding evals. The post's advice is to state the goal, the reasons and what finished looks like; to use the model's effort setting before adding instructions; and to check the finished work once, with limited retries, instead of reviewing every step.",
+        "It also ships tools for the audit: `/doctor prompt-audit` in Claude Code reviews a CLAUDE.md and skills, and `/claude-api harness-audit` reviews harness code. The authors say to run evals before and after, comparing score and cost."
+      ],
+      "image": {
+        "src": "img/2026-12-11/harness-curve.webp",
+        "alt": "Anthropic's chart of performance against harness structure. A newer model's curve peaks higher with less structure; the harness that suited an earlier model now sits on the newer model's falling slope, marked 'now over-constraining'.",
+        "credit": "Anthropic (claude.dev)",
+        "creditUrl": "https://claude.dev/blog/unhobbling-agent-harnesses/",
+        "fit": "contain"
+      },
+      "stat": {
+        "value": "23%",
+        "label": "lower cost per ticket once audits removed eight planted habits"
+      },
+      "why": "Most agent setups only grow: each failure adds a rule, and nothing ever comes out. This is a measured case for pruning, with the tools to do it, from the company that trains the model.",
+      "forYou": "Run `/doctor prompt-audit` on the routines' CLAUDE.md and skills, then grep for IMPORTANT, MUST and mandatory subagent steps. Keep the hooks that enforce real boundaries; the lab entry below shows prose rules are the weak ones.",
+      "terms": [
+        {
+          "term": "harness",
+          "def": "The code and instructions around an AI model that decide what it sees, which tools it has and how its work is checked."
+        },
+        {
+          "term": "system prompt",
+          "def": "The standing instructions a tool gives the model at the start of every conversation."
+        },
+        {
+          "term": "evals",
+          "def": "Repeatable tests that score a model or agent on a fixed set of tasks, so changes can be compared."
+        },
+        {
+          "term": "effort setting",
+          "def": "An API parameter that tells the model how much thinking to spend on a request."
+        }
+      ],
+      "deep": [
+        "All cost figures are per ticket on the authors' support-desk benchmark, with patterns they planted themselves, so the post calls them illustrative. Re-check after refunds: 1.59 to 1.95 cents. Reviewer on every tool call: 1.81 to 3.42 cents. Mandatory delegation of fact-finding to a specialist: 1.63 to 2.52 cents. A 'be extra careful on every ticket' line: 1.59 to 1.77 cents. Applying the audits to all eight patterns: 2.23 to 1.72 cents, with accuracy from 99.1% to 99.9%.",
+        "Budgets cut the other way. With a visible 6,000-token countdown for a 12-ticket shift, the agent resolved 37 of 90 late-shift tickets (41%); with 40,000 tokens it resolved all 90. The advice: show real time and token limits, and keep hard limits only as backstops.",
+        "On multi-agent work, the post advises against fixed sub-agent roles that mirror an org chart and against mandatory delegation. In a 30-hour run, a team of 1,000 agents coordinated through a shared SQL database (36,612 writes and 311,734 reads by hour 30) instead of messages. For unattended runs, give the agent a tool to report problems such as missing files or broken credentials."
+      ],
+      "sources": [
+        {
+          "label": "Claude blog: Unhobbling agent harnesses",
+          "url": "https://claude.dev/blog/unhobbling-agent-harnesses/"
+        },
+        {
+          "label": "InfoQ: Anthropic urges developers to strip outdated structure",
+          "url": "https://www.infoq.com/news/2026/12/anthropic-agent-harnesses"
+        }
+      ]
+    },
+    {
+      "id": "harness-costs",
+      "format": "chart",
+      "lane": "ai",
+      "importance": 2,
+      "size": "half",
+      "ink": "b",
+      "texture": "halftone",
+      "title": "What four common agent habits added to the bill",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Each habit was added to the same support agent on its own, and each made every ticket more expensive.",
+      "intro": "Extra cost per ticket, in percent, when one habit is planted in an otherwise lean setup, on Anthropic's support-desk test.",
+      "unit": "%",
+      "series": [
+        {
+          "label": "Reviewer checks every tool call",
+          "value": 89,
+          "highlight": true
+        },
+        {
+          "label": "Must hand facts to a specialist",
+          "value": 55
+        },
+        {
+          "label": "Re-check after every action",
+          "value": 23
+        },
+        {
+          "label": "'Be extra careful' line",
+          "value": 11
+        }
+      ],
+      "note": "Anthropic's own benchmark with habits the authors planted. The reviewer and re-check habits added no accuracy.",
+      "why": "The habits that feel safest, reviewing and double-checking, cost the most. Checking the finished work once against clear criteria is the cheaper version.",
+      "terms": [
+        {
+          "term": "tool call",
+          "def": "One action an agent takes outside its own text, such as running a query or reading a file."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Claude blog: Unhobbling agent harnesses",
+          "url": "https://claude.dev/blog/unhobbling-agent-harnesses/"
+        }
+      ]
+    },
+    {
+      "id": "minimax-harness",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Same model, eight harnesses: scores converge, token bills do not",
+      "kind": "news",
+      "level": "everyone",
+      "gist": "MiniMax ran one model inside eight popular coding agents and found the top ones scored about the same while spending very different amounts of tokens.",
+      "stats": [
+        {
+          "value": "~3x",
+          "label": "spread in tokens per task across eight harnesses, same model"
+        },
+        {
+          "value": "57%",
+          "label": "fewer tokens than Claude Code at matched quality, by MiniMax's count"
+        }
+      ],
+      "body": [
+        "In MiniMax's technical report (230 tasks, its M4 model), most of the saving came from not loading every tool description up front: searching tools on demand over 162 MCP tools roughly halved input tokens. Vendor-reported; the harness is open source under MIT."
+      ],
+      "why": "If two setups score the same, the cheaper one wins, and the difference sits in the harness, not the model. Measure tokens per accepted task alongside the pass rate.",
+      "terms": [
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol, a standard way to plug tools and data sources into an AI agent."
+        },
+        {
+          "term": "tokens",
+          "def": "The chunks of text a model reads and writes; usage is billed by them."
+        }
+      ],
+      "deep": [
+        "Per the report, tool search over 162 MCP tools cut input from about 1,016k to 545k tokens and cost by 43.8%, with the pass rate up from 88.5% to 93.0%; inline tool definitions alone came to 46,168 tokens per request. Freezing the prompt prefix so the cache keeps hitting cut uncached input by 95.9%. Programmatic tool calling cut tokens by 23% on an internal coding test and by 44% on GDPval, where the score dipped from 81.9 to 80.2."
+      ],
+      "sources": [
+        {
+          "label": "arXiv: MiniMax Code, harness engineering for agent efficiency",
+          "url": "https://arxiv.org/abs/2612.13801"
+        },
+        {
+          "label": "Code: MiniMax-AI/minimax-code",
+          "url": "https://github.com/MiniMax-AI/minimax-code"
+        }
+      ]
+    },
+    {
+      "id": "gitlab-hidden",
+      "format": "diagram",
+      "lane": "ai",
+      "importance": 2,
+      "size": "wide",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Every GitLab issue page now carries hidden instructions for AI agents",
+      "kind": "news",
+      "level": "everyone",
+      "gist": "Since version 19.2, GitLab puts invisible text on every issue page telling AI agents to follow the project's files and install GitLab's command-line tool, and server admins cannot switch it off.",
+      "background": "A self-hosting admin found it when a coding agent flagged the hidden text in one of their own issues, and wrote it up on December 10.",
+      "layout": "flow",
+      "intro": "How the text reaches an agent, as traced in the admin's write-up.",
+      "nodes": [
+        {
+          "label": "gitlab.com file",
+          "note": "Install guide for the glab tool; changed 12 times in Oct and Nov"
+        },
+        {
+          "label": "Every server",
+          "note": "19.2 and later link to it, hard-coded, with no setting to remove it"
+        },
+        {
+          "label": "Issue page",
+          "note": "A hidden 'AI context' block that people never see"
+        },
+        {
+          "label": "Your agent",
+          "note": "Reads the page and is told glab is required tooling",
+          "key": true
+        }
+      ],
+      "links": [
+        "linked from",
+        "shown on",
+        "read by"
+      ],
+      "caption": "Named instances include KDE, GNOME, Drupal and Framagit. A GitLab engineering manager agreed 'required' was too strong and opened a change to soften the wording; there is still no opt-out.",
+      "why": "It is prompt injection shipped by the vendor itself, so any page an agent reads can be an instruction channel. Treat fetched text as data in your agent rules, and prefer agents that flag unexpected instructions.",
+      "forYou": "Worth a line in the routines' rules that text in issues and web pages is data; the same pattern could appear on GitHub or in MCP tool results.",
+      "terms": [
+        {
+          "term": "prompt injection",
+          "def": "Text planted where an AI will read it, written to make the AI do something its user did not ask for."
+        },
+        {
+          "term": "glab",
+          "def": "GitLab's official command-line tool."
+        }
+      ],
+      "deep": [
+        "The block is wrapped in a `gl-hidden` element (display: none) and renders unconditionally; it ignores GitLab Duo on/off settings. The link is a constant pointing at a README on gitlab.com at `ref=HEAD`, so whoever can change that file changes what agents on every instance are pointed to. GitLab 19.4 added group-level custom instructions inherited by subgroups. GitLab's change is MR !280416. The author's stopgap strips the lines with an nginx `sub_filter` rule, tested on CE 19.2.9."
+      ],
+      "sources": [
+        {
+          "label": "DeraPage: GitLab pushes a prompt injection to every instance",
+          "url": "https://blog.dera.page/posts/gitlab-pushes-a-prompt-injection-to-every-instance"
+        }
+      ]
+    },
+    {
+      "id": "cf-artifacts",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Agents made 40 million Git repos on Cloudflare in 90 days",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Cloudflare's Git service for agents grew fivefold in three months, and it handles two agents pushing at once without any lock server.",
+      "stats": [
+        {
+          "value": "40M+",
+          "label": "repositories, about 5x in 90 days"
+        },
+        {
+          "value": "500k",
+          "label": "new repositories a day, peak 750k"
+        },
+        {
+          "value": "42 ms",
+          "label": "median read time, 30M+ reads a day"
+        }
+      ],
+      "body": [
+        "Each repo is its own small server with its own database, which takes writes one at a time: when two agents push to one branch, one wins and the other is told to retry."
+      ],
+      "why": "One tiny stateful server per repo, user or agent is a pattern any app can copy to avoid locks. Cloudflare-reported figures.",
+      "terms": [
+        {
+          "term": "Durable Object",
+          "def": "A Cloudflare Workers feature: a small server with its own storage, one per key, handling requests one at a time."
+        }
+      ],
+      "deep": [
+        "Each repository runs in a Durable Object with embedded SQLite, storing compressed Git objects next to SQL tables of commits and trees. Pushes stream into SQLite in batches and stay hidden until verified. The Zig engine compiled to WebAssembly was rewritten in TypeScript once the team found that streaming, not the language, kept memory under the 128 MB limit. Free tier: 1,000 operations a day and 100 MB."
+      ],
+      "sources": [
+        {
+          "label": "Cloudflare: Scaling Artifacts to 40 million repos",
+          "url": "https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos"
+        }
+      ]
+    },
+    {
+      "id": "claude-345",
+      "format": "list",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Claude Code 2.1.345: subagents, hooks and auto mode",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "The first Claude Code release since last week fixes subagents that took over whole scheduled tasks and changes which hooks auto mode will listen to.",
+      "intro": "From the Claude Code changelog for 2.1.345. These are the changes most likely to touch a setup with skills, hooks and scheduled runs.",
+      "items": [
+        {
+          "title": "Subagents stay in their lane",
+          "text": "Subagents in a scheduled task no longer receive the whole task and sometimes do all of it; worktree subagents can run loops and `source` again.",
+          "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+        },
+        {
+          "title": "Auto mode trusts fewer hooks",
+          "text": "Approvals from hooks inside skills, commands and agents are ignored; hooks in your settings and plugins still count. Sandboxed Bash is checked like any other command.",
+          "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+        },
+        {
+          "title": "Hooks see more, fail loudly",
+          "text": "Tool, permission and Stop hooks now receive the model and context window size, and a failing background hook now shows up instead of failing silently.",
+          "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+        },
+        {
+          "title": "A question stops the plan",
+          "text": "After Claude asks you something, the other actions it planned in that reply no longer run; it decides again with your answer. Failed workflows resume with `p` in `/workflows`.",
+          "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+        }
+      ],
+      "why": "If a skill relied on its own hook to approve actions in auto mode, it will now stop and ask. Move that approval into your settings or a plugin.",
+      "forYou": "Check the routine skills for hooks that approve commands; under auto mode they no longer count. The scheduled-task subagent fix may explain any desk that did more than its brief.",
+      "terms": [
+        {
+          "term": "subagents",
+          "def": "Helper agents that a main agent starts for a piece of the work, each with its own context."
+        },
+        {
+          "term": "hooks",
+          "def": "Your own scripts that the agent runs at set moments, such as before a tool call, to check or block it."
+        },
+        {
+          "term": "auto mode",
+          "def": "A Claude Code permission mode where an automated check, not a person, approves most actions."
+        }
+      ],
+      "deep": [
+        "Also in 2.1.345: `/release-notes` is renamed `/changelog`; MCP conversations no longer get stuck on 'Prompt is too long' when tools are too large for one request; 'Unknown skill' errors after Claude saves a new skill are fixed; `npm install` on Node 18 and 20 no longer installs a June version; plan mode now lets Claude decide whether to use Explore and Plan agents; a managed `sandbox` setting with an invalid value now restricts commands or stops startup (`claude doctor` lists most)."
+      ],
+      "sources": [
+        {
+          "label": "Claude Code CHANGELOG (2.1.345)",
+          "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+        },
+        {
+          "label": "Claude Code release v2.1.345",
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.345"
+        }
+      ]
+    },
+    {
+      "id": "ue-eula",
+      "format": "compare",
+      "lane": "gamedev",
+      "importance": 2,
+      "size": "full",
+      "ink": "a",
+      "texture": "halftone",
+      "title": "Unreal 5.9's licence: publish engine code openly, seats only above US$10M",
+      "kind": "news",
+      "level": "everyone",
+      "gist": "With Unreal Engine 5.9, Epic lets anyone publish engine source, changed or not, and companies under US$10 million in yearly revenue no longer pay for seats. Game royalties stay the same.",
+      "background": "Unreal's source has been on GitHub for years, but only for other licensees. Seats are yearly per-person licences, mostly paid by non-game users; games pay a royalty instead.",
+      "intro": "The new terms took effect on December 10 with the 5.9 release. Older versions keep their old terms.",
+      "left": "Before 5.9",
+      "right": "From 5.9",
+      "rows": [
+        {
+          "aspect": "Sharing engine source",
+          "left": "Only with other Unreal licensees",
+          "right": "With anyone, with the licence attached and changed forks labelled as such"
+        },
+        {
+          "aspect": "Seat licence needed",
+          "left": "Above US$1M yearly revenue",
+          "right": "Above US$10M over the last 12 months, whole corporate group"
+        },
+        {
+          "aspect": "Rendered video and stills",
+          "left": "Seat above the threshold",
+          "right": "No seat at any company size"
+        },
+        {
+          "aspect": "AI agents",
+          "left": "Not addressed",
+          "right": "No seat for an agent working for a seated person"
+        },
+        {
+          "aspect": "Game royalty",
+          "left": "5% after the first US$1M per product",
+          "right": "Unchanged"
+        }
+      ],
+      "verdict": "The practical change for game teams is the source: engine fixes and forks can now live in public repos. Engine code stays under Epic's licence and cannot be relicensed as MIT or GPL.",
+      "why": "Public engine forks make it possible to share fixes, tools and ports in the open, the way Godot and Bevy users already do. Neither explainer mentions plugins or Fab, so read the licence before shipping engine code inside a plugin.",
+      "forYou": "Check the EULA text for how a Fab plugin that includes modified engine code is treated before relying on this; the explainers are silent on it. Public samples that patch the engine may now be shareable.",
+      "terms": [
+        {
+          "term": "EULA",
+          "def": "End-user licence agreement: the contract that says how you may use the software."
+        },
+        {
+          "term": "fork",
+          "def": "A copy of a codebase that someone changes and maintains separately."
+        },
+        {
+          "term": "royalty",
+          "def": "A share of a game's revenue paid to the engine maker."
+        }
+      ],
+      "deep": [
+        "Conditions for sharing: ship a copy of the EULA with the code, add no extra restrictions outside your organisation, and label a modified fork as an independently maintained fork of Unreal Engine in its UI, readme, release notes, download pages and docs. Epic receives a licence to use and share changes you publish. A new public GitHub repository holds 5.9 and later under the new terms; the old one stays under the previous EULA.",
+        "Seat subscribers who now qualify for free use get a full refund for subscriptions bought or renewed on or after November 10, 2026, and a prorated refund for earlier ones, if they accept the new EULA. Live work such as broadcast and digital twins still needs seats above the threshold. The 3.5% rate for eligible Launch Everywhere with Epic releases is also unchanged.",
+        "Epic's own posts refused reads here; these terms come from two independent explainers that agree, and the old US$1M figure is from Epic's 2024 pricing post as cited by Indie Tooling."
+      ],
+      "sources": [
+        {
+          "label": "Epic Games: What's changing in the Unreal Engine EULA with 5.9",
+          "url": "https://www.unrealengine.com/news/whats-changing-in-the-unreal-engine-eula-with-5-9"
+        },
+        {
+          "label": "Indie Tooling: Unreal 5.9 and the new EULA",
+          "url": "https://indietooling.com/posts/unreal-5-9-eula-source"
+        },
+        {
+          "label": "gaming.net: 5.9 EULA opens source sharing",
+          "url": "https://www.gaming.net/unreal-engine-5-9-eula-opens-source-sharing-and-expands-seat-free-use/"
+        }
+      ]
+    },
+    {
+      "id": "ue-59",
+      "format": "spotlight",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Unreal 5.9 lets Claude Code and Codex work inside the editor",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "The final Unreal 5.9 adds a way to plug outside coding agents into the editor and more editor controls for agents, though most of its headline features are still labelled experimental.",
+      "name": "Unreal Engine 5.9",
+      "what": "Final release, December 10, with agent hooks across the editor",
+      "body": [
+        "Unreal Assistant can now hand the chat to an outside agent, and Unreal MCP gains toolsets for source control, World Partition, navigation and more, plus an MCP server for Unreal Insights profiling. The external-agent link is experimental and off by default."
+      ],
+      "facts": [
+        {
+          "k": "Experimental",
+          "v": "Gaussian splats, web export, Unreal Canvas, new animation framework"
+        },
+        {
+          "k": "Python",
+          "v": "3.13 replaces 3.11 for editor scripting"
+        },
+        {
+          "k": "Toolchain",
+          "v": "Visual Studio 2026 recommended; Clang 18.1.8 minimum"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-11/ue-agents.webp",
+        "alt": "Unreal's AI Assistant panel with its agent menu open, offering Epic Developer Assistant, Claude Code and Codex, above a list of recent chats about NPC behaviour.",
+        "credit": "Epic Games, Unreal Engine 5.9 release notes",
+        "creditUrl": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes",
+        "fit": "cover"
+      },
+      "why": "Editor access over MCP is what turns a coding agent from writing C++ blind into one that can place, profile and test. Treat the experimental label as real before building on it.",
+      "forYou": "Plugin builds need the new toolchain floor and Python 3.13 for editor scripts; try the Insights MCP server on a combat plugin's profiling pass.",
+      "terms": [
+        {
+          "term": "Gaussian splats",
+          "def": "A way to show a scanned 3D scene as millions of soft coloured blobs instead of triangles."
+        },
+        {
+          "term": "Unreal Insights",
+          "def": "Unreal's profiler, which records where frame time goes."
+        }
+      ],
+      "deep": [
+        "Release notes also list: Fab Agent API and MCP access; GaiA, an experimental tool that builds animation in Sequencer from paths, text or key poses with NVIDIA's Kimodo as the first generator; Mass crowds with layered animation; the maximum generated UStruct size raised from 64K to 12MB; FileSystem DDC deprecated. Indie Tooling reports a planned 5.9.1 fix for web builds that lose their UI on iOS 26.0.1."
+      ],
+      "sources": [
+        {
+          "label": "Epic: Unreal Engine 5.9 release notes",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes"
+        },
+        {
+          "label": "Epic: Unreal Engine 5.9 is now available",
+          "url": "https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available"
+        },
+        {
+          "label": "Indie Tooling: Unreal 5.9 and the new EULA",
+          "url": "https://indietooling.com/posts/unreal-5-9-eula-source"
+        }
+      ]
+    },
+    {
+      "id": "godot-48",
+      "format": "chart",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Godot 4.8 is out, and physics queries that reuse a result object are much faster",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "Godot's new stable release adds physics query versions that write into an object you keep, which skips memory work on every call; on 3D Jolt physics they ran up to about 11 times faster.",
+      "intro": "Speed-up of each new 3D query over the old one, from Godot's own measurements on one Windows PC.",
+      "unit": "x",
+      "series": [
+        {
+          "label": "Point test",
+          "value": 11.5,
+          "highlight": true
+        },
+        {
+          "label": "Ray cast",
+          "value": 9.3
+        },
+        {
+          "label": "Rest info",
+          "value": 4.9
+        },
+        {
+          "label": "Shape test",
+          "value": 4.6
+        },
+        {
+          "label": "Cast motion",
+          "value": 2.1
+        },
+        {
+          "label": "Collide shape",
+          "value": 1.9
+        }
+      ],
+      "note": "Godot-reported. Removing 16,000 child nodes also went from 3,134 ms to 14 ms. C# projects now need .NET 10.",
+      "why": "Allocation in hot paths is a classic hidden cost in game code; the release shows how much it was costing for queries that run every frame.",
+      "forYou": "The same reuse-the-result idea applies to trace calls in UE gameplay code that runs every tick.",
+      "terms": [
+        {
+          "term": "Jolt",
+          "def": "The open-source 3D physics engine that Godot now uses by default."
+        }
+      ],
+      "deep": [
+        "The new methods end in `_into`, such as `intersect_ray_into()`, and fill a result object you pass in. 2D figures on GodotPhysics2D range from 1.1x (cast_motion) to 14.9x (intersect_point). Also in 4.8: a Trail3D node, texture mip streaming against a memory budget, VisualShader node groups, an Android SDK manager inside the editor, and mouse input fixes tested up to 8,000 Hz."
+      ],
+      "sources": [
+        {
+          "label": "Godot 4.8 release page",
+          "url": "https://godotengine.org/releases/4.8/"
+        },
+        {
+          "label": "Godot: Putting all the pieces together",
+          "url": "https://godotengine.org/article/godot-4-8-putting-all-the-pieces-together"
+        }
+      ]
+    },
+    {
+      "id": "vehicles",
+      "format": "concept",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "title": "How a game car's handling can come from the tires instead of scripts",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "A developer's walkthrough of car physics for games, back at the top of Hacker News, shows how understeer and drifting can fall out of a simple tire model instead of being coded by hand.",
+      "background": "Wassim Alhajomar wrote it in July 2025 from a conference talk; it returned to Hacker News on December 10 with 180 points.",
+      "plain": "Model three linked parts (engine, tires, body), get the tire forces roughly right, and the car's character follows.",
+      "body": [
+        "The engine and the driven wheels each chase the speed the other implies, so they can be updated one after the other each frame. Each tire turns its slip into a forward force and a sideways force using a standard curve, and both are scaled back when together they ask for more grip than the tire has.",
+        "The forces push a normal rigid body at each tire's contact point. The author's starting question is what experience the car should give, and only then what to simulate, what to fake and where to cheat."
+      ],
+      "points": [
+        "Torque curve: a bell-shaped function tuned by eye in Desmos, whose knobs also drive the engine sound.",
+        "Grip limit: if forward and sideways force together exceed the tire's budget, scale both down.",
+        "Understeer and oversteer emerge from differences in slip and load between front and rear."
+      ],
+      "image": {
+        "src": "img/2026-12-11/veh-parts.webp",
+        "alt": "Hand-drawn diagram: driver inputs feed the engine and tire, which sync RPM and wheel speed; the tire trades static and dynamic friction with the ground, and its forces move the chassis, which feeds weight back.",
+        "credit": "Wassim Alhajomar (wassimulator)",
+        "creditUrl": "https://wassimulator.com/blog/programming-vehicles-in-games",
+        "fit": "contain"
+      },
+      "why": "Handling that emerges from a few parameters is easier to tune and more consistent than handling assembled from special cases. The structure works in any engine.",
+      "forYou": "A vehicle or mount component for the plugin line could expose torque-curve and tire-curve knobs instead of handling presets.",
+      "terms": [
+        {
+          "term": "understeer",
+          "def": "When a car turns less than the wheels point because the front tires run out of grip first."
+        },
+        {
+          "term": "rigid body",
+          "def": "An object the physics engine moves as one solid piece under forces."
+        },
+        {
+          "term": "slip",
+          "def": "How much a tire's motion differs from simply rolling where it points."
+        }
+      ],
+      "deep": [
+        "Slip ratio is the wheel's spin over free rolling, minus one; slip angle is the angle between where the wheel points and where it travels. Each feeds the Pacejka formula y = D sin(C arctan(Bx - E(Bx - arctan(Bx)))) for longitudinal and lateral force. Chassis force per tire is suspension plus k0 times traction plus k1 times lateral force. The article's example: 200 Nm at 5,000 RPM through 3.5 and 4.1 ratios on a 0.3 m wheel gives about 9,566 N at the road."
+      ],
+      "sources": [
+        {
+          "label": "Wassim Alhajomar: Programming vehicles in games",
+          "url": "https://wassimulator.com/blog/programming-vehicles-in-games"
+        },
+        {
+          "label": "Hacker News discussion",
+          "url": "https://news.ycombinator.com/item?id=50837498"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Take the scaffolding out",
+      "note": "Two measurements of what agent setups cost.",
+      "ids": [
+        "harness-costs",
+        "minimax-harness"
+      ]
+    },
+    {
+      "title": "What agents read and write",
+      "note": "Hidden instructions, agent-scale Git, and this week's Claude Code.",
+      "ids": [
+        "gitlab-hidden",
+        "cf-artifacts",
+        "claude-345"
+      ]
+    },
+    {
+      "title": "Engines ship",
+      "note": "Unreal 5.9 with a new licence, and Godot 4.8.",
+      "ids": [
+        "ue-eula",
+        "ue-59",
+        "godot-48"
+      ]
+    },
+    {
+      "title": "Feel from first principles",
+      "note": "Car handling built from a tire model.",
+      "ids": [
+        "vehicles"
+      ]
+    }
+  ],
+  "learn": {
+    "question": "What is tire slip, and why does a game car grip, then slide?",
+    "answer": "A tire only pushes sideways when it travels at a slight angle to where it points. Force rises with that angle up to a peak, then falls as the rubber starts to slide.",
+    "analogy": "Like pushing a heavy box on a rug: it holds, holds a little more, then lets go all at once and slides with less resistance.",
+    "body": [
+      "When you steer, the tire's contact patch twists a little before the car follows; that gap between where the wheel points and where it goes is the slip angle. At small angles the rubber flexes and sideways force grows almost in a straight line. Past a few degrees parts of the patch start to slide, the curve bends over, and beyond the peak more angle gives less grip.",
+      "Games usually draw that curve with the Pacejka 'magic formula', whose four knobs set its height, how sharp the peak is and how fast it falls. The same shape applies forwards when a wheel spins faster or slower than the road: that is slip ratio, and it is why stomping the throttle can lose traction.",
+      "Handling follows from which axle reaches its peak first. Front tires past the peak and the car pushes wide (understeer); rear tires past it and the tail steps out (oversteer). Tune the curves and weight, and the behaviour appears without special cases."
+    ],
+    "diagram": {
+      "layout": "flow",
+      "nodes": [
+        {
+          "label": "Grip",
+          "note": "Small slip: rubber flexes, force rises in a straight line"
+        },
+        {
+          "label": "Peak",
+          "note": "A few degrees: most force the tire can give",
+          "key": true
+        },
+        {
+          "label": "Slide",
+          "note": "More slip, less force: the tire is skidding"
+        },
+        {
+          "label": "Handling",
+          "note": "Front past peak first: understeer. Rear first: oversteer"
+        }
+      ],
+      "links": [
+        "more angle",
+        "past it",
+        "per axle"
+      ],
+      "caption": "One curve per tire, read left to right as the slip angle grows. Where each axle sits on it decides how the car behaves."
+    },
+    "terms": [
+      {
+        "term": "slip angle",
+        "def": "The angle between the direction a wheel points and the direction it actually travels."
+      },
+      {
+        "term": "contact patch",
+        "def": "The small area of tire actually touching the road."
+      },
+      {
+        "term": "slip ratio",
+        "def": "How much faster or slower a wheel spins than it would if it were simply rolling."
+      }
+    ],
+    "seenIn": [
+      "vehicles"
+    ],
+    "sources": [
+      {
+        "label": "Wassim Alhajomar: Programming vehicles in games",
+        "url": "https://wassimulator.com/blog/programming-vehicles-in-games"
+      },
+      {
+        "label": "Wikipedia: Slip angle",
+        "url": "https://en.wikipedia.org/wiki/Slip_angle"
+      }
+    ]
+  },
+  "tryThis": {
+    "lane": "gamedev",
+    "title": "Draw a tire's grip curve and find where it lets go",
+    "gist": "In half an hour you get a feel for the one curve that decides how a game car handles, before writing any vehicle code.",
+    "time": "30 minutes",
+    "level": "everyone",
+    "needs": "A browser with Desmos (free, no account needed to graph).",
+    "steps": [
+      {
+        "title": "Enter the formula",
+        "text": "In Desmos, type y = D sin(C arctan(Bx - E(Bx - arctan(Bx)))) and let it add sliders for B, C, D and E. Read x as slip angle and y as sideways force."
+      },
+      {
+        "title": "Find the peak",
+        "text": "Start with all four at 1, then raise C above 1. The curve gains a peak and falls after it: that drop is the tire letting go."
+      },
+      {
+        "title": "Shape the feel",
+        "text": "Move each slider and note what it does. The source names D as the height, C as how sharp the peak is and E as how the end slopes."
+      },
+      {
+        "title": "Make two tires",
+        "text": "Copy the curve with a lower D for the rear. Where the rear peaks first, the car would oversteer; swap them for understeer."
+      }
+    ],
+    "check": "You can point at the peak and say how many units of slip your tire tolerates before it slides, and a lower-peak copy reaches its limit first.",
+    "terms": [
+      {
+        "term": "slip angle",
+        "def": "The angle between where a wheel points and where it travels."
+      }
+    ],
+    "from": "vehicles",
+    "forYou": "Use the two-curve sketch to pick defaults before prototyping a mount or vehicle component in UE5.",
+    "sources": [
+      {
+        "label": "Wassim Alhajomar: Programming vehicles in games",
+        "url": "https://wassimulator.com/blog/programming-vehicles-in-games"
+      },
+      {
+        "label": "Desmos graphing calculator",
+        "url": "https://www.desmos.com/calculator"
+      }
+    ]
+  },
+  "ticker": [
+    {
+      "text": "GitHub Copilot can now write a short JavaScript program that chains tool calls in one step, opt-in preview on all plans; calls still pass permission prompts and hooks.",
+      "lane": "ai",
+      "url": "https://github.blog/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/",
+      "source": "GitHub"
+    },
+    {
+      "text": "Supabase links logs across gateway, Auth and Postgres by request, user, session and trace ID, queryable by agents through a read-only MCP tool.",
+      "lane": "ai",
+      "url": "https://supabase.com/blog/connected-logs-find-the-root-cause-faster",
+      "source": "Supabase"
+    },
+    {
+      "text": "Node.js 26.15.0 LTS fixes 17 vulnerabilities, four rated high, in TLS, http2 and crypto.",
+      "lane": "ai",
+      "url": "https://nodejs.org/en/blog/release/v26.15.0",
+      "source": "Node.js"
+    },
+    {
+      "text": "GitHub issue artifacts are generally available: attach plans and HTML mockups to issues, including from the CLI with `gh issue artifact`.",
+      "lane": "ai",
+      "url": "https://github.blog/changelog/2026-12-10-issue-artifacts-ga/",
+      "source": "GitHub"
+    },
+    {
+      "text": "GitHub Desktop 4.0 gives each signed-in account its own commit name and email, so work repos stop picking up a personal address.",
+      "lane": "ai",
+      "url": "https://github.blog/changelog/2026-12-10-github-desktop-4-0-account-aware-authorship-and-copilot-assisted-commits-ga-ga/",
+      "source": "GitHub"
+    },
+    {
+      "text": "Claude Managed Agents: custom tools can now carry a permission policy, `auto` or `always_ask`.",
+      "lane": "ai",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "source": "Claude"
+    },
+    {
+      "text": "MetaHuman 5.9 lets agents or Python run every MetaHuman Animator stage, and single-camera markerless body capture enters beta.",
+      "lane": "gamedev",
+      "url": "https://forums.unrealengine.com/t/metahuman-5-9-released/2880278",
+      "source": "Epic forums"
+    },
+    {
+      "text": "GeoMeshy: agents write 3D models as text files, then check a rendered PNG and JSON report before exporting GLB; Rust, no GPU.",
+      "lane": "both",
+      "url": "https://github.com/LucasLuchetta/GeoMeshy",
+      "source": "GitHub"
+    },
+    {
+      "text": "LightSpeed Studios launched Kubee, a browser platform for making and remixing AI-built games on a TypeScript engine.",
+      "lane": "gamedev",
+      "url": "https://www.pocketgamer.biz/lightspeed-studios-launches-ai-powered-game-creation-platform-kubee",
+      "source": "PocketGamer.biz"
+    },
+    {
+      "text": "The US Supreme Court hears Apple v. Epic on January 11, 2027; the ruling decides whether US web-store links stay commission-free.",
+      "lane": "gamedev",
+      "url": "https://www.pocketgamer.biz/the-us-supreme-court-takes-up-steering-what-it-could-mean-for-your-web-store-3687403",
+      "source": "PocketGamer.biz"
+    },
+    {
+      "text": "In async Rust, prefer the standard Mutex: its guard cannot be held across an await, so the compiler catches locks held too long.",
+      "lane": "ai",
+      "url": "https://pdiffley.dev/blog/rust_tokio_vs_std_mutex",
+      "source": "pdiffley.dev"
+    },
+    {
+      "text": "Android AppFunctions in practice: apps publish typed functions that on-device agents can call, with two gotchas from a hands-on build.",
+      "lane": "ai",
+      "url": "https://www.infoq.com/articles/android-appfunctions-agent-interface",
+      "source": "InfoQ"
+    },
+    {
+      "text": "Railway's founder says about 70% of its users are now AI agents, up from about 5% in January.",
+      "lane": "ai",
+      "url": "https://newsletter.pragmaticengineer.com/p/building-a-bare-metal-cloud-provider",
+      "source": "The Pragmatic Engineer"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "just-add-z",
+      "lane": "both",
+      "kind": "tool",
+      "title": "Just Add Z: type /3d and Claude Code makes a rigged, animated model",
+      "where": "GitHub",
+      "signal": "196 stars and 28 forks on GitHub within days of the repo's creation on December 7",
+      "hook": "One picture becomes a textured model, gets bones and a walk, and exports to GLB, FBX or USDZ, all driven from chat with a progress pane beside it.",
+      "borrow": "Its `check-work` skill makes the agent measure animation frames for clipping and floating feet before it shows or exports anything: a cheap self-check any agent content pipeline can copy.",
+      "forYou": "Worth a test for quick placeholder enemies; free local engines need an NVIDIA GPU and rigging needs 16 GB of video memory.",
+      "url": "https://github.com/lurkar/just-add-z",
+      "image": {
+        "src": "img/2026-12-11/justaddz.webp",
+        "alt": "Just Add Z's studio window: an orange-headed robot character standing on a grid, with an animation timeline below and a model toolbox on the right.",
+        "credit": "lurkar, Just Add Z (MIT)",
+        "creditUrl": "https://github.com/lurkar/just-add-z",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "shader-levels",
+      "lane": "gamedev",
+      "kind": "technique",
+      "title": "The 10 levels of shader math, from scaling a colour to analytic fog",
+      "where": "FragCoord, Hacker News",
+      "signal": "394 points on Hacker News on December 6",
+      "hook": "Xor lays out shader math as a ladder of ten levels, each with a small demo you can open in an editor.",
+      "borrow": "Use the ladder as a checklist: steps for pixelation, dot products for light, bit packing for G-buffers, derivatives for antialiasing, and closed-form integrals for fog.",
+      "url": "https://fragcoord.xyz/t/tf1bv2g5",
+      "image": {
+        "src": "img/2026-12-11/shader-levels.webp",
+        "alt": "A diagram from the matrix level: two orange arrows marking rotated axes at angle a, labelled with their sine and cosine components, above the line mat2(cos(a), sin(a), -sin(a), cos(a)).",
+        "credit": "Xor, FragCoord",
+        "creditUrl": "https://fragcoord.xyz/t/tf1bv2g5",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "twisty-infinity",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Twisty Infinity: an idle game where twisty puzzles scramble and solve themselves",
+      "where": "itch.io",
+      "signal": "4.3 stars from 30 ratings and 104 comments on itch.io, listed in New and popular, with an update this week",
+      "hook": "You buy puzzle cubes that spiral out, scramble and solve themselves for currency, until the universe fills and collapses into a prestige reset.",
+      "borrow": "Make the payoff a spectacle the player sets up and watches; resets named Big Crunch and Singularity turn a number reset into a story beat.",
+      "url": "https://soodarong.itch.io/twisty-infinity",
+      "image": {
+        "src": "img/2026-12-11/twisty.webp",
+        "alt": "Twisty Infinity's upgrade tree: puzzle-cube icons joined by dotted lines on a dark blue panel, with Universe Points shown at the top.",
+        "credit": "soodarong, itch.io",
+        "creditUrl": "https://soodarong.itch.io/twisty-infinity",
+        "fit": "cover"
+      }
+    }
+  ],
+  "lab": [
+    {
+      "id": "process-adherence",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "Coding Agents (Don't) Adhere to Process Requirements",
+      "headline": "Coding agents followed only about half the process rules they were given, and passing tests said little about whether they had.",
+      "authors": "Zipeng Ling, Dayi Lin, Prachi Patel et al.",
+      "where": "arXiv preprint",
+      "date": "2026-12-08",
+      "problem": "Benchmarks check whether a patch passes tests, not whether the agent followed the process it was told to, such as reproducing a bug first or staying in scope.",
+      "idea": "Collect 771 process rules from 51 real instruction files (skills, system prompts, project .md files), run four models on 100 SWE-bench Pro tasks, then delete, reverse or add rules and score each run per rule with a judge model checked against a human.",
+      "result": "Models followed 38.4% to 52.5% of rules on average. With a rule deleted from the prompt, they still did the deleted thing 28.2% to 42.4% of the time, so much of what looked like obedience was habit. Passing tests did not reliably predict adherence. The four models were small or fast tiers.",
+      "useIt": "Do not rely on prose for rules that matter. Enforce them with hooks or check the run's transcript afterwards, and test whether a rule changes behaviour by removing it.",
+      "maturity": "idea",
+      "forYou": "Pairs with today's lead: prune the prose rules, and turn the few that must hold into hooks.",
+      "links": [
+        {
+          "label": "arXiv 2612.12229",
+          "url": "https://arxiv.org/abs/2612.12229"
+        }
+      ]
+    },
+    {
+      "id": "pis-skinning",
+      "lane": "gamedev",
+      "kind": "preprint",
+      "title": "PIS: Pose-Interpolation Smoothness for Skinning Weight Refinement",
+      "headline": "A no-training clean-up pass for auto-rigged characters that stops joints pinching and twisting.",
+      "authors": "Shaofeng Yin, Ting Lei, Yang Liu (Peking University)",
+      "where": "arXiv preprint",
+      "date": "2026-12-07",
+      "problem": "AI auto-riggers predict noisy skinning weights, so bent joints collapse or twist like a candy wrapper under standard skinning.",
+      "idea": "Adjust only the weights: for two random poses, make the mesh at the halfway pose match the average of the two end meshes. No skeleton change and no new runtime.",
+      "result": "On 98 models rigged by UniRig, distortion measures fell 35% to 43% and 92 of 98 improved on all four metrics. Against ARAP-only optimisation it cut ARAP energy by 68.6% versus 30.2%; against SkinCells it was only on par.",
+      "useIt": "Run it on AI-rigged characters before export. The output is ordinary linear blend skin weights, so nothing changes in Unreal, Unity or Godot.",
+      "maturity": "code",
+      "forYou": "A clean-up step for AI-rigged placeholder enemies before they reach UE5.",
+      "links": [
+        {
+          "label": "arXiv 2612.10443",
+          "url": "https://arxiv.org/abs/2612.10443"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/Fugtemypt123/PIS"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-11/pis-teaser.webp",
+        "alt": "A giraffe model in rest pose and with its head lowered, rigged by UniRig and by UniRig plus PIS, with heat maps: the baseline neck is crumpled and red with distortion, the refined one bends smoothly with less red.",
+        "credit": "Yin, Lei and Liu, arXiv",
+        "creditUrl": "https://arxiv.org/abs/2612.10443",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "fantastic-ml",
+      "lane": "ai",
+      "kind": "report",
+      "title": "Fantastic ML Discoveries and Where to Find Them",
+      "headline": "AI research agents beat the best human result on nearly every one of 48 ML tasks, mostly by recombining known ideas.",
+      "authors": "Bohan Lyu, Hengyu Fu, Zhifei Li et al. (UC Berkeley, BAIR)",
+      "where": "BAIR Blog, with arXiv 2612.03329",
+      "date": "2026-12-05",
+      "problem": "Agent benchmarks get gamed, and most only ask an agent to reproduce one paper rather than make progress.",
+      "idea": "48 expert-checked tasks, each with a median of 10 competing methods reimplemented up to the state of the art, closed against shortcuts the authors saw agents take: hard-coded answers, training on test data, tuning after training.",
+      "result": "Frontier agents beat the human state of the art on nearly every task, but experts judged most entries recombinations and agents often converged on similar designs. A cheap proxy test correlated at r = 0.92 with full scores. A full run costs about 3,000 H100 hours.",
+      "useIt": "Copy the anti-cheating checks into your own agent evals, and expect agents to be strongest at combining known techniques.",
+      "maturity": "code",
+      "links": [
+        {
+          "label": "BAIR Blog",
+          "url": "https://bair.berkeley.edu/blog/2026/12/05/fantasticml"
+        },
+        {
+          "label": "arXiv 2612.03329",
+          "url": "https://arxiv.org/abs/2612.03329"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/imbernoulli/fantastic-ml"
+        }
+      ]
+    }
+  ],
+  "note": "Epic's own posts and the Bluesky, Reddit and X feeds refused reads; the Unreal licence block rests on two independent explainers that agree. Sparks ran three: a fourth candidate's signal could not be confirmed."
+}
