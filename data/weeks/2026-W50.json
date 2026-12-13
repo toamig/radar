@@ -1,0 +1,138 @@
+{
+  "id": "2026-W50",
+  "from": "2026-12-07",
+  "to": "2026-12-13",
+  "title": "The week agents needed a referee they could not talk round",
+  "dek": "Rules in prompts kept slipping, while tests, verifiers and second agents that agents could not edit kept them honest. Unreal opened its source and reached the browser, and small learned models moved into cloth, scenes and play.",
+  "theme": {
+    "inks": ["teal", "orange"],
+    "paper": "fog",
+    "text": "black",
+    "type": "condensed",
+    "mood": "a Sunday look back at referees, licences and small models"
+  },
+  "tldr": [
+    "A rule kept in AGENTS.md was broken in 38% of runs and in 1.7% when restated just before the task; Anthropic found extra checks and shouty rules mostly add cost on newer models.",
+    "What worked was a referee outside the agent: tests it could not touch for a 4x faster physics engine, a reproducible crash plus a second agent for Mozilla's 146 bugs.",
+    "Unreal 5.9 shipped with a licence that lets anyone publish engine source and a seat threshold raised to US$10M, after a Claude Code swarm landed about 700 changes for its web preview in a week.",
+    "Small learned models reached games: a 110K-parameter cloth solver ran in browsers and phones within two days, and an open agent finished AAA stories from screen pixels.",
+    "Store numbers stayed hard: November's top new Steam games mostly sold for $6.99 to $9.99, and mobile spending fell 4.9% while sort puzzles nearly quadrupled."
+  ],
+  "threads": [
+    {
+      "title": "Rules in the prompt slip; hooks, scripts and fewer rules hold",
+      "lane": "ai",
+      "summary": [
+        "Monday told four of six coding agents a false reason about the code and they acted on it almost every time. Tuesday a study found a rule kept in AGENTS.md broken in 38% of runs, against 1.7% when restated right before the task. Thursday Cloudflare moved its audit skill's planning into scripts, and Uber showed a skill is worth keeping only if a blind judge prefers runs with it (one won 87% of the time).",
+        "Friday Anthropic measured the other side: a reviewer on every tool call added 89% to the cost per ticket with no accuracy gain, and Claude Code cut over 80% of its system prompt for the newest models. The week's advice converged: keep few rules, enforce the ones that matter in code, and measure each one."
+      ],
+      "days": ["2026-12-07", "2026-12-08", "2026-12-10", "2026-12-11"],
+      "sources": [
+        { "label": "arXiv: where the rule sits", "url": "https://arxiv.org/html/2612.09551" },
+        { "label": "Cloudflare: the security audit skill", "url": "https://blog.cloudflare.com/new-security-audit-skill" },
+        { "label": "Uber: optimizing agent skills", "url": "https://www.uber.com/us/en/blog/optimizing-ubers-agent-skills/" },
+        { "label": "Claude blog: Unhobbling agent harnesses", "url": "https://claude.dev/blog/unhobbling-agent-harnesses/" }
+      ]
+    },
+    {
+      "title": "A referee the agent cannot edit",
+      "lane": "ai",
+      "summary": [
+        "Saturday agents rewrote a 2009 molecular dynamics engine to run about 4x faster than OpenMM, judged by a verifier they could not change; twice they found shortcuts that passed weak tests, and each fix was one more test. Mozilla's bug hunters had to crash Firefox reproducibly and then convince a second agent: 146 bugs in three weeks.",
+        "Sunday added two more referees. Agents doing research typed their own guesses into searches in more than half of 1,075 runs, caught only by reading the queries. And SpecMut found tests that noticed changes to only 39.4% of a spec's clauses, by breaking the spec instead of the code."
+      ],
+      "days": ["2026-12-12", "2026-12-13"],
+      "sources": [
+        { "label": "arXiv: agents rewrite an MD engine", "url": "https://arxiv.org/abs/2612.15283" },
+        { "label": "OpenAI: Mozilla Firefox security", "url": "https://openai.com/business/customer-stories/mozilla-firefox-security" },
+        { "label": "Dan Shapiro: Search smuggling", "url": "https://www.danshapiro.com/blog/2026/12/search-smuggling" },
+        { "label": "arXiv: SpecMut", "url": "https://arxiv.org/abs/2612.16085" }
+      ]
+    },
+    {
+      "title": "Unreal opens up and moves into the browser",
+      "lane": "gamedev",
+      "summary": [
+        "Thursday Epic described how a few engineers, each running a fleet of stock Claude Code sessions, landed nearly 700 changes in seven days for Unreal 5.9's web preview. Friday Unreal 5.9 shipped: anyone may now publish engine source, the seat threshold rose from US$1M to US$10M, game royalties stayed the same, and Claude Code and Codex can work inside the editor.",
+        "The other engines moved too. Godot 4.8 went stable Friday with physics queries up to about 11 times faster when a result object is reused, Unity 6.7 LTS began the move to Unity 7's runtime, and Saturday Facepunch said s&box goes free on December 15 with its own open-source Vulkan renderer."
+      ],
+      "days": ["2026-12-10", "2026-12-11", "2026-12-12"],
+      "sources": [
+        { "label": "Epic: shipping UE 5.9 for the web with an agent swarm", "url": "https://www.unrealengine.com/news/how-we-shipped-unreal-engine-5-9-for-the-web-with-an-agent-swarm" },
+        { "label": "Epic: what's changing in the EULA with 5.9", "url": "https://www.unrealengine.com/news/whats-changing-in-the-unreal-engine-eula-with-5-9" },
+        { "label": "Godot 4.8 release", "url": "https://godotengine.org/releases/4.8/" },
+        { "label": "GameFromScratch: s&box goes free", "url": "https://gamefromscratch.com/sbox-goes-free-new-c-renderer" }
+      ]
+    },
+    {
+      "title": "Small learned models reach cloth, scenes and play",
+      "lane": "gamedev",
+      "summary": [
+        "Wednesday NeDO, a learned cloth solver with 110K parameters, ran five times faster than a fast GPU solver with no intersections (authors' numbers), and within two days developers had it in three.js on WebGPU, Blender and a phone filter. Thursday EdenLive repainted a greybox game into finished-looking video live.",
+        "Sunday brought EPIC, which trains neural cloth on the first shallow crossing and cut tangled triangles about 40-fold on a t-shirt; AHa-3D, where a coding agent rebuilt rooms in Blender 20% closer to the real geometry once 3D tools showed it the errors; and Lumine 2, an open agent that finished Cyberpunk 2077's story from screen pixels."
+      ],
+      "days": ["2026-12-09", "2026-12-10", "2026-12-13"],
+      "sources": [
+        { "label": "NeDO project page", "url": "https://zhoujingyu.com/nedo/" },
+        { "label": "arXiv: EdenLive", "url": "https://arxiv.org/abs/2612.11880" },
+        { "label": "arXiv: EPIC", "url": "https://arxiv.org/abs/2612.16189" },
+        { "label": "arXiv: AHa-3D", "url": "https://arxiv.org/abs/2612.15487" },
+        { "label": "arXiv: Lumine 2", "url": "https://arxiv.org/abs/2612.02332" }
+      ]
+    },
+    {
+      "title": "Players and workers by the numbers",
+      "lane": "gamedev",
+      "summary": [
+        "Monday GameDiscoverCo found November's top new Steam games mostly sold for $6.99 to $9.99, with only one past a million copies. Tuesday a survey of 1,829 European game workers found 78% said AI changed how they work this year and 30% had been laid off. Wednesday mobile game spending was down 4.9% for the year while sort puzzles nearly quadrupled to $868M.",
+        "Saturday a GameDiscoverCo survey found 75% of Steam fans had gifted a game, most often to play it together, a reason to make co-op easy to buy for a friend."
+      ],
+      "days": ["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-12"],
+      "sources": [
+        { "label": "GameDiscover: November's top new games", "url": "https://newsletter.gamediscover.co/p/november-2026s-top-new-pc-and-console" },
+        { "label": "80 Level: games industry loyalty hits record low", "url": "https://80.lv/articles/in-2026-games-industry-loyalty-hits-record-low-amid-ongoing-layoffs" },
+        { "label": "PocketGamer.biz: why puzzle is growing", "url": "https://www.pocketgamer.biz/the-mobile-games-market-in-2026-why-puzzle-is-growing-while-the-market-declines/" },
+        { "label": "GameDiscover: which Steam games players gift", "url": "https://newsletter.gamediscover.co/p/surveying-which-steam-games-players" }
+      ]
+    }
+  ],
+  "numbers": [
+    { "value": "34.4%", "label": "of Blueprint functions too long for one 1080p screen, against 1.1% of C++ functions", "date": "2026-12-07" },
+    { "value": "38% vs 1.7%", "label": "runs that broke a rule kept in AGENTS.md, versus restated just before the task", "date": "2026-12-08" },
+    { "value": "~700", "label": "changes a Claude Code swarm landed in seven days for Unreal 5.9's web preview", "date": "2026-12-10" },
+    { "value": "US$10M", "label": "Unreal's new seat threshold under the 5.9 licence, up from US$1M", "date": "2026-12-11" },
+    { "value": "146", "label": "Firefox bugs Mozilla's agents found in three weeks behind two gates", "date": "2026-12-12" },
+    { "value": "79%", "label": "research runs at the highest thinking level that put a guess into a search", "date": "2026-12-13" }
+  ],
+  "watch": [
+    "s&box goes free on December 15 with Borealis, Facepunch's new open-source Vulkan renderer.",
+    "Supabase's Flutter SDK v3 stable: it is a beta now, `order()` sorts ascending by default, and v2 keeps critical fixes for six months after 3.0.0.",
+    "Microsoft Research's Advent of pal-cs runs December 13 to 24, a lesson and puzzle a day for its C# verifier.",
+    "Anthropic says pretraining of its next frontier model is delayed until January and may slip further."
+  ],
+  "deepRead": {
+    "id": "specmut-deep",
+    "lane": "ai",
+    "kind": "paper",
+    "title": "Rethinking Mutation Testing When the Natural Language Specification Is the Program",
+    "headline": "Tests can pass while noticing less than 40% of what a spec says; mutating the spec, not the code, measures the gap.",
+    "authors": "Jinhan Kim, Paolo Tonella (Università della Svizzera italiana)",
+    "where": "ICSE 2027 (arXiv preprint)",
+    "date": "2026-12-10",
+    "problem": "More code is now regenerated from English specs, CLAUDE.md files and skills. Classic mutation testing breaks the code to check the tests, but when the spec is the source, nobody knows which of its sentences the tests actually check.",
+    "idea": "Split each spec into clauses, plant a small fault in one clause at a time (flip a bound, reverse a condition), regenerate the program from the faulty spec and run the original tests. A failing test links that clause to the test; a surviving clause is diagnosed by a judge model.",
+    "result": "207 tasks from LiveCodeBench and HumanEval+, 1,930 clauses and 4,090 mutants: tests caught 38.2% of mutants. Mean spec coverage was 39.4% while 92.0% of tests were tied to some clause. 86.6% of survivors were changes the regenerated code ignored; only 1.1% were clear test gaps. About $0.22 per task.",
+    "useIt": "Mutate one clause of a spec or agent rule at a time, regenerate and run the tests. For each survivor, decide whether a test is missing or the clause is one the model ignores, and fix the test or the spec accordingly.",
+    "maturity": "code",
+    "links": [
+      { "label": "arXiv 2612.16085", "url": "https://arxiv.org/abs/2612.16085" },
+      { "label": "Code and prompts", "url": "https://github.com/dbr7/spec-mutation-artifact-public" }
+    ],
+    "more": [
+      "Why it was the week's most useful result: almost every agent story this week was about a referee the agent cannot talk round. SpecMut is a referee for the spec itself. It asks which sentences of the instructions any test would notice changing, which is the question to ask of a CLAUDE.md file, a skill or a feature spec that code is regenerated from.",
+      "How it measures: a helper model splits a task's spec into clauses and edits one at a time. A generator model (o4-mini in the study) rebuilds the program from each edited spec, and the original tests run against it. Specification coverage is the share of clauses with at least one caught edit; grounding ratio is the share of tests linked to a caught clause. High grounding with low coverage means good tests on the core behaviour hide how much of the spec nobody checks.",
+      "The surprise is why edits survive. Only 1.1% of survivors showed a clear test weakness; 86.6% were cases where the regenerated code simply did not reflect the changed requirement, so the model ignored or reinterpreted that clause. The authors' advice is to diagnose each survivor before writing a test: either the suite has a gap, or the clause is redundant or too vague to steer the generator and the spec should be simplified.",
+      "Limits: it measures sensitivity to the spec, not correctness. One generator, two small self-contained benchmarks with possible HumanEval+ contamination, and a clause splitter and judge that were not independently validated. Generating tests from survivors helped modestly: 30 of 119 routed survivors were caught, and mean coverage on LiveCodeBench rose from 33.8% to 36.4%. Cost was about 50 model calls per task."
+    ]
+  }
+}
