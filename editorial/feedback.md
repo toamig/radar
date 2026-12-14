@@ -8,6 +8,15 @@ entries under "Folded in".
 
 ## New
 
+- #15 More like: Dirt Town: a road-building game where the dirt itself is the system (2026-12-14)
+  direction: more
+  issue: 2026-12-14
+  block: dirt-town
+  format: spark
+  lane: gamedev
+  
+  Optional note (what exactly, and why):
+
 - #14 More like: A world that fills with color, moved from every material into one screen pass (2026-12-14)
   direction: more
   issue: 2026-12-14
