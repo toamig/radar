@@ -8,6 +8,15 @@ entries under "Folded in".
 
 ## New
 
+- #14 More like: A world that fills with color, moved from every material into one screen pass (2026-12-14)
+  direction: more
+  issue: 2026-12-14
+  block: color-wipe
+  format: spark
+  lane: gamedev
+  
+  Optional note (what exactly, and why):
+
 
 ## Folded in
 
