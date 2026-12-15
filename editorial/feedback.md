@@ -8,6 +8,9 @@ entries under "Folded in".
 
 ## New
 
+
+## Folded in
+
 - #15 More like: Dirt Town: a road-building game where the dirt itself is the system (2026-12-14)
   direction: more
   issue: 2026-12-14
@@ -16,6 +19,7 @@ entries under "Folded in".
   lane: gamedev
   
   Optional note (what exactly, and why):
+  Lesson (2026-12-15): one deep simulated system that carries the whole loop (deformable dirt) is a liked spark kind. Added to taste.md.
 
 - #14 More like: A world that fills with color, moved from every material into one screen pass (2026-12-14)
   direction: more
@@ -25,9 +29,7 @@ entries under "Folded in".
   lane: gamedev
   
   Optional note (what exactly, and why):
-
-
-## Folded in
+  Lesson (2026-12-15): a rendering trick shown in a clip and explained (per-material effect moved to one screen pass) is a liked spark kind. Added to taste.md.
 
 - #13 More like: forma: a tiny headless 3D modeler built for agents (2026-12-03)
   direction: more

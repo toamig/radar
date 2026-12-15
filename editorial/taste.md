@@ -112,6 +112,8 @@ configures and then watches run; say what the rule language looks like and what 
 Game feel craft rates high too: a free, well-made asset or tool for feel (recorded UI sounds, screen shake,
 hit stop) that ships with the cheap trick behind it (several takes per sound picked at random, a little pitch
 jitter, separate press and release). Name the trick so it can be copied into any engine.
+One deep system as the whole game rates high (a road-building game where the dirt itself is simulated and the jobs only point players at it): name the system and what the loop hangs on it.
+So do rendering tricks shown off in a short clip and explained (a world that fills with color, moved from every material into one full-screen pass): say what moved where and why it is cheaper.
 A familiar mechanic rebuilt as the core of another genre also rates high (a slot machine that summons an
 auto-battler army): say which mechanic was borrowed, what it does to the loop, and why it reads at a glance.
 
