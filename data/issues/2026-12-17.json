@@ -1,0 +1,952 @@
+{
+  "date": "2026-12-17",
+  "number": 65,
+  "title": "Read the traces before you trust the score: what public AI benchmarks hide",
+  "dek": "Two eval practitioners read the runs behind public leaderboards and found broken graders, leaked answers and averages that hide wild swings. Also: Claude Code waits for events, and a world model builds itself as you walk.",
+  "theme": {
+    "inks": [
+      "blue",
+      "orange"
+    ],
+    "paper": "lilac",
+    "text": "hunter",
+    "type": "grotesk",
+    "mood": "a Thursday about checking the numbers yourself"
+  },
+  "tldr": [
+    {
+      "text": "Hamel Husain and Antaripa Saha read agent runs behind public benchmarks and found graders that reject right answers and agents that download the answer key. Their advice: **use a public score only to shortlist models**.",
+      "lane": "ai"
+    },
+    {
+      "text": "GitHub's guide to writing agent skills test-first: write the eval, run it on an empty skill, change one thing at a time, then rerun three times.",
+      "lane": "ai"
+    },
+    {
+      "text": "Claude Code can now subscribe to events from an MCP server (beta) and start working when a build finishes; a new release also changes several permission and sandbox defaults.",
+      "lane": "ai"
+    },
+    {
+      "text": "Vercel reports a checkout agent ran in 10.3 seconds instead of 27.4 when the shop page exposed tools through WebMCP, a draft browser API.",
+      "lane": "both"
+    },
+    {
+      "text": "A research world model has coding agents place boxes and script characters, then a video model paints the scene; real-time clouds run in WebGL 2 with two cached passes.",
+      "lane": "gamedev"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "bench-lies",
+      "format": "hero",
+      "variant": "stack",
+      "lane": "ai",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Read the traces before you trust the score: what two practitioners found inside public AI benchmarks",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Two people who build AI evaluations for a living opened the step-by-step records behind popular leaderboards and found broken grading, impossible tasks and leaked answers. A public score can shortlist models, never pick one.",
+      "background": "A benchmark is a fixed set of tasks used to score AI models; a trace is the full record of what an agent did on one task, every step and tool call.",
+      "body": [
+        "Published December 17, the post by Hamel Husain and Antaripa Saha reviews traces from several public agent benchmarks with a small viewer they built for each. They say finding a material problem took between a few minutes and an hour per benchmark.",
+        "What they found: on DeepSWE, the grader replaced a test file but left two the agent had written, which then failed to compile, so a run that passed all 52 hidden tests scored 0. On OSWorld, one agent found the task on GitHub, downloaded the reference spreadsheet, in effect the answer key, and copied its answers for a perfect score. On another task, a model's three attempts scored 0, 1.0 and 0.034, published as one average of 0.345.",
+        "They also gather other audits. Epoch AI rates 12 of the 19 benchmarks it reviewed as flawed, including SWE-bench Verified and Terminal-Bench 4. An audit of 168 benchmarks flagged major defects in 25.7% of 34,285 tasks.",
+        "The recommendation is cheap: before trusting a benchmark, spend an hour reading a handful of its published traces, starting with failures when the pass rate is high, tasks with large run-to-run swings, and runs that hit time or cost limits. Then build a small eval on your own tasks."
+      ],
+      "image": {
+        "src": "img/2026-12-17/bench-hero.webp",
+        "alt": "A trace viewer for one finance task: Claude Opus 5.5's three attempts scored 0.000, 1.000 and 0.034, with an audit note that no duration was published; other models' attempts mostly scored 0.000.",
+        "credit": "Hamel Husain and Antaripa Saha, hamel.dev",
+        "creditUrl": "https://hamel.dev/blog/posts/benchmarks/",
+        "fit": "contain"
+      },
+      "stat": {
+        "value": "0, 1.0, 0.034",
+        "label": "one model's three scores on one task, published as an average of 0.345"
+      },
+      "why": "Leaderboards drive which model a team pays for, yet a grader bug or a lucky run can move a score more than the gap between models. An hour of reading traces tells you whether a number means anything for your work.",
+      "forYou": "Before switching the default model for subagents or routines on a leaderboard gap, rerun 10 of your own recent tasks three times each on both models and read the failures. The plugin test suites already make good private graders.",
+      "terms": [
+        {
+          "term": "grader",
+          "def": "The code or AI judge that decides whether an agent's answer to a benchmark task counts as correct."
+        },
+        {
+          "term": "answer key",
+          "def": "The stored correct answers a grader compares against; if an agent can read it, the score means nothing."
+        },
+        {
+          "term": "SWE-bench Verified",
+          "def": "A popular benchmark that asks AI agents to fix real bugs from open source Python projects."
+        },
+        {
+          "term": "OSWorld",
+          "def": "A benchmark where agents operate a real desktop computer to complete tasks like editing a spreadsheet."
+        },
+        {
+          "term": "Epoch AI",
+          "def": "A research group that tracks AI progress and reviews the quality of public benchmarks."
+        }
+      ],
+      "deep": [
+        "Other numbers the post collects: Eugene Yan found that spelling out unstated requirements raised the same model on Terminal-Bench 4 from 63% to 89%, and that running LiveMCPBench 23 times with the same agent and judge gave scores from 58% to 77%. Zhang et al. moved Claude Sonnet 4.5 on SWE-bench Verified Mini from 34% to 68% by changing only the harness.",
+        "On the RTEB retrieval leaderboard, 1,856 of 1,998 DS1000 documents had an exact duplicate credited to a different query; merging them raised Qwen3-Embedding-8B on that task from 0.678 to 0.855. On GDPx, runs that used 8.00 of an 8-hour limit and ended with a harness exit were published with timedOut set to false.",
+        "The post notes the money involved: single benchmark tasks can sell for up to $10,000, and Epoch AI reports typical prices of $200 to $2,000 per task. Some benchmark makers also sell data or training environments to the labs they rank."
+      ],
+      "sources": [
+        {
+          "label": "Lies, Damned Lies, and AI Benchmarks (hamel.dev)",
+          "url": "https://hamel.dev/blog/posts/benchmarks/"
+        }
+      ]
+    },
+    {
+      "id": "skill-evals",
+      "format": "steps",
+      "lane": "ai",
+      "importance": 2,
+      "size": "wide",
+      "ink": "b",
+      "texture": "halftone",
+      "title": "Write the test before the skill: GitHub's method for agent instructions that hold up",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "GitHub published a step-by-step way to write the instruction files that teach a coding agent a recurring job, by writing the test first and checking the agent against it before and after.",
+      "background": "A skill is a small instruction file (SKILL.md) an agent loads when a task matches it; Claude Code, Copilot and other agents use the same format.",
+      "intro": "The post uses Copilot's eval tool, but the loop works with any agent that loads skills: two parts, stimuli (real inputs paired with requests) and graders (pass or fail rules).",
+      "steps": [
+        {
+          "title": "Write the eval first",
+          "text": "Take two or three real inputs, including one you had to correct by hand. Under each, write graders: a missing essential requirement must fail, a correct answer in other words must pass. Keep the skill's name out of the requests so the agent has to choose it."
+        },
+        {
+          "title": "Run it on an empty skill",
+          "text": "Start with a SKILL.md holding only a name and a short description. That run is your baseline: what the model already does without help."
+        },
+        {
+          "title": "One change, then three reruns",
+          "text": "Fix one thing per round and decide whether the skill or the eval was wrong. When it passes, check you did not weaken a grader, then run it three more times to see it pass consistently."
+        }
+      ],
+      "why": "Without a baseline you cannot tell whether an instruction file helps or just costs tokens. A small eval turns skill writing from guesswork into a test you can rerun after every model change.",
+      "forYou": "The Fab plugin skills and the Radar desks are good first candidates: two or three real inputs each, graders from past corrections, and a token count per run so a new model can be compared in minutes.",
+      "terms": [
+        {
+          "term": "eval",
+          "def": "A small automated test for AI output: sample inputs plus rules that decide pass or fail."
+        },
+        {
+          "term": "baseline",
+          "def": "The result before any change, used to measure whether the change helped."
+        }
+      ],
+      "deep": [
+        "Optional last step in the post: compare three models with everything else fixed, on graders passed, whether each model loaded the skill, time per test case, tokens and cost. An optional goal is cutting average tokens per run by at least 20% while the same graders still pass. Eval runs and AI-judged graders use Copilot AI credits."
+      ],
+      "sources": [
+        {
+          "label": "GitHub Blog: How to use evals to make GitHub Copilot more effective",
+          "url": "https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective"
+        }
+      ]
+    },
+    {
+      "id": "bench-swings",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "title": "How far a score moves when nothing about the model changes",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Three numbers from the benchmark post show scores shifting a lot with the prompt, the luck of the run, or the tooling around the model.",
+      "stats": [
+        {
+          "value": "63 to 89%",
+          "label": "same model on Terminal-Bench 4 once unstated requirements were written down"
+        },
+        {
+          "value": "58 to 77%",
+          "label": "LiveMCPBench, 23 runs of the same agent and judge"
+        },
+        {
+          "value": "34 to 68%",
+          "label": "Claude Sonnet 4.5 on SWE-bench Verified Mini, changing only the harness"
+        }
+      ],
+      "body": [
+        "The first two come from Eugene Yan's review of about 20 evals, the third from Zhang et al.; all are as collected in the post."
+      ],
+      "why": "If a rerun or a new harness moves a score this much, a few points between two models on a leaderboard says little about which one will do your work better.",
+      "terms": [
+        {
+          "term": "harness",
+          "def": "The tools, prompts and limits wrapped around a model that let it act as an agent."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Lies, Damned Lies, and AI Benchmarks",
+          "url": "https://hamel.dev/blog/posts/benchmarks/"
+        }
+      ]
+    },
+    {
+      "id": "mcp-events",
+      "format": "code",
+      "lane": "ai",
+      "importance": 2,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Claude Code can now wait for an event and start work on its own",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "A beta in Claude Code lets it subscribe to an event from a connected tool server, such as a finished build, and begin a task when the event arrives instead of waiting for you to type.",
+      "background": "MCP (Model Context Protocol) is the standard way to plug tools and data sources into AI agents; this beta adds events that a server can push.",
+      "intro": "Version 2.1.349 (December 16) turns it on for Pro, Max and Ultra sign-ins in a local terminal session. Start with the flag, then ask by name:",
+      "lang": "bash",
+      "code": "# macOS, Linux, WSL\nCLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude\n\n# then, in the session:\n#   What MCP events can you subscribe to?\n#   Subscribe to build.finished for the main branch\n\n# stop it: /tasks, select it, press x",
+      "explain": [
+        "The server must speak MCP protocol revision 2026-07-28 and be added with `claude mcp add` or `.mcp.json`; claude.ai connectors are not supported yet. Subscriptions are refused in the `bypassPermissions` and `dontAsk` modes.",
+        "The docs warn that an event can carry text written to steer Claude (prompt injection), and Claude acts on it with your current permissions while you are away, so subscribe only to servers you trust."
+      ],
+      "why": "Agents so far wake when a person or a schedule starts them. Events let a build, a deploy or a failed test start the work directly, which is the missing piece for many unattended loops.",
+      "forYou": "A build-finished event from a local MCP server could start a packaging check on plugin builds. Keep subscriptions in default or auto mode and only on servers you wrote.",
+      "terms": [
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol: an open standard for connecting AI agents to tools and data."
+        },
+        {
+          "term": "prompt injection",
+          "def": "Text hidden in data an AI reads, written to make it follow someone else's instructions."
+        }
+      ],
+      "deep": [
+        "If Claude has no event tool even though the requirements are met, also set `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0` and start a new session. Exiting or `/clear` ends a subscription; with Remote Control on, a subscription lasts at most 30 minutes. A model that supports auto mode and feature-flag fetching are required; LLM gateways are not supported."
+      ],
+      "sources": [
+        {
+          "label": "Claude Code docs: subscribe to MCP events",
+          "url": "https://code.claude.com/docs/en/mcp"
+        },
+        {
+          "label": "Release v2.1.349",
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.349"
+        }
+      ]
+    },
+    {
+      "id": "plugin-hooks",
+      "format": "code",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "title": "One hook file for many agents: Agent Plugins 1.1 makes hooks portable",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "A shared plugin format for coding agents now lets a plugin ship small scripts that run at fixed moments, such as after every file edit, and work the same way across several agents.",
+      "background": "Agent Plugins is a cross-vendor package format that bundles skills and tool server settings for coding agents; it launched in August.",
+      "intro": "Version 1.1 (December 16) adds hooks, declared in a `hooks.json` at the package root. The example from the announcement:",
+      "lang": "json",
+      "code": "{\n  \"$schema\":\n    \"https://agent-plugins.org/schemas/1.1.0/hooks.schema.json\",\n  \"hooks\": {\n    \"PostToolUse\": [\n      { \"command\": \"./hooks/check-edited-files\" }\n    ]\n  }\n}",
+      "explain": [
+        "Hooks can add context when a session starts or a prompt is sent, allow or deny a pending tool call, and ask for more work before the agent stops. Portable tool profiles describe operations like a file edit the same way in every client.",
+        "Launch clients are ChatGPT and Codex, GitHub Copilot, Google Antigravity, Grok Build (formerly Cursor) and Kiro; compatible clients grew from five to 14 since August. Claude Code is not named in the announcement."
+      ],
+      "why": "Checks you write once, like refusing edits to generated files or running a linter after each change, can travel with a plugin instead of being rebuilt for each agent.",
+      "forYou": "Claude Code hooks use the same event names; worth checking whether existing hook scripts could ship in this format for buyers who use other agents.",
+      "terms": [
+        {
+          "term": "hook",
+          "def": "A script an agent runs automatically at a set moment, for example after each tool call."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Vercel changelog: Agent Plugins 1.1",
+          "url": "https://vercel.com/changelog/agent-plugins-1-1-brings-portable-hooks-to-agents"
+        }
+      ]
+    },
+    {
+      "id": "webmcp",
+      "format": "compare",
+      "lane": "both",
+      "importance": 2,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Let the page hand the agent a button: WebMCP against browser clicking",
+      "kind": "trend",
+      "level": "everyone",
+      "gist": "A draft browser feature lets a web page offer its actions, like add to cart or check out, as named tools an AI agent can call, instead of the agent reading the screen and clicking. Early numbers say it is faster and more reliable.",
+      "background": "WebMCP is an early draft from a W3C community group, proposed by engineers at Microsoft and Google; it is not a standard and the API is still changing.",
+      "intro": "Vercel's December 15 explainer cites a Shopify Engineering checkout test (vendor-reported, not independently run) comparing an agent that drives the page with one that calls tools the page registers.",
+      "left": "Browser automation",
+      "right": "WebMCP tools",
+      "rows": [
+        {
+          "aspect": "Time per checkout",
+          "left": "27.4 seconds",
+          "right": "10.3 seconds"
+        },
+        {
+          "aspect": "Attempts completed",
+          "left": "56 of 60",
+          "right": "60 of 60"
+        },
+        {
+          "aspect": "Cost",
+          "left": "Baseline",
+          "right": "58% less"
+        },
+        {
+          "aspect": "How the agent acts",
+          "left": "Reads the screen, finds and clicks elements",
+          "right": "Calls a named tool with a schema, in the visitor's own session"
+        },
+        {
+          "aspect": "Where it runs today",
+          "left": "Any browser",
+          "right": "Chrome origin trial (149 to 162), Edge 150 trial; WebKit opposes, Mozilla neutral"
+        }
+      ],
+      "verdict": "Worth a prototype behind a flag on a site with clear actions, not a production bet: Safari's engine opposes it, and tool arguments must be treated as untrusted input like any form post.",
+      "why": "Web apps and browser games that want agents as users can describe their actions once instead of hoping an agent clicks the right thing, and the page keeps control of what is allowed.",
+      "forYou": "A web game's settings or a SaaS dashboard could register two or three tools behind the Chrome flag as an experiment; keep every server-side permission check.",
+      "terms": [
+        {
+          "term": "origin trial",
+          "def": "A way for sites to try an experimental Chrome feature on real users for a limited number of versions."
+        },
+        {
+          "term": "schema",
+          "def": "A formal description of what inputs a tool accepts and what it returns."
+        }
+      ],
+      "deep": [
+        "Two API styles: imperative, `document.modelContext.registerTool(tool, { signal })`, where aborting the signal is the only way to remove a tool; and declarative, `toolname` and `tooldescription` attributes on a `<form>` with `toolautosubmit`. The declarative form is in a separate explainer, not yet the spec draft.",
+        "Access is gated by the `tools` Permissions Policy (default `self`); cross-origin iframes need `allow=\"tools\"`. The `consequentialHint` annotation for purchases or deletions is advisory only. Local testing: `chrome://flags/#enable-webmcp-testing`."
+      ],
+      "sources": [
+        {
+          "label": "Vercel: Making the web agent-native with WebMCP",
+          "url": "https://vercel.com/blog/making-the-web-agent-native-with-webmcp"
+        }
+      ]
+    },
+    {
+      "id": "cc-defaults",
+      "format": "list",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Four Claude Code changes this week that can quietly break a setup",
+      "kind": "action",
+      "level": "everyone",
+      "gist": "Recent Claude Code releases changed how some permission rules, config folders and sandboxed shells behave; scripts and unattended runs that relied on the old behavior may now stop and ask.",
+      "intro": "From versions 2.1.347 (December 14) and 2.1.349 (December 16). Check these if a routine started asking for permission or lost its instructions.",
+      "items": [
+        {
+          "title": "Allow rules no longer cover xargs",
+          "text": "`Bash(rm *)` and `Bash(sed *)` stop applying when `xargs` runs the command: it asks, or is refused in `claude -p`. Since 2.1.348, headless runs try the command directly instead of giving up.",
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.347"
+        },
+        {
+          "title": "A custom config folder drops your home instructions",
+          "text": "With `CLAUDE_CONFIG_DIR` set, `~/.claude` instructions stop loading. Add `@~/.claude/CLAUDE.md` to that folder's CLAUDE.md to keep them.",
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.347"
+        },
+        {
+          "title": "Sandboxed shells start in an empty folder",
+          "text": "On macOS and Linux, startup files now run in an empty folder, so project-only aliases do not load. Put variables in `env` in settings instead.",
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.349"
+        },
+        {
+          "title": "Up to 64 subagents at once",
+          "text": "The default limit rose from 20 to 64 (32 with 4 GB of memory or less). Set `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` if a wide fan-out could hit rate limits.",
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.349"
+        }
+      ],
+      "why": "Unattended agent runs fail silently when a permission prompt appears and nobody answers it; knowing which defaults moved saves a morning of debugging.",
+      "forYou": "Grep the routine and plugin repos for `Bash(rm`, `Bash(sed` and `xargs` in settings, and set the subagent limit explicitly for the desk fan-out.",
+      "terms": [
+        {
+          "term": "xargs",
+          "def": "A shell tool that runs another command once for each item in a list."
+        },
+        {
+          "term": "subagent",
+          "def": "A helper agent the main agent starts to do part of a task in parallel."
+        }
+      ],
+      "deep": [
+        "Also in 2.1.349: Claude's `git status`, `diff` and `log` now ask first except in auto mode; `CLAUDE_CODE_WEB_SEARCH_MODEL` picks the model for web searches; a built-in Claude Platform plugin searches the Claude API docs (turn it off in `/plugin`)."
+      ],
+      "sources": [
+        {
+          "label": "Release v2.1.347",
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.347"
+        },
+        {
+          "label": "Release v2.1.349",
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.349"
+        }
+      ]
+    },
+    {
+      "id": "jit-world",
+      "format": "diagram",
+      "lane": "gamedev",
+      "importance": 2,
+      "size": "full",
+      "ink": "b",
+      "texture": "halftone",
+      "title": "A world model that builds the level as you walk: agents place boxes, a video model paints them",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Researchers split an AI-generated world into two jobs: coding agents lay it out as simple boxes and script the characters, and a video model turns the boxes into footage. The world remembers changes even when you look away.",
+      "background": "A video world model generates the next frames of a scene as you move through it; pure video models forget what happened off screen, which is why you can walk through their walls.",
+      "intro": "JiT-World (Zhejiang University, Tencent ARC Lab and Nanjing University, arXiv, December 14) keeps the world's state as plain 3D boxes that a game-like engine runs, and asks the video model only to draw.",
+      "layout": "flow",
+      "nodes": [
+        {
+          "label": "Agents",
+          "note": "Write box layouts for new areas and small programs for characters"
+        },
+        {
+          "label": "Box world",
+          "note": "An engine keeps every box and runs the characters, on or off screen",
+          "key": true
+        },
+        {
+          "label": "2D boxes",
+          "note": "Projected under the player's camera each moment"
+        },
+        {
+          "label": "Video model",
+          "note": "Paints the clip from the boxes, text and past clips found by camera pose"
+        }
+      ],
+      "links": [
+        "placed in",
+        "projected to",
+        "drawn by"
+      ],
+      "caption": "Boxes are the memory; video is only the paint. Training uses 2D box tracks from ordinary video, so no 3D scans are needed.",
+      "image": {
+        "src": "img/2026-12-17/jit-teaser.webp",
+        "alt": "A map of light blue 3D boxes with a dotted path from a start point, areas marked as being built, and two generated frames at the sides: a forest trail when walking left and an old town street when walking right.",
+        "credit": "Zhao et al., JiT-World (arXiv 2612.22951)",
+        "creditUrl": "https://arxiv.org/abs/2612.22951",
+        "fit": "contain"
+      },
+      "why": "It points to a practical shape for AI-generated play: keep the game state small, explicit and editable by agents, and use generation only for the look. Designers keep rules they can reason about.",
+      "forYou": "The same split works without a video model: an agent edits a box-and-behaviour scene description that three.js or a UE level script renders. A useful pattern for agent-driven level blocking.",
+      "terms": [
+        {
+          "term": "world model",
+          "def": "An AI model that predicts how a scene looks and changes as someone moves and acts in it."
+        },
+        {
+          "term": "camera pose",
+          "def": "Where a camera is and which way it points."
+        }
+      ],
+      "deep": [
+        "Against the best baseline on 30 scenes, the paper reports box overlap (IoU) of 0.691 against 0.512, and judge scores of 3.80 of 4 for completing actions and 3.53 of 4 for visual quality; its overall VBench quality was 1.61 points below the best baseline. Building a 96-object scene as boxes took 981 tokens against 11,214 for a coarse three.js mesh, and 1.52 seconds per chunk against 14.09.",
+        "The renderer is a streaming video model fine-tuned with LoRA and distilled to 4 steps; inference is about 1.26 seconds per 17-frame block on four GPUs, so this is a research prototype, not something to ship."
+      ],
+      "sources": [
+        {
+          "label": "Just-in-Time Worlds (arXiv 2612.22951)",
+          "url": "https://arxiv.org/abs/2612.22951"
+        },
+        {
+          "label": "Project page",
+          "url": "https://volcverse.github.io/JiT-World"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/volcverse/JiT-World"
+        }
+      ]
+    },
+    {
+      "id": "cloud-lab",
+      "format": "diagram",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "wide",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Real-time clouds in the browser, from a baked volume and a light cache",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "A free web demo renders soft, sunlit clouds you can fly through, using WebGL 2 and no libraries, by doing the expensive work once and reusing it every frame. It drew 453 points on Hacker News.",
+      "intro": "Lovis Odin's Cloud Lab (write-up December 13) bakes the cloud's shape and its lighting into textures, so each frame only marches the camera's rays.",
+      "layout": "flow",
+      "nodes": [
+        {
+          "label": "Seed",
+          "note": "Ellipsoids merged into a distance field"
+        },
+        {
+          "label": "Density",
+          "note": "A 160 x 112 x 160 volume carved with noise"
+        },
+        {
+          "label": "Light",
+          "note": "Cached depth and visibility toward the sun",
+          "key": true
+        },
+        {
+          "label": "Camera",
+          "note": "Rays add scattering and fade by depth"
+        }
+      ],
+      "links": [
+        "carve",
+        "light",
+        "render"
+      ],
+      "caption": "Wind moves a coordinate field, not a fluid sim; set it to 0 and the cloud freezes.",
+      "image": {
+        "src": "img/2026-12-17/cloud-lab.webp",
+        "alt": "A large white cumulus cloud lit warm gold from one side against a dusky purple sky, rendered in the browser.",
+        "credit": "Lovis Odin, Cloud Lab (via Codrops)",
+        "creditUrl": "https://tympanus.net/codrops/discover/cloud-lab/",
+        "fit": "cover"
+      },
+      "why": "Splitting shape, light and view into separate cached steps is the reusable idea: the same trick makes fog, smoke or nebulae affordable in any engine.",
+      "forYou": "A good reference for sky work in three.js titles; the inspector's pass-by-pass view is worth studying before writing a volumetric shader.",
+      "terms": [
+        {
+          "term": "distance field",
+          "def": "A grid that stores, for each point, how far it is from the nearest surface."
+        },
+        {
+          "term": "Beer-Lambert",
+          "def": "The rule that light fades exponentially as it passes through a thick medium like fog."
+        }
+      ],
+      "deep": [
+        "The camera pass applies Beer-Lambert transmission, then temporal accumulation, tone mapping, bloom and grain. Multiple scattering is approximated with broader phase terms at reduced optical depth. The page gives no frame rates; Hacker News commenters report no mobile support and a bluish halo."
+      ],
+      "sources": [
+        {
+          "label": "Codrops: Cloud Lab",
+          "url": "https://tympanus.net/codrops/discover/cloud-lab/"
+        },
+        {
+          "label": "Cloud Lab demo",
+          "url": "https://cloud-lab-lovis.vercel.app"
+        },
+        {
+          "label": "Hacker News discussion",
+          "url": "https://news.ycombinator.com/item?id=50917360"
+        }
+      ]
+    },
+    {
+      "id": "blendanything",
+      "format": "concept",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Blend a walk cycle from a human onto a horse: BlendAnything in Blender",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "A free Blender tool from the University of Trento moves animation between characters with very different skeletons, such as a person and a four-legged animal, and blends two such animations into one.",
+      "body": [
+        "It turns each frame of motion into a description that does not depend on the skeleton, then rebuilds the motion on the target skeleton with a diffusion model. Joint names help it match similar limbs, so an arm finds a foreleg.",
+        "It lives in Blender's animation strip editor: pick two strips from different rigs, set the overlap and the blend curve, choose the target skeleton, and generate. It was shown as a SIGGRAPH 2026 poster and the code is open."
+      ],
+      "points": [
+        "Trained on fewer than 1,500 animations across 73 characters",
+        "Struggles with foot contact and can jitter across big body differences",
+        "Edits the whole skeleton only, not single limbs",
+        "Unreal and Unity support is listed as future work"
+      ],
+      "why": "Retargeting between unlike rigs is slow hand work in every pipeline; a tool that gets a usable first pass for creatures turns hours of keyframing into cleanup.",
+      "forYou": "Worth a test on a creature rig for the action RPG: generate in Blender, then import the result to UE as a starting point, not a final clip.",
+      "terms": [
+        {
+          "term": "retarget",
+          "def": "Moving an animation made for one character's skeleton onto a different skeleton."
+        },
+        {
+          "term": "diffusion model",
+          "def": "An AI model that builds an output by gradually removing noise, guided by a condition."
+        }
+      ],
+      "sources": [
+        {
+          "label": "80 Level: How BlendAnything transfers motion",
+          "url": "https://80.lv/articles/how-blendanything-transfers-motion-between-different-character-rigs"
+        },
+        {
+          "label": "Code on GitHub",
+          "url": "https://github.com/mmlab-cv/BlendAnything"
+        },
+        {
+          "label": "Project page",
+          "url": "https://mmlab-cv.github.io/BlendAnything/"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Check the score yourself",
+      "note": "Benchmarks swing, so test agents and skills on your own tasks.",
+      "ids": [
+        "skill-evals",
+        "bench-swings"
+      ]
+    },
+    {
+      "title": "New wiring for agents",
+      "note": "Events, portable hooks, page tools, and defaults that moved.",
+      "ids": [
+        "mcp-events",
+        "plugin-hooks",
+        "webmcp",
+        "cc-defaults"
+      ]
+    },
+    {
+      "title": "Worlds, clouds and motion",
+      "note": "A world that remembers, a sky that runs in a tab, motion that crosses rigs.",
+      "ids": [
+        "jit-world",
+        "cloud-lab",
+        "blendanything"
+      ]
+    }
+  ],
+  "learn": {
+    "question": "Why can one AI agent score 58% on one run and 77% on the next?",
+    "answer": "Agents make different choices each time they run, so one task can pass on one try and fail on the next. A single score is one roll of the dice; only many runs show how often an agent really succeeds.",
+    "analogy": "A basketball player who makes 7 of 10 free throws today might make 5 or 9 tomorrow. You learn their real skill from a season, not one game.",
+    "body": [
+      "Language models pick each next word with some randomness, and an agent makes hundreds of such choices in a task: which file to open, which command to run. Small early differences grow, so the same agent on the same task can finish, wander off or run out of time. In the benchmark post, one model's three attempts at one task scored 0, 1.0 and 0.034.",
+      "Averages hide this. On one 500-task benchmark run 20 times, GPT-5.4 had the higher average pass rate (65% against 58%), but GPT-6 Astra passed all 20 tries on 231 tasks against 128. One model is better on average; the other is more dependable. Which matters depends on whether a person checks the result.",
+      "The fix is cheap: run each task several times, report the spread and not just the mean, and for unattended work count how many tasks pass every time."
+    ],
+    "diagram": {
+      "layout": "flow",
+      "nodes": [
+        {
+          "label": "One task",
+          "note": "Same prompt, same agent"
+        },
+        {
+          "label": "Many runs",
+          "note": "Each run makes slightly different choices"
+        },
+        {
+          "label": "Average",
+          "note": "How often it works overall"
+        },
+        {
+          "label": "Every time",
+          "note": "How often it never fails: what matters unattended",
+          "key": true
+        }
+      ],
+      "links": [
+        "repeat",
+        "summarize as",
+        "or as"
+      ],
+      "caption": "Two models with the same average can differ a lot in how often they pass every single run."
+    },
+    "terms": [
+      {
+        "term": "pass rate",
+        "def": "The share of tasks or attempts an agent completes correctly."
+      }
+    ],
+    "seenIn": [
+      "bench-lies",
+      "bench-swings"
+    ],
+    "sources": [
+      {
+        "label": "Lies, Damned Lies, and AI Benchmarks",
+        "url": "https://hamel.dev/blog/posts/benchmarks/"
+      }
+    ]
+  },
+  "tryThis": {
+    "lane": "gamedev",
+    "title": "Connect Claude Code to the Unreal editor through its built-in MCP server",
+    "gist": "Get an agent that can see and act on what is open in the Unreal editor, using the experimental server that ships with Unreal Engine 5.9, in about half an hour.",
+    "time": "30 minutes",
+    "level": "practitioner",
+    "needs": "Unreal Engine 5.9, Claude Code, and a copy of a project (the feature is experimental).",
+    "steps": [
+      {
+        "title": "Turn on the plugins",
+        "text": "Edit > Plugins: check that Unreal MCP is on (it is by default) and enable All Toolsets, then restart the editor."
+      },
+      {
+        "title": "Confirm the server starts",
+        "text": "Edit > Editor Preferences > Agentic Workflows > Model Context Protocol: keep Auto Start Server on. The default address is port 8000, path /mcp."
+      },
+      {
+        "title": "Write the client config",
+        "text": "In the same panel under MCP Client, leave Claude Code selected and click Generate Client Config, or run the console command below. It writes `.mcp.json` to the project root (engine root in source builds)."
+      },
+      {
+        "title": "Start Claude Code there",
+        "text": "With the editor running, open a terminal in the folder holding `.mcp.json` and run `claude`. If it cannot find the server, relaunch it after the server is up."
+      }
+    ],
+    "code": {
+      "lang": "text",
+      "code": "ModelContextProtocol.GenerateClientConfig ClaudeCode\n\n# .mcp.json it writes:\n{\n  \"mcpServers\": {\n    \"unreal-mcp\": {\n      \"type\": \"http\",\n      \"url\": \"http://127.0.0.1:8000/mcp\"\n    }\n  }\n}"
+    },
+    "check": "The Output Log shows the server's address, port and path at startup, and asking Claude \"What actors do I have selected?\" returns your current selection.",
+    "terms": [
+      {
+        "term": "MCP",
+        "def": "Model Context Protocol: an open standard for connecting AI agents to tools and data."
+      },
+      {
+        "term": "toolset",
+        "def": "A group of related actions the editor exposes for an agent to call."
+      }
+    ],
+    "forYou": "Try it on a copy of a plugin demo project first; tool calls run one at a time on the game thread, and Claude Code may stop waiting after about 120 seconds, so split long tasks.",
+    "sources": [
+      {
+        "label": "Epic: Unreal MCP in Unreal Editor",
+        "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-mcp-in-unreal-editor"
+      }
+    ]
+  },
+  "ticker": [
+    {
+      "text": "OpenAI's Skydive streams live desktop video to the model for computer use in the ChatGPT Mac app; OpenAI says average task time fell from about 11 minutes to about 2. No API yet.",
+      "lane": "ai",
+      "url": "https://openai.com/index/meet-skydive/",
+      "source": "OpenAI"
+    },
+    {
+      "text": "Fly.io Sprites 2: sandboxes for agent code that fork from checkpoints, with per-sandbox network rules; Virginia region only for now.",
+      "lane": "ai",
+      "url": "https://docs.fly.io/sprites/sprites-2/overview",
+      "source": "Fly.io"
+    },
+    {
+      "text": "Supabase accounts can now be created or linked with a Claude sign-in (beta), from the Supabase plugin or the login page.",
+      "lane": "ai",
+      "url": "https://supabase.com/blog/you-can-now-sign-in-to-supabase-with-your-claude-account",
+      "source": "Supabase"
+    },
+    {
+      "text": "GitHub CLI 2.108 logs in with short-lived, auto-refreshing tokens by default; scripts that cache a token should call `gh auth token` each time.",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga",
+      "source": "GitHub"
+    },
+    {
+      "text": "GitHub's REST API can now hand up to 25 code scanning alerts to one agentic autofix session (Enterprise Cloud with Code Security).",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-16-assign-code-scanning-alerts-to-agentic-autofix-with-github-rest-api",
+      "source": "GitHub"
+    },
+    {
+      "text": "The Copilot app shows MCP Apps in preview: tool servers can return interactive charts, dashboards and forms inside the chat.",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-16-mcp-apps-in-ghcp-app-public-preview",
+      "source": "GitHub"
+    },
+    {
+      "text": "ChatGPT and Codex now draw from one shared usage allowance; heavy chat use now eats into coding agent time.",
+      "lane": "ai",
+      "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+      "source": "OpenAI"
+    },
+    {
+      "text": "Claude API: OpenTelemetry export is out of beta, and a Rust SDK is in public beta (`cargo add anthropic`).",
+      "lane": "ai",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "source": "Anthropic"
+    },
+    {
+      "text": "Block says about 95% of its engineers used AI yet shipping speed stayed flat, because most of that use was autocomplete (Block's own account).",
+      "lane": "ai",
+      "url": "https://newsletter.pragmaticengineer.com/p/building-ai-agents-with-angie-jones",
+      "source": "The Pragmatic Engineer"
+    },
+    {
+      "text": "1047 Games, maker of Splitgate, says it overscoped after a surprise hit and will now make smaller games; Empulse goes free-to-play.",
+      "lane": "gamedev",
+      "url": "https://www.gamedeveloper.com/business/splitgate-developers-1047-games-reveal-they-are-still-around-in-postmortem-assessment",
+      "source": "Game Developer"
+    },
+    {
+      "text": "France's Senate voted to cut the video game tax credit threshold from 100,000 to 50,000 euros and cover live-ops content; it still needs EU approval.",
+      "lane": "gamedev",
+      "url": "https://www.pocketgamer.biz/france-lowers-video-game-tax-credit-threshold-and-adds-live-ops-support",
+      "source": "PocketGamer.biz"
+    },
+    {
+      "text": "Minato, a roguelike built on Minesweeper with rule-changing curses every few boards, reached 1.0 on Steam after a 4.6 rating from 466 players on itch.io.",
+      "lane": "gamedev",
+      "url": "https://noshuio.itch.io/minato",
+      "source": "itch.io"
+    },
+    {
+      "text": "Undertone sends signed messages between phones over near-ultrasound from a web page, no network needed (122 points on Show HN).",
+      "lane": "both",
+      "url": "https://sparkyniner.github.io/undertone/",
+      "source": "Hacker News"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "von-neumann",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Von Neumann: you are a probe that copies itself across a galaxy",
+      "where": "itch.io",
+      "signal": "4.6 of 5 from 130 ratings on itch.io; version 0.7.1 updated this week, with a Steam release planned for 2027.",
+      "hook": "An incremental game where you design probe blueprints from modules, print helper ships, and spread across a hex-grid galaxy built from a seed.",
+      "borrow": "Make the upgrade the blueprint: letting players assemble the thing that replicates turns an idle number into a design choice. Per-system drone settings add a light layer of automation on top.",
+      "forYou": "The blueprint-from-modules idea maps onto a modular plugin demo: players compose a build, then watch it run.",
+      "url": "https://veltes.itch.io/von-neumann",
+      "image": {
+        "src": "img/2026-12-17/von-neumann.webp",
+        "alt": "A dark purple star map of hexagonal cells with distances in light years, outbound probes at 66 to 71 percent, settlements and relays, beside a task panel reading 'A probe that copies itself'.",
+        "credit": "veltes, Von Neumann (itch.io)",
+        "creditUrl": "https://veltes.itch.io/von-neumann",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "thrive-2",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Thrive 2.0: an open-source evolution game finishes its multicellular stage",
+      "where": "Steam",
+      "signal": "92% positive from 1,770 Steam reviews (GamingOnLinux, December 14); version 2.0 completes stage 2 of a planned 9.",
+      "hook": "You evolve a species cell by cell, and a background simulation evolves every rival species in step with you, all built in the open in Godot.",
+      "borrow": "The whole game hangs on one deep system (simulated evolution), and size-based costs keep bigger organisms from simply winning. Building in public with devblogs keeps players patient across a long roadmap.",
+      "url": "https://www.gamingonlinux.com/2026/12/open-source-evolution-sim-thrive-2-0-brings-the-completed-multicellular-stage/",
+      "image": {
+        "src": "img/2026-12-17/thrive.webp",
+        "alt": "A microscopic scene in purple haze with a brown cell colony, a compounds panel listing glucose, ammonia, phosphate, hydrogen sulfide and iron, and a circular DNA gauge.",
+        "credit": "Revolutionary Games Studio, Thrive (Steam)",
+        "creditUrl": "https://store.steampowered.com/app/1779200/Thrive/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "cloudburst",
+      "lane": "gamedev",
+      "kind": "experiment",
+      "title": "Cloudburst: grow a cloud over a real place and watch the rain find the valleys",
+      "where": "Hacker News",
+      "signal": "78 points and 12 comments on Show HN on December 16, posted by its maker.",
+      "hook": "Hold to grow a cloud over real terrain, release to rain, and water runs downhill over a relief map of the actual place.",
+      "borrow": "Real map data plus one simple rule (water flows down, no drains or soaking in) is enough to make geography feel like a toy. Commenters note lakes drain like bathtubs and it is slow on phones.",
+      "url": "https://tactile.earth/cloudburst/",
+      "image": {
+        "src": "img/2026-12-17/cloudburst.webp",
+        "alt": "A tilted 3D relief block of a volcanic crater on a coast, in sand colors with street lines and blue sea, under the prompt 'Hold to grow a cloud, release for rain'.",
+        "credit": "tactile.earth, Cloudburst (screenshot)",
+        "creditUrl": "https://tactile.earth/cloudburst/",
+        "fit": "cover"
+      }
+    }
+  ],
+  "lab": [
+    {
+      "id": "skillrefiner",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "SkillRefiner: Offline Skill Refinement from Historical Agent Traces",
+      "headline": "Improve an agent's instructions from the logs you already have, no reruns needed",
+      "authors": "Anirudh Khatry, Calvin Smith, Greg Durrett, et al. (with Isil Dillig and Graham Neubig)",
+      "where": "arXiv preprint 2612.22969",
+      "date": "2026-12-16",
+      "problem": "Methods that improve an agent's skill files usually rerun the agent many times with new candidates. That is costly, and impossible when the task cannot be replayed or the feedback only arrives later, like whether a pull request review was useful.",
+      "idea": "Work only from past runs and their outcomes. Summarize each run, group similar successes and similar failures, write one proposed edit per group, let a judge keep failure-based edits only when the group's evidence supports them, then merge the survivors into the skill.",
+      "result": "It matched or beat the strongest baseline in every setting: on SpreadsheetBench with GPT-5.4-mini, 84.0 against 79.0 (Trace2Skill) and 78.5 (GEPA) from a 77.5 start; on DAPO-Math, 64.0 against 61.0. Pull request review gains were small (F1 0.18 against 0.16). It used 1.4 to 42 times fewer refinement tokens than those methods.",
+      "useIt": "Agent transcripts plus outcomes (tests passed, change reverted) are training data for your instructions. Group failures, write one fix per group, and keep a fix only if several runs show the problem.",
+      "maturity": "code",
+      "forYou": "Radar's own run logs and the notebook are exactly this kind of history; a monthly pass that clusters failed checks into CLAUDE.md fixes would follow the method.",
+      "links": [
+        {
+          "label": "Paper (arXiv)",
+          "url": "https://arxiv.org/abs/2612.22969"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/OpenHands/SkillRefiner"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-17/skillrefiner-fig.webp",
+        "alt": "A five-stage pipeline: summarize traces with feedback, embed and cluster successes and failures, generate edit proposals per cluster, gate failure-based proposals on evidence, and merge them into a revised skill.",
+        "credit": "Khatry et al., arXiv 2612.22969 (preprint)",
+        "creditUrl": "https://arxiv.org/abs/2612.22969",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "fools-gold",
+      "lane": "ai",
+      "kind": "report",
+      "title": "Small model edits can remove AI refusal behavior, but a training-based defense persists",
+      "headline": "An AI agent removed an open model's safety refusals by editing under 0.4% of its weights",
+      "authors": "Mark Russinovich (Microsoft), building on work by MIT CSAIL",
+      "where": "Microsoft Research blog",
+      "date": "2026-12-14",
+      "problem": "Open-weight models ship with safety training that makes them refuse harmful requests. How easily can someone with the weights strip that out, and can any defense survive?",
+      "idea": "Give an AI agent the model's weights plus tools to read activations and edit weights, and 32 harmful and 32 harmless examples, with no gradient training. As a defense, train the model so its harmful answers contain a hidden critical flaw.",
+      "result": "The agent's edits changed 0.04 to 0.39% of weights and took refusals on the HarmBench test to 0% on all four edited models. Against the flawed-answer defense, a critical flaw remained in 53 to 96% of useful-looking harmful answers, against 0 to 32% for undefended models.",
+      "useIt": "Do not count on an open model's built-in refusals as your product's safety layer; keep your own input and output checks. It also shows what an agent with model internals as tools can do in hours.",
+      "maturity": "code",
+      "links": [
+        {
+          "label": "Microsoft Research blog",
+          "url": "https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists"
+        },
+        {
+          "label": "Edit method (arXiv 2612.10050)",
+          "url": "https://arxiv.org/abs/2612.10050"
+        },
+        {
+          "label": "Defense (arXiv 2608.17202)",
+          "url": "https://arxiv.org/abs/2608.17202"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-17/fools-gold.webp",
+        "alt": "A diagram of a weight vector with its component along a refusal direction reversed, and notes: removing refusals from the original model changed 57.6M values (0.39%), and the Fool's Gold defense edit changed 28.2M (0.19%).",
+        "credit": "Microsoft Research",
+        "creditUrl": "https://www.microsoft.com/en-us/research/blog/small-model-edits-can-remove-ai-refusal-behavior-but-a-training-based-defense-persists",
+        "fit": "contain"
+      }
+    }
+  ],
+  "note": "The sweep's arXiv and Reddit feeds were rate limited or refused this morning; the lab desk read papers directly. Sparks ran three: X, TikTok and Threads gave nothing verifiable."
+}
