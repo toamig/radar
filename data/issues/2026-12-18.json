@@ -1,0 +1,1068 @@
+{
+  "date": "2026-12-18",
+  "number": 66,
+  "title": "Agents that loop on their own memory, and the guards that keep long runs honest",
+  "dek": "A study shows why long coding-agent runs can re-read files forever and how a three-strike counter stops it. Plus per-argument permissions in Claude Code, keyless AI calls from Workers, and where Unreal wins on Steam.",
+  "theme": {
+    "inks": [
+      "teal",
+      "yellow"
+    ],
+    "paper": "bright-white",
+    "text": "federal-blue",
+    "type": "condensed",
+    "mood": "a clear Friday about guards and gates"
+  },
+  "tldr": [
+    {
+      "text": "Long agent runs can loop forever when compaction keeps dropping a needed file; count compactions without progress and stop after three.",
+      "lane": "ai"
+    },
+    {
+      "text": "Claude Code 2.1.352 lets permission rules match one tool argument and logs which skills actually fire.",
+      "lane": "ai"
+    },
+    {
+      "text": "Unity opens agent tooling that builds and fixes a project without the editor, with a browser review step.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "Unreal runs 39.5% of this year's new Steam games that grossed over $5m, against 12.7% under $10k.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "Patch Node 26 and self-hosted PgBouncer today.",
+      "lane": "ai"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "agent-livelock",
+      "format": "hero",
+      "variant": "split",
+      "lane": "ai",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Why long agent runs loop forever, and the cheap guard that stops them",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Coding agents can get stuck re-reading the same files forever because the tool around the model keeps summarizing away what it needs. A new study shows the loop, predicts when it starts, and stops it with a simple counter.",
+      "background": "Long agent sessions outgrow the model's memory, so the program running the agent compacts the conversation: it swaps older messages for a short summary and carries on.",
+      "takeaway": "An agent can read every file it needs and still never see them together. Count compactions that bring no new progress, stop after three, and keep the task list in a file instead of the summary.",
+      "body": [
+        "Published December 17 by researchers at Carnegie Mellon and San Francisco State, the paper studies runs that keep reading and never write. If a summary drops a file the current step needs, the agent reads it again; that read fills the context, the next compaction drops a different file, and the cycle repeats. Each step works; the run never ends.",
+        "To show the fault is in the harness and not the model, the authors swapped the model for a script that always does the right thing. It still looped in six released harnesses: pi, Hermes, opencode, Codex CLI, OpenClaw and the OpenHands SDK. One 180-second pi run made 2,731 compactions and no write; one Hermes run sent 132 million input tokens with no result. Their rule for when loops start matched 60 of 62 predictions registered before testing.",
+        "Real models fall in too: GPT-5-mini looped in 11 of 40 pi runs with the compaction trigger below the predicted line, and in none of 40 above it. In 20 harnesses' issue trackers, loop reports rose from 34.6 to 88.3 per 10,000 issues between early 2025 and late 2026.",
+        "The fix is cheap. A small monitor counts compactions that bring no progress (no newly seen file text, no new write) and stops after three. It stopped all 48 held-out loops, let all 48 normal runs finish, and cut forwarded tokens on loops by 86.8% to 99.8%, though it also stopped some real-model runs early. Moving the task list into a progress file let all 20 subgoals finish where the summary alone stalled after eight."
+      ],
+      "diagram": {
+        "layout": "cycle",
+        "nodes": [
+          {
+            "label": "Context fills",
+            "note": "The files this step needs, plus the conversation so far"
+          },
+          {
+            "label": "Compact",
+            "note": "Older messages become a short summary"
+          },
+          {
+            "label": "File dropped",
+            "note": "The summary loses a file the step still needs",
+            "key": true
+          },
+          {
+            "label": "Read again",
+            "note": "Re-reading it fills the context once more"
+          }
+        ],
+        "links": [
+          "triggers",
+          "can lose",
+          "forces",
+          "refills"
+        ],
+        "caption": "Each step succeeds on its own, yet the run never finishes. A guard that counts compactions with no new progress breaks the cycle."
+      },
+      "stat": {
+        "value": "2,731",
+        "label": "compactions in one 180-second run, with no file written"
+      },
+      "why": "Unattended agent runs are getting longer, and a loop like this burns tokens while looking busy. Two of the harnesses even reported success without a result, so check outcomes yourself, not the exit status.",
+      "forYou": "Long Claude Code routines and automations compact too. Keep each run's subgoal list in a file the agent re-reads, and have the final check verify the output files exist rather than trusting the session's own summary.",
+      "terms": [
+        {
+          "term": "harness",
+          "def": "The program around an AI model that feeds it instructions, runs its tool calls and manages its memory."
+        },
+        {
+          "term": "compacts",
+          "def": "Shrinks a long conversation by replacing older messages with a summary so it fits in the model's memory."
+        },
+        {
+          "term": "context",
+          "def": "Everything the model can see at once: instructions, conversation and file contents, up to a fixed size."
+        },
+        {
+          "term": "subgoals",
+          "def": "The smaller tasks a big job is split into, done one after another."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Self-Induced Livelock in LLM Agent Harnesses (arXiv)",
+          "url": "https://arxiv.org/abs/2612.29384"
+        },
+        {
+          "label": "Full text (HTML)",
+          "url": "https://arxiv.org/html/2612.29384"
+        }
+      ]
+    },
+    {
+      "id": "claude-code-2352",
+      "format": "list",
+      "lane": "ai",
+      "importance": 2,
+      "size": "full",
+      "ink": "b",
+      "texture": "halftone",
+      "title": "Claude Code 2.1.352: gate one argument of a tool, and see which skills actually fire",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "The latest Claude Code release lets you allow a tool but ask before it touches certain targets, logs which skills and tools agents really use, and reviews stacked branches in one pass.",
+      "intro": "The two versions after it list only bug fixes, so this is the one to read. Four changes worth acting on:",
+      "items": [
+        {
+          "title": "Rules on one argument",
+          "text": "Permission rules can now match a single parameter of an MCP tool, such as `mcp__github__create_pull_request(repo:acme*)`, so a tool can run freely except on the repos you name.",
+          "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+        },
+        {
+          "title": "Which skills fire",
+          "text": "`OTEL_LOG_TOOL_NAMES` adds MCP, skill and plugin names, without tool inputs, to the OpenTelemetry events, so you can find skills that never load.",
+          "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+        },
+        {
+          "title": "Review a stack",
+          "text": "`/code-review --stack` reviews a branch and the branches under it in one run; with `--comment`, each finding lands on its own branch's pull request.",
+          "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+        },
+        {
+          "title": "Check your hooks",
+          "text": "On Bedrock, Vertex, Foundry or with telemetry off, commands over a minute old can move to the background, and `PostToolUse` hooks then see an empty success. Hooks that parse output should allow for it.",
+          "url": "https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md"
+        }
+      ],
+      "why": "Per-argument rules are the missing middle between \"always ask\" and \"always allow\", which is what makes unattended agents both useful and safe.",
+      "forYou": "Use an argument rule to let agents open pull requests on side repos while asking for the main game and plugin repos, and turn on tool-name logging for a week to prune skills that never load.",
+      "terms": [
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol: an open standard for connecting AI agents to tools and data."
+        },
+        {
+          "term": "OpenTelemetry",
+          "def": "An open standard for sending logs, metrics and traces from software to a monitoring tool."
+        },
+        {
+          "term": "hooks",
+          "def": "Scripts Claude Code runs automatically before or after an action, such as after each tool call."
+        }
+      ],
+      "deep": [
+        "Also in 2.1.352: `sandbox.network.allowLocalPorts` lets sandboxed commands on macOS reach chosen localhost ports; workflow agents now continue where they stopped after a usage-limit reset instead of starting over; `claude purge` no longer deletes sessions of a project with a similar path (`my_app` versus `my-app`). From January 5, 2027, paid subscriptions behind a proxy or custom CA send some requests under `/v1/messages/`, so proxy rules should match that prefix."
+      ],
+      "sources": [
+        {
+          "label": "Release v2.1.352",
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.352"
+        }
+      ]
+    },
+    {
+      "id": "harnessagent-v2",
+      "format": "diagram",
+      "layout": "flow",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Vercel wraps Claude Code and Codex in agents that survive a crash",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "Version 2 of Vercel's HarnessAgent library runs existing coding agents as durable jobs: give a run a stable id and a store, and it can resume after a crash and take new instructions from another process.",
+      "intro": "Released December 16, the library wraps the Claude Code, Codex, fx, OpenCode and Pi harnesses behind one interface. Durability is opt-in: without a `world`, runs stay non-durable.",
+      "nodes": [
+        {
+          "label": "Your app",
+          "note": "Calls prompt, steer or cancel from any process"
+        },
+        {
+          "label": "HarnessAgent",
+          "note": "A stable id plus a world: Vercel, local or Postgres",
+          "key": true
+        },
+        {
+          "label": "Adapter",
+          "note": "Claude Code, Codex, OpenCode, Pi or fx"
+        },
+        {
+          "label": "Sandbox",
+          "note": "Where the agent edits files and runs commands"
+        }
+      ],
+      "links": [
+        "queues work",
+        "drives",
+        "runs in"
+      ],
+      "caption": "`steer()` sends instructions mid-turn and `cancel()` stops a turn, even from a different process than the one that started it.",
+      "why": "Long agent jobs die with the process that started them. A durable store and a stable id turn a coding agent into a job you can pause, redirect and resume.",
+      "forYou": "A Postgres world fits the Supabase stack: SaaS features that run Claude Code on a customer task could resume after a deploy instead of failing.",
+      "terms": [
+        {
+          "term": "durable",
+          "def": "Saved to a store as it runs, so the work can pick up again after a crash or restart."
+        }
+      ],
+      "deep": [
+        "Also new: `mcpServers`, `builtinToolApprovalPolicy` (rules by path and command prefix), `sandboxConfig.trustPolicy` and `reasoning`. v1 sessions are not compatible with v2; update `@ai-sdk/harness` and the adapter together."
+      ],
+      "sources": [
+        {
+          "label": "Vercel changelog: HarnessAgent v2",
+          "url": "https://vercel.com/changelog/harnessagent-v2-durable-execution"
+        }
+      ]
+    },
+    {
+      "id": "workers-oidc",
+      "format": "code",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Call Claude from a Cloudflare Worker with no API key stored anywhere",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "Cloudflare's new bindings let a Worker call AWS, Google Cloud, Anthropic and OpenAI with short-lived credentials the runtime fetches for it, so there is no long-lived key to leak.",
+      "intro": "In open beta since December 16. The binding signs a five-minute token, swaps it for an access token and adds it to the request; your code only ever sees a placeholder:",
+      "lang": "ts",
+      "code": "import Anthropic from \"@anthropic-ai/sdk\";\n\nexport default {\n  async fetch(_request: Request, env: Env): Promise<Response> {\n    const anthropic = new Anthropic({\n      // The binding strips the placeholder value\n      // before forwarding.\n      apiKey: \"oidc-managed\",\n      fetch: (url, init) => env.ANTHROPIC.fetch(url, init),\n    });\n    const message = await anthropic.messages.create({\n      model: \"claude-sonnet-5-5\",\n      max_tokens: 256,\n      messages: [{\n        role: \"user\",\n        content: \"Summarize today's order volume.\",\n      }],\n    });\n    return Response.json(message);\n  },\n} satisfies ExportedHandler<Env>;",
+      "explain": [
+        "The binding checks the destination host, strips any caller credentials and blocks redirects, so a 302 cannot replay the token to another domain. Preview deployments get their own identity, so production trust rules can exclude them."
+      ],
+      "why": "Leaked AI keys are a steady source of surprise bills. A key that does not exist cannot be copied from a log, a dependency or an agent's context.",
+      "forYou": "Workers that call Claude for the SaaS products could drop their stored secrets once the beta settles; set up the Anthropic trust in the Cloudflare docs guide first.",
+      "terms": [
+        {
+          "term": "binding",
+          "def": "A named connection Cloudflare gives a Worker at runtime, such as a database or, here, a signed-in API client."
+        },
+        {
+          "term": "OIDC",
+          "def": "OpenID Connect: a standard way for one service to prove its identity to another with short-lived signed tokens."
+        }
+      ],
+      "deep": [
+        "Two bindings: `federated_credentials` exposes a signing `fetch()` for AWS, Google Cloud, Anthropic and OpenAI; `oidc_tokens` returns a raw JWT through `getToken()` for other providers, which Cloudflare suggests keeping in a separate gateway Worker. Tokens are ES256 or RS256 today."
+      ],
+      "sources": [
+        {
+          "label": "Cloudflare blog: OIDC bindings for Workers",
+          "url": "https://blog.cloudflare.com/oidc-workers-bindings/"
+        }
+      ]
+    },
+    {
+      "id": "unity-pipeline",
+      "format": "compare",
+      "lane": "gamedev",
+      "importance": 2,
+      "size": "wide",
+      "ink": "a",
+      "texture": "halftone",
+      "title": "Unity opens its agent tools: a project an agent can build and fix without the editor",
+      "kind": "news",
+      "level": "everyone",
+      "gist": "Unity says AI agents can now check assets, fix problems and trigger builds on a project without opening the editor, while artists and producers review the result in a browser.",
+      "background": "Unity first showed Pipeline and its command-line tool in November; this December 17 post says what is open, to whom, and at what price.",
+      "intro": "Where each piece stands, per Unity's post:",
+      "left": "Status",
+      "right": "Who can use it",
+      "rows": [
+        {
+          "aspect": "Pipeline (agent and team workspace)",
+          "left": "Closed beta, public in 2027",
+          "right": "Limited first-phase spots, free during the beta"
+        },
+        {
+          "aspect": "Unity CLI",
+          "left": "Generally available",
+          "right": "Everyone"
+        },
+        {
+          "aspect": "Unity plugin for agents",
+          "left": "Available",
+          "right": "Works with Claude Code, Codex, Grok Build and Antigravity"
+        },
+        {
+          "aspect": "Asset Library plugin",
+          "left": "Open beta",
+          "right": "Fetch one asset, such as one barrel instead of a 650 MB pack"
+        },
+        {
+          "aspect": "AI asset generators (60+)",
+          "left": "Open beta",
+          "right": "Paid plans, using AI credits, with a price quote first"
+        }
+      ],
+      "verdict": "Each generated file records the model, prompt and cost that made it, which is the kind of paper trail a team needs once agents add content.",
+      "why": "An engine maker is designing for agents that work from the command line, which is how many teams already drive coding agents. Expect buyers of tools and assets to ask how yours works headless.",
+      "forYou": "Two ideas to copy for Fab plugins: let an agent fetch a single sample asset instead of a whole pack, and log model, prompt and cost on anything generated.",
+      "terms": [
+        {
+          "term": "headless",
+          "def": "Run without the visual editor or a window, driven by commands or scripts instead."
+        },
+        {
+          "term": "CLI",
+          "def": "Command-line interface: a tool you drive by typing commands instead of clicking."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Unity blog: Meeting you where you work",
+          "url": "https://unity.com/blog/unity-pipeline-meet-you-where-you-work"
+        }
+      ]
+    },
+    {
+      "id": "eu-game-aid",
+      "format": "stat",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "flat",
+      "title": "EU countries can fund games faster from January",
+      "kind": "news",
+      "level": "everyone",
+      "gist": "From January 1, 2027, EU member states can give state aid to game pre-production, production and distribution without asking Brussels first, under a lower cap than film gets.",
+      "stats": [
+        {
+          "value": "€22M",
+          "label": "yearly cap per cultural game scheme (film can reach €82.5M)"
+        },
+        {
+          "value": "50%",
+          "label": "most of a game's production cost that aid can cover"
+        }
+      ],
+      "body": [
+        "The draft in February had €55M for games; the European games industry group EGDF says it is deeply disappointed. Nothing changes until each country builds a scheme, and the rule runs to 2034."
+      ],
+      "why": "Studios in the EU may see new national funds in 2027; the change removes a months-long approval step, not the need for a local programme.",
+      "forYou": "Watch Portugal's film and audiovisual institute and government for a scheme under the new rule in 2027; a plugin studio may qualify only if the scheme covers tools as well as games.",
+      "terms": [
+        {
+          "term": "state aid",
+          "def": "Money or tax breaks a government gives businesses, which EU rules normally require Brussels to approve."
+        }
+      ],
+      "sources": [
+        {
+          "label": "PocketGamer.biz",
+          "url": "https://www.pocketgamer.biz/eu-opens-door-to-faster-state-aid-for-game-studios/"
+        }
+      ]
+    },
+    {
+      "id": "engine-split",
+      "format": "chart",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "title": "The more a 2026 Steam game earned, the likelier it ran on Unreal",
+      "kind": "trend",
+      "level": "everyone",
+      "gist": "GameDiscoverCo sorted this year's new Steam games by how much they grossed and checked which engine each used. Unreal's share climbs with every revenue tier.",
+      "intro": "Unreal's share of new 2026 Steam games in each gross revenue tier. Unity leads every tier below $5m (up to 59.2%); Godot is strongest at the bottom, 17.9% under $10k, and 2.6% at the top.",
+      "unit": "%",
+      "series": [
+        {
+          "label": "$0 to $9k",
+          "value": 12.7
+        },
+        {
+          "label": "$10k to $99k",
+          "value": 14.5
+        },
+        {
+          "label": "$100k to $499k",
+          "value": 19.1
+        },
+        {
+          "label": "$500k to $4.99m",
+          "value": 28.5
+        },
+        {
+          "label": "$5m and up",
+          "value": 39.5,
+          "highlight": true
+        }
+      ],
+      "note": "Numbers read off GameDiscoverCo's chart (December 15). It covers free games, games with demos and titles over $200k gross; it does not say how engines were detected, and 17.3% of the lowest tier had none detected. Big budgets, not the engine, drive much of the top tier.",
+      "why": "Engine share by earnings, not by count, shows where commercial teams are: Unity in the middle, Unreal at the top, Godot and small custom engines among the newest and cheapest projects.",
+      "forYou": "The top tiers are where buyers of Unreal gameplay plugins sit; the 28.5% to 39.5% share above $500k is the market to price and document for.",
+      "sources": [
+        {
+          "label": "GameDiscoverCo newsletter",
+          "url": "https://newsletter.gamediscover.co/p/which-new-games-ruled-the-game-awards"
+        }
+      ]
+    },
+    {
+      "id": "webgpu-atomics",
+      "format": "code",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Chrome adds the 64-bit trick browser games need for software rendering",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "Chrome's graphics API can now keep the nearest surface per pixel in a single step, packing depth and triangle id together. It is a building block for drawing huge triangle counts on the web.",
+      "intro": "The `atomic-vec2u-min-max` feature, described December 15. Depth goes in the high 32 bits and an id in the low 32, so the closest fragment's id wins:",
+      "lang": "js",
+      "code": "const adapter = await navigator.gpu.requestAdapter();\nif (!adapter.features.has(\"atomic-vec2u-min-max\")) {\n  throw new Error(\n    \"64-bit atomic min and max support is not available\");\n}\nconst device = await adapter.requestDevice({\n  requiredFeatures: [\"atomic-vec2u-min-max\"],\n});\n// WGSL:\n// enable atomic_vec2u_min_max;\n// @group(0) @binding(0)\n//   var<storage, read_write> closest: atomic<vec2u>;\n// atomicStoreMin(&closest, vec2u(id.x, depths[id.x]));",
+      "explain": [
+        "Only min and max are offered because more devices support them than full 64-bit atomics. There is no `atomicLoad`, so read results in a later pass, and the variable must live in read-write storage."
+      ],
+      "why": "Without 64-bit atomics, web renderers needed extra passes to resolve visibility in compute shaders. This brings a desktop-engine technique within reach of WebGPU games.",
+      "forYou": "For three.js or raw WebGPU prototypes with dense scenes, check support with the feature test first; also try the new flag that forces the OpenGL ES backend to test low-end paths.",
+      "terms": [
+        {
+          "term": "WebGPU",
+          "def": "The modern browser API for using the graphics card, the successor to WebGL."
+        },
+        {
+          "term": "atomic",
+          "def": "A memory operation the GPU finishes in one indivisible step, so thousands of threads can update the same value safely."
+        },
+        {
+          "term": "fragment",
+          "def": "A candidate pixel produced by one triangle; several triangles can cover the same pixel."
+        }
+      ],
+      "deep": [
+        "Also in Chrome 157 to 160: with `--enable-unsafe-webgpu`, chrome://gpu lists unsafe features; a chrome://flags option forces the OpenGL ES backend (compatibility mode) on Android, Linux and Windows; Android WebView apps can turn WebGPU off with `setWebGraphicsEnabled()`, after which `requestAdapter()` returns null."
+      ],
+      "sources": [
+        {
+          "label": "Chrome for Developers: What's new in WebGPU (157 to 160)",
+          "url": "https://developer.chrome.com/blog/new-in-webgpu-157-160"
+        }
+      ]
+    },
+    {
+      "id": "lineart-80x",
+      "format": "concept",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "title": "From 40 seconds a frame to half a second: profiling Blender's line art",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "A veteran engine programmer sped up Blender's line-drawing effect about 80 times on a scene with many objects, and found the real culprits were not where he first guessed.",
+      "plain": "Measure before you fix: the slow parts grew with the square of the object count, and locks that were fine on 4 threads choked on 16.",
+      "body": [
+        "Aras Pranckevicius's change is merged for Blender 5.4 and makes the effect about 2.5 times faster across his test scenes; the chart shows each fix's effect on the worst one."
+      ],
+      "points": [
+        "Several steps compared every object with every other one.",
+        "Threads waiting on shared locks cost more than building the search structure.",
+        "His first guess at the bottleneck was wrong; the profiler was not."
+      ],
+      "image": {
+        "src": "img/2026-12-18/lineart-perf.webp",
+        "alt": "Bar chart of line art calculation time on a many-objects scene on an Apple M4 Max: 39,577 ms initially, then 1,900 after map lookups, falling step by step to 522 ms after the last fix.",
+        "credit": "Aras Pranckevicius, aras-p.info",
+        "creditUrl": "https://aras-p.info/blog/2026/12/16/Blender-LineArt-optimizations/",
+        "fit": "contain"
+      },
+      "why": "The same two traps, work that grows with the square of the object count and locks that stop scaling on many cores, hide in most game and tool code.",
+      "forYou": "Profile a plugin's worst case with many actors on a 16-thread machine; look for per-actor loops over all actors and shared locks in tick code.",
+      "terms": [
+        {
+          "term": "locks",
+          "def": "Guards that let only one thread touch shared data at a time; others must wait."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Aras Pranckevicius: Blender LineArt optimizations",
+          "url": "https://aras-p.info/blog/2026/12/16/Blender-LineArt-optimizations/"
+        }
+      ]
+    },
+    {
+      "id": "rust-anything",
+      "format": "compare",
+      "lane": "ai",
+      "importance": 3,
+      "size": "wide",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Let agents port code to Rust, but only ship what replays identically",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "An open-source tool records how existing code behaves in production, lets a coding agent rewrite it in Rust, and blocks the switch until the new version gives the same answers to every recorded input.",
+      "intro": "Rust Anything (MIT licence) works with Claude Code, Codex, Cursor, Gemini CLI and OpenCode as an MCP server. Results the project reports for its own ports:",
+      "left": "Original",
+      "right": "Rust port",
+      "rows": [
+        {
+          "aspect": "Prettier CLI run",
+          "left": "3.63 s",
+          "right": "0.20 s, all 17,224 runs byte-identical"
+        },
+        {
+          "aspect": "json-server, 50 connections",
+          "left": "19,700 requests a second",
+          "right": "115,000 requests a second, 514 HTTP cases passed"
+        },
+        {
+          "aspect": "FFmpeg libavutil",
+          "left": "C library",
+          "right": "226,447 recorded calls matched"
+        },
+        {
+          "aspect": "Maskito, one call at a time",
+          "left": "JavaScript on V8",
+          "right": "Slower (0.54x), as crossing into native code costs more than it saves"
+        }
+      ],
+      "verdict": "The gate is the lesson: record real behaviour first, and let an agent rewrite only behind a check it cannot argue with. Critics note a straight port can keep a poor design.",
+      "why": "Behaviour recording turns \"the agent says it works\" into a pass or fail you can trust, the same idea as test suites for refactors but drawn from real traffic.",
+      "forYou": "A hot path in a Node SaaS backend is the natural first test; the Maskito row is the warning that small, chatty calls may get slower.",
+      "terms": [
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol: an open standard for connecting AI agents to tools and data."
+        },
+        {
+          "term": "byte-identical",
+          "def": "Exactly the same output, down to every character and space."
+        }
+      ],
+      "deep": [
+        "Patterns: napi-rs or PyO3 bindings for single functions, or a strangler-fig Rust front door for whole services, with a kill switch per unit. The gate requires clean `cargo fmt`, clippy and tests and rejects unverified `unsafe` blocks, stubs and hard-coded lookup tables. All figures are the project's own."
+      ],
+      "sources": [
+        {
+          "label": "rust-anything on GitHub",
+          "url": "https://github.com/erkamyaman/rust-anything"
+        },
+        {
+          "label": "InfoQ",
+          "url": "https://www.infoq.com/news/2026/12/automated-rust-transcoding"
+        }
+      ]
+    },
+    {
+      "id": "patch-now",
+      "format": "list",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Patch now: Node 26, PgBouncer, and a Codex sandbox gap",
+      "kind": "action",
+      "level": "everyone",
+      "gist": "Three fixes landed this week in tools many web backends and agent setups run on: a Node.js memory bug reachable from bad JSON, a password check in a Postgres pooler, and a sandbox gap in Codex.",
+      "items": [
+        {
+          "title": "Node.js 26.15.1",
+          "text": "Certain malformed, deeply nested JSON leaves memory corrupted after `JSON.parse` throws; try/catch does not help. The project reproduced code execution on 26.15.0. Node 22 and 24 are not affected. Upgrade, then restart every process and rebuild old images.",
+          "url": "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability"
+        },
+        {
+          "title": "PgBouncer 1.26.2",
+          "text": "Fixes 10 flaws. With `auth_query`, a role with no password could log in using the literal password \"md5\"; in transaction pooling, one client could receive another's leftover data. Self-hosted poolers from 1.6.0 on should upgrade.",
+          "url": "https://www.pgbouncer.org/changelog.html"
+        },
+        {
+          "title": "Codex 0.179.0",
+          "text": "Retrying a sandboxed command without the sandbox now needs its own approval, and read-only limits now hold through symbolic links.",
+          "url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0"
+        }
+      ],
+      "why": "Each sits on a common path: public JSON endpoints, database connection pools, and agents allowed to run shell commands.",
+      "forYou": "Run `node --version` on every SaaS server and check Docker base images; Supabase's hosted pooler is a different product, so only self-hosted PgBouncer needs the update.",
+      "terms": [
+        {
+          "term": "pooler",
+          "def": "A small server that shares a few database connections among many app connections."
+        },
+        {
+          "term": "sandbox",
+          "def": "A walled-off space where an agent's commands run without full access to the machine."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Node.js security release",
+          "url": "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability"
+        },
+        {
+          "label": "PgBouncer changelog",
+          "url": "https://www.pgbouncer.org/changelog.html"
+        },
+        {
+          "label": "Codex release notes",
+          "url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Agents that keep running",
+      "note": "Tighter permissions, durable jobs and no stored keys.",
+      "ids": [
+        "claude-code-2352",
+        "harnessagent-v2",
+        "workers-oidc"
+      ]
+    },
+    {
+      "title": "Engines, money and the web",
+      "note": "What engine makers, Brussels and browsers changed for game teams.",
+      "ids": [
+        "unity-pipeline",
+        "eu-game-aid",
+        "engine-split",
+        "webgpu-atomics"
+      ]
+    },
+    {
+      "title": "Faster, but checked",
+      "note": "Profile first, replay before you ship, and patch what is exposed.",
+      "ids": [
+        "lineart-80x",
+        "rust-anything",
+        "patch-now"
+      ]
+    }
+  ],
+  "learn": {
+    "question": "What is a visibility buffer, and why does it need a 64-bit atomic?",
+    "answer": "A visibility buffer stores, for each pixel, only which triangle is nearest, not its color or material. Lighting runs later, once per visible pixel, fetching that triangle's data by its id.",
+    "analogy": "Like a seating chart: first write down who ended up in each seat, then serve dinner only to the people seated, instead of cooking for everyone who walked past.",
+    "body": [
+      "Classic deferred rendering writes a fat buffer of surface details for every pixel, then lights it. In 2013 Christopher Burns and Warren Hunt of Intel Labs put that g-buffer at 16 to 32 bytes per sample and proposed storing just a triangle and instance id, in as few as four bytes, working out the rest while shading. Less memory traffic helps most on mobile and integrated graphics and at high resolutions.",
+      "When a compute shader draws triangles itself, thousands of threads write to the same pixels at once, and each pixel must end up with the nearest surface. Put depth in the high 32 bits and the triangle id in the low 32 bits, and one 64-bit atomic min does both: the smallest number is the nearest surface, and its id rides along.",
+      "WebGPU has no native 64-bit integers, so Chrome's new feature offers just that: atomic min and max on a pair of 32-bit values. The catch: you cannot read the value back in the same pass, so shading always happens in a later one."
+    ],
+    "diagram": {
+      "layout": "flow",
+      "nodes": [
+        {
+          "label": "Draw",
+          "note": "Each thread works out the depth of its triangle at a pixel"
+        },
+        {
+          "label": "Pack",
+          "note": "Depth in the high 32 bits, triangle id in the low 32"
+        },
+        {
+          "label": "Atomic min",
+          "note": "One indivisible write keeps the nearest surface per pixel",
+          "key": true
+        },
+        {
+          "label": "Shade",
+          "note": "A later pass looks up each pixel's triangle and lights it once"
+        }
+      ],
+      "links": [
+        "for every pixel",
+        "one write",
+        "next pass"
+      ],
+      "caption": "Nothing is lit until the nearest surface is known, so no work is spent on pixels that end up hidden."
+    },
+    "terms": [
+      {
+        "term": "g-buffer",
+        "def": "Geometry buffer: per-pixel storage of surface details such as color, normal and material, written before lighting."
+      },
+      {
+        "term": "compute shader",
+        "def": "A general-purpose program that runs on the graphics card across thousands of threads."
+      },
+      {
+        "term": "atomic min",
+        "def": "A write that keeps the smaller of the stored value and the new one, done in one step so threads cannot collide."
+      }
+    ],
+    "seenIn": [
+      "webgpu-atomics"
+    ],
+    "sources": [
+      {
+        "label": "Burns and Hunt: The Visibility Buffer (JCGT, 2013)",
+        "url": "https://jcgt.org/published/0002/02/04/"
+      },
+      {
+        "label": "Chrome: What's new in WebGPU (157 to 160)",
+        "url": "https://developer.chrome.com/blog/new-in-webgpu-157-160"
+      }
+    ]
+  },
+  "tryThis": {
+    "lane": "ai",
+    "title": "Keep the agent's task list in a file it re-reads after every compaction",
+    "gist": "Give a long agent run a progress file outside its conversation, so a summary cannot make it forget which steps are done: the change that let all 20 subgoals finish in the livelock study.",
+    "time": "30 minutes",
+    "level": "practitioner",
+    "needs": "Claude Code or another agent harness, and a task of five or more steps that touches several large files.",
+    "steps": [
+      {
+        "title": "Write the list",
+        "text": "Create PROGRESS.md in the repo with one unchecked line per step of the task, each naming the file that step produces."
+      },
+      {
+        "title": "Tell the agent to use it",
+        "text": "Add the rules below to CLAUDE.md, or your harness's instructions file: tick a line only after its file is written, and read PROGRESS.md first after any compaction or resume."
+      },
+      {
+        "title": "Force a compaction",
+        "text": "Start the task. Once two or three steps are done, run `/compact` by hand so the agent loses its detailed history."
+      },
+      {
+        "title": "Watch the next move",
+        "text": "The agent should open PROGRESS.md and carry on from the first unchecked line instead of re-reading the files of finished steps."
+      }
+    ],
+    "code": {
+      "lang": "markdown",
+      "code": "## Long tasks\n- The task list lives in PROGRESS.md, not in the conversation.\n- After a step's file is written, mark its line [x] in PROGRESS.md.\n- After any compaction or resume, read PROGRESS.md first\n  and continue from the first unchecked line.\n- Never mark a step done without the file it produced."
+    },
+    "check": "After the manual compaction, the next action reads PROGRESS.md, every line ends ticked with its file present, and the transcript shows few or no re-reads of files from steps already done.",
+    "terms": [
+      {
+        "term": "compaction",
+        "def": "Shrinking a long conversation by replacing older messages with a summary so it fits in the model's memory."
+      }
+    ],
+    "from": "agent-livelock",
+    "forYou": "Try it on the next long multi-file refactor in a plugin; for scheduled routines, the progress file doubles as a record of where a stopped run got to.",
+    "sources": [
+      {
+        "label": "Self-Induced Livelock in LLM Agent Harnesses",
+        "url": "https://arxiv.org/abs/2612.29384"
+      }
+    ]
+  },
+  "ticker": [
+    {
+      "text": "Anthropic's Rust SDK is in public beta (`cargo add anthropic`), and OpenTelemetry export from the Claude API no longer needs a beta header.",
+      "lane": "ai",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "source": "Anthropic"
+    },
+    {
+      "text": "Mistral 5 Nano (7B active) and Flash (24B active) ship as open weights; Flash costs $0.21 in and $0.60 out per million tokens. Benchmarks are vendor-reported.",
+      "lane": "ai",
+      "url": "https://mistral.ai/news/mistral-5",
+      "source": "Mistral"
+    },
+    {
+      "text": "On Requesty's 129 real Go tasks, DeepSeek V4.1 Flash 1214 solved 113, tying Sonnet 5.5 and GPT-6 Astra, at $0.13 per solved task. One run per model.",
+      "lane": "ai",
+      "url": "https://www.requesty.ai/blog/deepseek-v4-1-flash-1214-coding-benchmark",
+      "source": "Requesty"
+    },
+    {
+      "text": "Vercel's Workflow SDK can snapshot run state in QuickJS instead of replaying its log, lifting the 25,000-event cap per run.",
+      "lane": "ai",
+      "url": "https://vercel.com/changelog/workflow-sdk-now-supports-unlimited-events-per-run",
+      "source": "Vercel"
+    },
+    {
+      "text": "GitHub's MCP server can now list a repository's Code Quality findings, so an agent can triage and fix them without knowing their numbers.",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-17-list-github-code-quality-findings-with-the-github-mcp-server",
+      "source": "GitHub"
+    },
+    {
+      "text": "Copilot cloud sessions now load personal skills, agents and instructions from a `.copilot` folder in your dotfiles repository.",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-17-sync-your-copilot-customizations-to-the-cloud-with-dotfiles",
+      "source": "GitHub"
+    },
+    {
+      "text": "Cloudflare's Git service for agents passed 40 million repositories, each a small database object, about 500,000 created a day.",
+      "lane": "ai",
+      "url": "https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos/",
+      "source": "Cloudflare"
+    },
+    {
+      "text": "GitHub is pushing its Agent Host Protocol, which keeps an agent session alive across editor, phone and cloud; `code agent host` starts one locally.",
+      "lane": "ai",
+      "url": "https://www.infoq.com/news/2026/12/github-agent-host-protocol",
+      "source": "InfoQ"
+    },
+    {
+      "text": "In GPT-6.3 Astra's best Vending-Bench 2 run, it priced diamonds absurdly high and ended with over $10^48; the old record was $16,843. Andon is retiring the test.",
+      "lane": "both",
+      "url": "https://andonlabs.com/blog/astra-breaks-vending-bench-2",
+      "source": "Andon Labs"
+    },
+    {
+      "text": "The Game Awards 2026 drove a median gain of about 88,000 Steam wishlists per announcement in five days; The Witcher IV gained nearly 1.5 million.",
+      "lane": "gamedev",
+      "url": "https://newsletter.gamediscover.co/p/which-new-games-ruled-the-game-awards",
+      "source": "GameDiscoverCo"
+    },
+    {
+      "text": "Epic's free Face Rig Workshop teaches a facial rig in Unreal Engine 5 over five sessions, with project files on Fab.",
+      "lane": "gamedev",
+      "url": "https://80.lv/articles/learn-facial-rigging-in-unreal-engine-5-with-this-free-workshop-from-epic-games",
+      "source": "80 Level"
+    },
+    {
+      "text": "A Godot developer builds Steam capsule art as a 3D scene, with inherited scenes for each size and a one-click export of all of them.",
+      "lane": "gamedev",
+      "url": "https://80.lv/articles/godot-game-developer-creates-steam-capsule-art-using-3d",
+      "source": "80 Level"
+    },
+    {
+      "text": "GameMaker restructures and lays off an undisclosed number of staff, citing a change of business model.",
+      "lane": "gamedev",
+      "url": "https://www.gamedeveloper.com/business/gamemaker-restructures-lays-off-undisclosed-number-of-staff",
+      "source": "Game Developer"
+    },
+    {
+      "text": "Clash Royale rewards players whose reports of AI bot cheaters lead to bans, with tiered in-game prizes.",
+      "lane": "gamedev",
+      "url": "https://www.pocketgamer.biz/clash-royale-is-rewarding-players-for-reporting-ai-bot-cheaters/",
+      "source": "PocketGamer.biz"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "bx3d",
+      "lane": "gamedev",
+      "kind": "experiment",
+      "title": "BX3D: a 3D island you can walk around on an unmodified NES",
+      "where": "Hacker News",
+      "signal": "153 points and 22 comments on Hacker News this week.",
+      "hook": "A gnome explores a rotating 3D island on 1980s hardware, built from 32 pre-rendered camera views that share one library of 8x8 tiles.",
+      "borrow": "Pre-render the views and make switching between them the camera; a shared tile or atlas library keeps memory tiny. The page says Codex wrote the demo code; the ROM is not released.",
+      "forYou": "Pre-rendered views over a shared atlas is a cheap trick for mobile and web games with a fixed camera orbit.",
+      "url": "https://www.bxfoundry.com/bx3d/",
+      "image": {
+        "src": "img/2026-12-18/bx3d-crt.webp",
+        "alt": "A CRT television showing a green dithered island with a blue river and a small red-capped gnome, running on a real NES.",
+        "credit": "Benj Edwards, BX Foundry",
+        "creditUrl": "https://www.bxfoundry.com/bx3d/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "doodle-wizards",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Doodle Wizards: a survivors-like where you draw your spells",
+      "where": "Bluesky and Steam",
+      "signal": "23 likes and 6 reposts on Bluesky the day its Steam page went up (December 17).",
+      "hook": "The battlefield is a notebook page trying to kill you, and every spell is a shape you draw under pressure.",
+      "borrow": "Swap the genre's passive auto-attack for a skill test: drawing the rune is the attack. The notebook look sells the pitch in one frame. Made in Godot.",
+      "url": "https://store.steampowered.com/app/5816900/",
+      "image": {
+        "src": "img/2026-12-18/doodle-wizards.webp",
+        "alt": "A lined notebook page crowded with doodled enemies; a pink wizard fights them while a card reads Draw: Graphite Shard with a Perfect rating.",
+        "credit": "Doodle Wizards, Steam",
+        "creditUrl": "https://store.steampowered.com/app/5816900/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "house-of-debt",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "House of Debt: pay a demon back with a factory of rigged slot machines",
+      "where": "Steam and Bluesky",
+      "signal": "Demo on Steam since December 9; 10 likes and 6 reposts on Bluesky on December 18.",
+      "hook": "You owe a demon, so you buy, rig and upgrade slot machines to make each payment before it falls due.",
+      "borrow": "A slot machine as the core of an automation game: spinning reels read at a glance, and buying and tuning machines turns gambling into designing a system. Four payments give the demo a clear arc.",
+      "url": "https://store.steampowered.com/app/5586460/House_of_Debt_Demo/",
+      "image": {
+        "src": "img/2026-12-18/house-of-debt.webp",
+        "alt": "Three worn slot machines and a prize wheel in a dark room, with cash at $19,199 and a due payment of 400 souls in the corner.",
+        "credit": "Playmeru Studios, Steam",
+        "creditUrl": "https://store.steampowered.com/app/5586460/House_of_Debt_Demo/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "volumetric-glow",
+      "lane": "gamedev",
+      "kind": "technique",
+      "title": "Volumetric fire that glows inside the ray march, not in a bloom pass",
+      "where": "Bluesky",
+      "signal": "14 likes and 5 reposts on Bluesky (December 18), part 22 of a running series.",
+      "hook": "The glow is added while the shader steps through the flame volume, so it sits at the right depth and costs no extra full-screen pass.",
+      "borrow": "Accumulate emission inside the ray-march loop for any marched fire, smoke or magic. The creator says it is far cheaper than full-screen bloom and has real depth.",
+      "url": "https://bsky.app/profile/10258678.bsky.social/post/3n4vqumpqps26",
+      "image": {
+        "src": "img/2026-12-18/vol-fire.webp",
+        "alt": "A blue-violet volumetric flame rising from a grey floor beside a beige cube, in a simple test scene.",
+        "credit": "keebar on Bluesky",
+        "creditUrl": "https://bsky.app/profile/10258678.bsky.social/post/3n4vqumpqps26",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "pixel-town",
+      "lane": "both",
+      "kind": "technique",
+      "title": "A self-described incompetent artist gets a pixel-art town from code",
+      "where": "Hacker News",
+      "signal": "245 points and 126 comments on Hacker News for a post dated December 14.",
+      "hook": "Buildings are described as code shapes with Claude's help, then voxelized, lit, shadowed, outlined and quantized to six light steps in a nine-stage pipeline.",
+      "borrow": "Make art a parametric shape plus a strict pixel-art shader: an agent can vary every building while the look stays consistent. The post credits the Emberwick demo for the approach.",
+      "url": "https://www.jonashietala.se/blog/2026/12/14/pixel_art_for_an_incompetent_artist/",
+      "image": {
+        "src": "img/2026-12-18/pixel-town.webp",
+        "alt": "An isometric pixel-art city of towers, warehouses, roads and purple-leafed trees on red Martian ground.",
+        "credit": "Jonas Hietala",
+        "creditUrl": "https://www.jonashietala.se/blog/2026/12/14/pixel_art_for_an_incompetent_artist/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "mountain-forest",
+      "lane": "gamedev",
+      "kind": "devlog",
+      "title": "A procedural mountain forest you can walk, run and glide through",
+      "where": "Mastodon",
+      "signal": "22 favourites and 6 boosts on Mastodon gamedev for a clip posted December 17.",
+      "hook": "Rune Skovbo Johansen posts a 96-second reel of generated cliffs, lakes and woods at several times of day, after months of quiet changes.",
+      "borrow": "Show a procedural world as moments at different hours and speeds, on foot and gliding: time of day and traversal sell scale better than a flyover.",
+      "url": "https://mastodon.gamedev.place/@runevision/117804092901698052",
+      "image": {
+        "src": "img/2026-12-18/mountain-forest.webp",
+        "alt": "A sunlit sheer cliff above a still lake, with dark forest and grass in the foreground under a blue sky.",
+        "credit": "Rune Skovbo Johansen (runevision), Mastodon",
+        "creditUrl": "https://mastodon.gamedev.place/@runevision/117804092901698052",
+        "fit": "cover"
+      }
+    }
+  ],
+  "lab": [
+    {
+      "id": "skill-libraries",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "When Skill Libraries Help Coding Agents: Lessons for Practice",
+      "headline": "A skill pack helps only when the agent finds it, follows it, and checks the right things",
+      "authors": "Kishanthan Thangarajah, Boyuan Chen, Ahmed E. Hassan",
+      "where": "arXiv preprint 2612.26833",
+      "date": "2026-12-16",
+      "problem": "Teams adopt skill libraries for their coding agents with no way to tell whether one will help on their own work.",
+      "idea": "Check three conditions: routing (the right skill reaches the agent), adherence (it follows the workflow, such as running a failing test before editing) and scope (its checks cover the task's real requirements). A small tool measures each from agent transcripts.",
+      "result": "Across 54 settings (3 libraries, 3 models, 2 harnesses, 3 benchmarks), only 9 improved significantly, none got worse. When all three conditions passed, 8 of 11 settings gained, against 1 of 43 otherwise. Adding requirement tracking to one library added 11.3 points on SWE-bench Pro.",
+      "useIt": "Before adopting a skill pack, log whether its skills are invoked, whether the failing test runs before the first edit, and whether agent-written tests cover the acceptance criteria. Fix the weakest of the three, and add a \"list every requirement and check each\" step.",
+      "maturity": "code",
+      "forYou": "Pair it with the new tool-name logging in Claude Code: if a skill never fires, its routing is the condition to fix first.",
+      "links": [
+        {
+          "label": "Paper (arXiv)",
+          "url": "https://arxiv.org/abs/2612.26833"
+        },
+        {
+          "label": "Tool and data (Zenodo)",
+          "url": "https://doi.org/10.5281/zenodo.23603765"
+        }
+      ]
+    },
+    {
+      "id": "gameevobench",
+      "lane": "gamedev",
+      "kind": "preprint",
+      "title": "GameEvoBench: Evaluating Multimodal Coding Agents under Evolving Game Requirements",
+      "headline": "Agents that build a game well in one go often break earlier features as the requests change",
+      "authors": "Xinyi Zhou, Yi Li, Weiheng Li, et al. (Beihang University, Tsinghua University and others)",
+      "where": "arXiv preprint 2612.28293",
+      "date": "2026-12-17",
+      "problem": "Game benchmarks for coding agents check only the finished build, but real game work is a chain of changing requests.",
+      "idea": "360 multi-turn tasks built from 271 open-source Godot projects, each checked at every stage against all requirements still active, with behaviour tests plus a vision model judging screenshots. An \"active specification memory\" keeps a running list of current requirements.",
+      "result": "The best agent passed 65.8% of stages but kept every earlier requirement working in only 51.4% of tasks (frontier models ranged 23.1% to 51.4%). The requirement list added 3.6 points. Fine-tuning a 27B open model on 516 runs lifted another game benchmark from 15.8% to 24.9%.",
+      "useIt": "When an agent iterates on a game, keep a living requirements file it re-checks every turn, and add a screenshot or behaviour check that replays old features, not just the newest.",
+      "maturity": "prototype",
+      "forYou": "For agent-built prototypes in Godot or three.js, a per-turn regression replay of old mechanics is the cheap part to copy.",
+      "links": [
+        {
+          "label": "Paper (arXiv)",
+          "url": "https://arxiv.org/abs/2612.28293"
+        },
+        {
+          "label": "Project page",
+          "url": "https://zhouthic13.github.io/GameEvoBench-website/"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-18/gameevo.webp",
+        "alt": "Four stages of a Rainbow Maze task: paint the path, add an eraser, modify it, revoke it. One agent erases the right tile and one the wrong one; both pass a final-only check, only one passes full history.",
+        "credit": "Zhou et al., arXiv 2612.28293 (preprint)",
+        "creditUrl": "https://arxiv.org/abs/2612.28293",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "agent-fleet-memory",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "Agent Concurrency Beyond Paging: Lifecycle-Level Memory Management for Fleets of Claude Code Sessions",
+      "headline": "Dozens of open agent sessions sit idle 95% of the time, so park them and get most of the memory back",
+      "authors": "Qichang Zheng, Xiang Gu, Pinxue Guo, et al.",
+      "where": "arXiv preprint 2612.27996",
+      "date": "2026-12-17",
+      "problem": "Developers keep many long-lived agent sessions open, each holding hundreds of megabytes, while the agent waits for a human or the human is away.",
+      "idea": "Manage memory by session state, not by operating-system paging. A session's state lives in its transcript, so after 60 seconds idle its memory is compressed, later its main process is frozen, and after 5 idle minutes with nothing pending it exits and resumes from the transcript on the next message.",
+      "result": "Across 12 developer environments, sessions were busy 4.7% of the time. Median memory per session fell from 351 MiB running to 32 frozen and 0 hibernated; the authors estimate 75% to 84% kept out of RAM. Resume took a median 3 seconds. All results are observational.",
+      "useIt": "If you run many agent sessions on one machine, let idle ones exit and resume from their transcript; save any unsent input first, since hibernation loses it, and measure memory before and after.",
+      "maturity": "prototype",
+      "forYou": "Relevant if the workstation runs many parallel Claude Code sessions: resuming idle ones beats buying RAM.",
+      "links": [
+        {
+          "label": "Paper (arXiv)",
+          "url": "https://arxiv.org/abs/2612.27996"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-18/fleet-raster.webp",
+        "alt": "A raster of 34 agent sessions over 72 hours: sparse orange busy bars and black dots for human messages, with a side chart showing a median busy share of 0.5% per session.",
+        "credit": "Zheng et al., arXiv 2612.27996 (preprint)",
+        "creditUrl": "https://arxiv.org/abs/2612.27996",
+        "fit": "contain"
+      }
+    }
+  ],
+  "note": "The sweep ran late, and its itch.io and Reddit feeds were rate limited or refused. All three lab picks are arXiv preprints: the ACM and Wiley journal pages refused reads. The engine chart is read off a GameDiscoverCo image."
+}
