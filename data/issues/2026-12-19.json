@@ -1,0 +1,1142 @@
+{
+  "date": "2026-12-19",
+  "number": 67,
+  "title": "Agents move into the editor: Unreal Canvas, Unity tools, and what a live game really costs",
+  "dek": "Epic shows Claude Code and Codex driving a content board inside Unreal, a studio lets an agent build its Unity tools, and Splitgate's makers price their servers. Plus Claude Code 2.1.353 and how people lose track of agent decisions.",
+  "theme": {
+    "inks": [
+      "purple",
+      "sunflower"
+    ],
+    "paper": "sky",
+    "text": "black",
+    "type": "wide",
+    "mood": "a Saturday of agents settling into the editor"
+  },
+  "tldr": [
+    {
+      "text": "Unreal Canvas puts a shared board inside the editor where you, image and mesh services, and an optional Claude Code or Codex agent make content and send it back to the level.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "A VR training studio had an agent build its Unity editor tools over MCP, with a preview step before anything is written.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "Splitgate 2's servers cost $280,000 a month and $700,000 at launch; the studio is going back to peer-to-peer.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "Claude Code 2.1.353 makes skills from MCP servers generally available and lets user settings switch off a project's hooks.",
+      "lane": "ai"
+    },
+    {
+      "text": "OpenAI researchers could name their own coding agent's decisions only 45% of the time, against 33% by chance.",
+      "lane": "ai"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "unreal-canvas",
+      "format": "hero",
+      "variant": "poster",
+      "lane": "gamedev",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Unreal Canvas: a board inside the editor where you and your agent make the assets together",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "Unreal Engine 5.9 has a new experimental workspace where people and AI agents turn prompts, reference images and scene renders into images, 3D models and video, then drop the results straight back into the level.",
+      "background": "Unreal Engine 5.9 came out on December 10. Epic published a step-by-step video and its December learning content on Canvas on December 18.",
+      "body": [
+        "Canvas opens in an editor tab. You pin references, notes and generated results on one board, and work three ways: a shelf of generators, a node graph for processes you want to repeat, and an optional Agents panel. Epic's docs name Claude Code and Codex as agents; each runs through its own command-line tool on your machine, on your own account.",
+        "The link to the level goes both ways. Canvas can take viewport renders, render passes, selected assets and notes placed in the 3D scene, and it returns cutouts, meshes, Gaussian splats and imported assets. Epic's video makes a static mesh of a wooden toy goat: remove the background from a reference image, generate the mesh, place it in the level.",
+        "There is no free tier. Generation runs through services you connect with your own API keys (fal.ai, Scenario, Luma and World Labs are named), each billing separately, plus about 1.8 GB of local models for segmentation, depth and edge steps. It needs an NVIDIA GPU with at least 8 GB of video memory, and Epic says to use caution when shipping with it."
+      ],
+      "image": {
+        "src": "img/2026-12-19/canvas-graph.webp",
+        "alt": "Unreal Canvas in the editor: a node graph runs a photo of a wooden toy goat through background removal into a mesh generator, which outputs a 3D goat model.",
+        "credit": "Epic Games, Creating a 3D Model with Unreal Canvas in UE 5.9 (video still)",
+        "creditUrl": "https://www.youtube.com/watch?v=HWGwg49i6Vk",
+        "fit": "cover"
+      },
+      "stat": {
+        "value": "8 GB",
+        "label": "NVIDIA video memory needed for Canvas's local steps"
+      },
+      "why": "Concept art, blockout props and splats can now be made, versioned and placed without leaving the engine, and the agent you already use can drive the same board. The costs sit with each provider, so budget per generation before handing it to an agent.",
+      "forYou": "Try Canvas on a copy of the action RPG project for prop blockouts: reference image in, static mesh out, then judge topology before any of it goes near a Fab plugin demo map. Claude Code plugs into the Agents panel with your existing login.",
+      "terms": [
+        {
+          "term": "Gaussian splats",
+          "def": "A way to store a captured 3D scene as millions of soft colored blobs instead of triangles, which looks photographic but is hard to edit."
+        },
+        {
+          "term": "API keys",
+          "def": "Secret codes that identify your account to an online service so it can bill you for what you use."
+        },
+        {
+          "term": "render passes",
+          "def": "Separate images of one frame, such as depth, color or lighting alone, that tools can combine or analyze."
+        },
+        {
+          "term": "node graph",
+          "def": "A visual program made of boxes joined by wires, where each box does one step and passes its result along."
+        },
+        {
+          "term": "static mesh",
+          "def": "A 3D model that does not bend or animate, like a rock, a crate or a statue."
+        }
+      ],
+      "deep": [
+        "Setup from Epic's getting started page: enable the Unreal Canvas Bridge plugin and restart; Tools > Unreal Canvas > Install Unreal Canvas (accept the 1.8 GB model download); add provider keys under Model Providers and pick default models; optionally connect an agent in the Agents panel and send a test message; then run the health check. The first five checks are free, including a local Viewport Render.",
+        "Required plugins: Unreal Canvas Bridge, Unreal Canvas Spatial Annotations and Model Context Protocol. Studios get model approval badges and project policy colors to steer which services a team may use. Canvas is not the old UCanvas HUD class or the UMG Canvas Panel."
+      ],
+      "sources": [
+        {
+          "label": "Epic: Unreal Canvas documentation",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-canvas-in-unreal-engine"
+        },
+        {
+          "label": "Epic: Getting started with Unreal Canvas",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/getting-started-with-unreal-canvas-in-unreal-engine"
+        },
+        {
+          "label": "Epic: Creating a 3D model with Unreal Canvas (video)",
+          "url": "https://www.youtube.com/watch?v=HWGwg49i6Vk"
+        },
+        {
+          "label": "Epic: December learning content",
+          "url": "https://www.unrealengine.com/learning/december-epic-learning-content-unreal-canvas-gaussian-splats-and-more"
+        }
+      ]
+    },
+    {
+      "id": "elm-park-tools",
+      "format": "steps",
+      "lane": "gamedev",
+      "importance": 2,
+      "size": "wide",
+      "ink": "b",
+      "texture": "halftone",
+      "title": "A small studio let an agent build its Unity tools, and kept a preview step between the agent and the scene",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Elm Park Labs, which makes VR training, had an AI coding agent write the editor tools its experts use to change lessons, then used the same setup to find why its headset scenes ran slow.",
+      "intro": "The studio's tools live inside the same Unity project as the training content. An agent connected through Unity's MCP server read the code, wrote editor scripts and ran checks. What they kept doing, in order:",
+      "steps": [
+        {
+          "title": "Build the tools beside the content",
+          "text": "One editor window with five tabs (Manage, Narrate, Create, Connect, Build) sits in the content project, so every tool is tested on real scenes, not a sample."
+        },
+        {
+          "title": "Preview, then apply",
+          "text": "Opening a lesson builds a plan of added, removed and changed steps. Only the Apply button writes anything, so a wrong tool shows up as a wrong plan."
+        },
+        {
+          "title": "Keep one script as the source of truth",
+          "text": "Subject experts edit narration, quiz questions and dialogue in a web editor that saves one versioned script the project reads."
+        },
+        {
+          "title": "Let the tools check the graph",
+          "text": "The Connect tab flags steps nothing points to yet and draws the triggers between steps as a node graph."
+        },
+        {
+          "title": "Measure on the device first",
+          "text": "The agent pulled GPU and frame timing from the headset and traced the cost to memory bandwidth, not shading. The heaviest scenes went from 45 to 64 frames per second to a steady 70 or more (Unity's figures)."
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-19/elm-park-tools.webp",
+        "alt": "A Unity editor window with a list of lesson steps on the left and a step's Teach, Learn and Assess narration fields on the right.",
+        "credit": "Unity, Elm Park Labs customer story",
+        "creditUrl": "https://unity.com/blog/elm-park-labs-vr-training",
+        "fit": "cover"
+      },
+      "why": "An agent that edits a game project directly can break content quietly. A preview of the change set, a single source of truth, and numbers from the real device are three cheap guards any team can copy.",
+      "forYou": "The preview-then-apply pattern fits a UE editor utility built with Claude Code: have it list the assets and properties it would change, and only write on a button press. Worth adding to the world tools plugin.",
+      "terms": [
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol, a standard way for an AI agent to call tools in another program, such as a game editor."
+        },
+        {
+          "term": "editor scripts",
+          "def": "Code that runs inside the game editor to add windows, buttons or checks, and is not shipped in the game."
+        },
+        {
+          "term": "memory bandwidth",
+          "def": "How fast the graphics chip can move data in and out of memory; when it runs out, frames slow down even if the drawing math is cheap."
+        }
+      ],
+      "deep": [
+        "Each training module has three modes (Teach, Learn, Assess); the example bicycle module has 11 steps. Unity Asset Transformer reduced geometry cost, and building servers and apps from one panel halved the build process, per the story. The numbers come from a Unity customer story, not an independent test."
+      ],
+      "sources": [
+        {
+          "label": "Unity: How Elm Park Labs used AI to put experts in charge of VR training",
+          "url": "https://unity.com/blog/elm-park-labs-vr-training"
+        }
+      ]
+    },
+    {
+      "id": "splitgate-servers",
+      "format": "stat",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "title": "What a live shooter's servers cost: Splitgate's makers open the books",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "The studio behind Splitgate published a postmortem with its server bills, and says its next games will be buy-once titles where players connect to each other instead of to rented servers.",
+      "stats": [
+        {
+          "value": "$280k",
+          "label": "Splitgate 2 servers, per month"
+        },
+        {
+          "value": "$700k",
+          "label": "the same bill in launch month"
+        },
+        {
+          "value": "25",
+          "label": "staff left, from almost 200"
+        }
+      ],
+      "body": [
+        "The first Splitgate still cost about $70,000 a month to host with no revenue coming in. The relaunch peaked near 8,000 players at once. Matchmaking returns in late January over peer-to-peer connections, and Empulse goes free on March 16, 2027."
+      ],
+      "why": "Dedicated servers are a monthly bill that does not shrink with your player count. If your multiplayer game cannot pay that from day one, design it for player hosting from the start.",
+      "forYou": "For the action RPG's co-op, plan around Unreal's listen server model and Steam's relay first; treat dedicated servers as something revenue has to earn.",
+      "terms": [
+        {
+          "term": "peer-to-peer",
+          "def": "Players' machines connect to each other, usually with one of them hosting, instead of to a server the studio rents."
+        },
+        {
+          "term": "postmortem",
+          "def": "A write-up after a project of what went right and wrong, so others can learn from it."
+        }
+      ],
+      "sources": [
+        {
+          "label": "Inven Global: Splitgate studio 1047 Games publishes postmortem",
+          "url": "https://www.invenglobal.com/articles/30056/splitgate-studio-1047-games-publishes-postmortem-now-down-to-about-25-staff"
+        },
+        {
+          "label": "PC Gamer: 1047 Games founders on what went wrong",
+          "url": "https://www.pcgamer.com/games/fps/we-seriously-considered-shutting-the-company-down-1047-games-founders-lay-out-what-went-wrong-with-splitgate-2-that-make-fps-great-again-hat-and-where-they-go-from-here/"
+        }
+      ]
+    },
+    {
+      "id": "bongo-cat-steam",
+      "format": "chart",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "title": "A cat that taps along to your typing is Steam's fifth most-played app this morning",
+      "kind": "trend",
+      "level": "everyone",
+      "gist": "Bongo Cat, a free desktop toy that animates whenever you press a key, had more people running it this morning than Team Fortress 2, Call of Duty or Marvel Rivals.",
+      "intro": "Players online at about 05:20 UTC on Saturday, December 19, from SteamCharts' top list.",
+      "unit": "players",
+      "series": [
+        {
+          "label": "Counter-Strike 2",
+          "value": 528936
+        },
+        {
+          "label": "Dota 2",
+          "value": 400932
+        },
+        {
+          "label": "Path of Exile 2",
+          "value": 360708
+        },
+        {
+          "label": "PUBG",
+          "value": 194294
+        },
+        {
+          "label": "Bongo Cat",
+          "value": 181737,
+          "highlight": true
+        },
+        {
+          "label": "Team Fortress 2",
+          "value": 103162
+        },
+        {
+          "label": "Call of Duty",
+          "value": 78863
+        },
+        {
+          "label": "Marvel Rivals",
+          "value": 74494
+        }
+      ],
+      "note": "These counts measure copies running, not people playing: Bongo Cat sits on the desktop and is left open while people work. One snapshot at one hour of the day favors some regions. Its 30-day peak on the same page is 222,488.",
+      "image": {
+        "src": "img/2026-12-19/bongo-cat.webp",
+        "alt": "Bongo Cat: a white cartoon cat at the bottom of the screen slapping a keyboard, with a tap counter reading 47 177 and the words waku waku above it.",
+        "credit": "Bongo Cat on Steam",
+        "creditUrl": "https://store.steampowered.com/app/3419430/",
+        "fit": "cover"
+      },
+      "why": "A tiny companion that reacts to what you already do, with collectibles as the only loop, can hold a place on Steam's chart next to the biggest shooters. Concurrent-player charts reward software people leave open.",
+      "forYou": "An ambient, always-open companion is a cheap web or mobile experiment: one reaction to input, cosmetics as progression, and a Steam page to collect players.",
+      "terms": [
+        {
+          "term": "concurrent",
+          "def": "Counted at the same moment: how many copies are running right now, not how many people played today."
+        }
+      ],
+      "sources": [
+        {
+          "label": "SteamCharts: top games by current players",
+          "url": "https://steamcharts.com/top"
+        },
+        {
+          "label": "Steam: Bongo Cat",
+          "url": "https://store.steampowered.com/app/3419430/"
+        }
+      ]
+    },
+    {
+      "id": "clay-graph",
+      "format": "spotlight",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Clay Graph: a new free 3D app with its own MCP server for agents",
+      "kind": "release",
+      "level": "everyone",
+      "gist": "A new 3D modeling and animation program, free while in early access, is built on an open scene format and lets AI agents create tools, behaviors and rigs through a built-in connection.",
+      "name": "Clay Graph",
+      "what": "Modeling, rigging, animation, physics and path-traced rendering in one Windows app, scriptable in C#.",
+      "body": [
+        "It stores scenes in OpenUSD with layers you can switch off without destroying work, and imports FBX, USD, glTF, OBJ and more, with export presets for Unreal, Unity, Roblox, Maya and Blender. Over 500 commands are exposed to C# scripts, and the built-in MCP harness lets an agent drive them."
+      ],
+      "facts": [
+        {
+          "k": "Price",
+          "v": "Free during early access"
+        },
+        {
+          "k": "Platform",
+          "v": "Windows only"
+        },
+        {
+          "k": "Scripting",
+          "v": "C#, 500+ registered commands"
+        },
+        {
+          "k": "Rendering",
+          "v": "GPU path tracer on Vulkan ray tracing cards"
+        }
+      ],
+      "tryIt": "https://claygraph.com/",
+      "why": "Most 3D tools bolt AI on as a chat box. One built from the start with a scriptable command surface and an MCP server is the shape agent-made game content needs.",
+      "forYou": "Worth an hour to see whether Claude Code can rig a simple prop through its MCP harness and export to Unreal; if so, it is a candidate for scripted content alongside Blender.",
+      "terms": [
+        {
+          "term": "OpenUSD",
+          "def": "An open file format from Pixar for describing 3D scenes in layers that many tools can read and edit."
+        },
+        {
+          "term": "path tracer",
+          "def": "A renderer that follows many light rays per pixel to make realistic images, slower than game rendering."
+        },
+        {
+          "term": "rigs",
+          "def": "The hidden skeletons and controls that let a 3D model be posed and animated."
+        }
+      ],
+      "sources": [
+        {
+          "label": "GameFromScratch: Clay Graph, a new one-of-a-kind 3D app",
+          "url": "https://gamefromscratch.com/clay-graph-new-one-of-a-kind-3d-app"
+        },
+        {
+          "label": "Clay Graph",
+          "url": "https://claygraph.com/"
+        }
+      ]
+    },
+    {
+      "id": "claude-code-353",
+      "format": "list",
+      "lane": "ai",
+      "importance": 2,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "title": "Claude Code 2.1.353: skills from MCP servers go GA, and you get a say over a repo's hooks",
+      "kind": "release",
+      "level": "practitioner",
+      "gist": "The new Claude Code release makes skills that come from connected tool servers a supported feature, tightens how hooks behave, and lets your own settings overrule the hooks a project ships.",
+      "intro": "What changed since 2.1.352, picked for what you will notice:",
+      "items": [
+        {
+          "title": "Skills from MCP servers are generally available",
+          "text": "A connected MCP server can ship skills the agent loads like local ones, now as a supported feature rather than a preview."
+        },
+        {
+          "title": "Your settings beat the project's",
+          "text": "`disableAllHooks`, `disableSkillShellExecution` and `\"skipWebFetchPreflight\": false` in user settings now win over a repo's `.claude/settings.json`, though not over `settings.local.json`."
+        },
+        {
+          "title": "A stop hook can send a subagent back",
+          "text": "`SubagentStop` hooks can now block a subagent's report, up to `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` times, and read the report in `last_assistant_message`."
+        },
+        {
+          "title": "MCP hooks fail closed",
+          "text": "An `mcp_tool` hook whose server drops can now block the action it guards. Set `\"onFailure\": \"continue\"` on hooks that should not."
+        },
+        {
+          "title": "Safer file commands",
+          "text": "`find` with both `-prune` and `-delete` is refused, and `/rewind` no longer deletes files only an earlier conversation edited."
+        },
+        {
+          "title": "Proxy users, check your key",
+          "text": "`x-api-key` now comes only from `ANTHROPIC_API_KEY`, `apiKeyHelper` or a custom header. If your proxy answers 401, set one."
+        }
+      ],
+      "why": "Hooks in a cloned repo run on your machine. A user-level switch to turn them off, plus hooks that stop a sloppy subagent, give you more control over what an agent session does by default.",
+      "forYou": "Use a SubagentStop hook in the morning routine to send back any desk report with no URLs. Check whether any MCP hooks in your setup should be marked onFailure continue before the next run.",
+      "terms": [
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol, a standard way for an AI agent to connect to outside tools and data."
+        },
+        {
+          "term": "hooks",
+          "def": "Small scripts the agent's harness runs automatically at set moments, such as before a tool call or when a session starts."
+        },
+        {
+          "term": "subagent",
+          "def": "A helper agent started by the main agent to do one part of a job and report back."
+        },
+        {
+          "term": "GA",
+          "def": "Generally available: finished and supported, no longer a preview."
+        }
+      ],
+      "deep": [
+        "Also in 2.1.353: auto mode now shows the model the block rules from `permissions.deny`, `autoMode.soft_deny` and `autoMode.hard_deny`; `claude -p --output-format json` gains `earlier_results`; `FileChanged` hooks fire again after a Bash command ended outside the project; `ctrl+x d` denies a blocked site or command and moves on. Opus 4.1 retires on Bedrock on January 8, 2027."
+      ],
+      "sources": [
+        {
+          "label": "Claude Code v2.1.353 release notes",
+          "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.353"
+        }
+      ]
+    },
+    {
+      "id": "github-app-oidc",
+      "format": "steps",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "title": "GitHub Apps can now trust a workflow instead of a stored private key",
+      "kind": "release",
+      "level": "practitioner",
+      "gist": "A GitHub Actions workflow can now prove who it is and get a short-lived token for a GitHub App, so the app's long-lived private key no longer has to sit in your repository secrets.",
+      "intro": "In public preview since December 18, for private apps owned by an organization. Four steps to move one workflow over:",
+      "steps": [
+        {
+          "title": "Write a policy on the app",
+          "text": "An org owner or app manager opens the app's Credentials page, Workload federation tab, and creates a policy naming one repository, one workflow file, one branch and the trigger events (GitHub recommends listing only the ones you use)."
+        },
+        {
+          "title": "Change the workflow",
+          "text": "Use `actions/create-github-app-token` v3.5.0 or later, pass the app's `client-id`, drop the `private-key` input, and grant the job `id-token: write`."
+        },
+        {
+          "title": "Use the short-lived token",
+          "text": "A run that matches the policy swaps its identity token for an installation token; later steps read it from the action's `token` output."
+        },
+        {
+          "title": "Delete the secret",
+          "text": "Once every workflow that used the private key is moved, remove the key from Actions secrets."
+        }
+      ],
+      "why": "A leaked app key works until someone rotates it. A token minted per run, only for one named workflow on one branch, leaves much less to steal from a compromised repo.",
+      "terms": [
+        {
+          "term": "Actions",
+          "def": "GitHub's built-in system for running scripts, such as tests or deploys, when something happens in a repository."
+        },
+        {
+          "term": "identity token",
+          "def": "A signed note from GitHub that says which repository, workflow and branch a run comes from (also called an OIDC token)."
+        },
+        {
+          "term": "private key",
+          "def": "A long secret file that lets whoever holds it act as the app, until it is replaced."
+        }
+      ],
+      "deep": [
+        "Limits in the preview: up to 10 policies per app; each policy matches one repository, one workflow file and one branch; a reusable workflow cannot be the policy's workflow file; workflows must be in the app's own organization; Actions is the only issuer for now. Optional claims such as `environment` or `actor` narrow a policy further."
+      ],
+      "sources": [
+        {
+          "label": "GitHub changelog: GitHub Apps now trust Actions workflows as credentials",
+          "url": "https://blog.github.com/changelog/2026-12-18-github-apps-now-trust-actions-workflows-as-credentials/"
+        },
+        {
+          "label": "GitHub Docs: Creating a workload federation policy",
+          "url": "https://docs.github.com/apps/creating-github-apps/registering-a-github-app/creating-a-workload-federation-policy-for-a-github-app"
+        }
+      ]
+    },
+    {
+      "id": "codex-oversight",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 2,
+      "size": "third",
+      "ink": "b",
+      "texture": "halftone",
+      "title": "OpenAI's researchers often could not say what their coding agent had decided",
+      "kind": "news",
+      "level": "everyone",
+      "gist": "OpenAI measured how often its own coding agent made research design choices, and found the people using it frequently could not tell which choices it had made.",
+      "stats": [
+        {
+          "value": "16x",
+          "label": "more agent design decisions in Nov than Apr, as use grew 8x"
+        },
+        {
+          "value": "45%",
+          "label": "right when asked which choice their agent made (chance: 33%)"
+        },
+        {
+          "value": "1.5 h",
+          "label": "median wait before a researcher objected"
+        }
+      ],
+      "body": [
+        "A classifier read 150,000 internal sessions. In a quiz, 94 researchers were unsure on 43% of 540 questions about their own agent's choices. The agent mentioned just under half of its weighty decisions in its final answer, and self-rated understanding did not predict scores."
+      ],
+      "why": "Long agent runs make choices you never see unless they are written down. Ask the agent to log every decision with a reason, and read that log, not just the summary.",
+      "forYou": "Add a decisions section to routine reports: each choice the run made on its own (dropped a story, changed a source) with a one-line reason.",
+      "terms": [
+        {
+          "term": "classifier",
+          "def": "A model trained or prompted to sort text into labels, here: did the agent make a design decision or not."
+        }
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: Measuring human oversight of agent-mediated AI research",
+          "url": "https://openai.com/index/human-oversight-of-ai-research"
+        }
+      ]
+    },
+    {
+      "id": "etched-kernels",
+      "format": "chart",
+      "lane": "ai",
+      "importance": 3,
+      "size": "wide",
+      "ink": "a",
+      "texture": "flat",
+      "title": "Models wrote the inference kernels for a new AI chip from its docs alone, and beat the tuned ones",
+      "kind": "news",
+      "level": "everyone",
+      "gist": "Given only the documentation for Etched's new chip, OpenAI models wrote the low-level code that runs AI models on it, and it ran faster than code engineers had tuned by hand.",
+      "intro": "Throughput gained over the engineer-tuned baseline, per chip (vendor-reported by OpenAI). Higher numbers in the decode bars mean more users served at once.",
+      "unit": "% faster",
+      "series": [
+        {
+          "label": "DeepSeek-V3.1 decode, 1 user",
+          "value": 27
+        },
+        {
+          "label": "DeepSeek-V3.1 decode, 16 users",
+          "value": 49
+        },
+        {
+          "label": "DeepSeek-V3.1 decode, 256 users",
+          "value": 116,
+          "highlight": true
+        },
+        {
+          "label": "Kimi KDA decode, 8 users",
+          "value": 21.25
+        },
+        {
+          "label": "Kimi K3 prefill",
+          "value": 14.21
+        }
+      ],
+      "note": "Every kernel was checked against reference outputs (cosine similarity above 0.999, KL divergence 0.015 or less) and timed on real hardware. One attention kernel reached 97% of the chip's theoretical limit in 28 hours.",
+      "why": "The work held up because a check the model could not change judged every attempt: matching outputs and measured speed. That is the pattern to copy before letting an agent optimize anything.",
+      "forYou": "Same recipe for an agent tuning a UE plugin's hot path: a fixed reference output and an Unreal Insights timing it cannot edit.",
+      "terms": [
+        {
+          "term": "kernels",
+          "def": "Small, highly tuned programs that run one math operation on a chip, such as one layer of an AI model."
+        },
+        {
+          "term": "decode",
+          "def": "The phase where a model writes its answer one token at a time; prefill is reading the prompt first."
+        },
+        {
+          "term": "KL divergence",
+          "def": "A number for how different two probability outputs are; near zero means the new code answers like the old."
+        }
+      ],
+      "sources": [
+        {
+          "label": "OpenAI: From better models to faster inference with Etched",
+          "url": "https://openai.com/index/faster-inference-with-etched"
+        }
+      ]
+    },
+    {
+      "id": "rattle-lang",
+      "format": "code",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "overprint",
+      "title": "Rattle: Anthropic's research language where every caller proves its index is in range",
+      "kind": "news",
+      "level": "practitioner",
+      "gist": "Anthropic published a research language that looks like Rust but makes code carry proofs, aiming for programs checked all the way down to the machine code. It is a preview, not a tool to adopt.",
+      "intro": "From the repository's README: a function whose contract replaces a runtime bounds check.",
+      "lang": "rust",
+      "code": "#[total]\npub fn at(&self, index: usize) -> &T\n    requires { index < length self.now }\n    ensures { specs.IsAt self.now index result.now }\n{ unsafe { &*self.buffer.as_ptr().add(index) } }",
+      "explain": [
+        "`requires` and `ensures` become proof obligations. The unchecked pointer read is allowed because every caller must prove `index` is in range, so no check runs at runtime.",
+        "The repo is marked research preview: not maintained, not accepting contributions, not security audited. It already has about 11,500 stars."
+      ],
+      "why": "If agents write more of the code, proofs a machine checks are one way to trust it. This shows how far that idea reaches when a lab builds the language for it.",
+      "terms": [
+        {
+          "term": "proof obligations",
+          "def": "Statements the compiler requires you to prove true before it accepts the code."
+        },
+        {
+          "term": "bounds check",
+          "def": "A test at runtime that an index is inside an array, which costs a little time on every access."
+        },
+        {
+          "term": "dependently typed",
+          "def": "A type system where types can mention values, so a type can say 'a list of exactly n items'."
+        }
+      ],
+      "deep": [
+        "Rattle is dependently typed. Contracts are checked over its MIR, which has formal semantics, and verified backends emit x86-64 Linux executables without glibc; the step from source to MIR is still trusted. It ships with AnTT, a type theory and proof assistant, and models of x86 and Linux in Lean and AnTT. The only measured claim is preliminary: a verified zlib decompresses whole files about 1.5x as fast as libdeflate. Faster builds than Rust are stated goals, not results."
+      ],
+      "sources": [
+        {
+          "label": "GitHub: anthropics/rattle",
+          "url": "https://github.com/anthropics/rattle"
+        }
+      ]
+    },
+    {
+      "id": "discord-shedding",
+      "format": "diagram",
+      "lane": "both",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "title": "How Discord decides what to drop first when its systems are overloaded",
+      "kind": "lesson",
+      "level": "everyone",
+      "gist": "Discord tags every request with how important its feature is, and when things go wrong it turns off the least important features first, so messages keep flowing while extras pause.",
+      "layout": "layers",
+      "intro": "Over 300 feature groups get a tier, and the tier rides along on every request as a header. Circuit breakers for each tier switch off traffic from the bottom up.",
+      "nodes": [
+        {
+          "label": "Tier S",
+          "note": "Core features; never shed automatically"
+        },
+        {
+          "label": "Tier A",
+          "note": "Also never shed automatically"
+        },
+        {
+          "label": "Tier B",
+          "note": "Blocked third, if failures continue"
+        },
+        {
+          "label": "Tier C",
+          "note": "Blocked second"
+        },
+        {
+          "label": "Tier E",
+          "note": "Blocked first; about 57% of the 4M requests shed each day",
+          "key": true
+        }
+      ],
+      "caption": "Slow requests count as failures too: a test showed slow calls never tripped the error breakers, so every endpoint got a time limit.",
+      "why": "Any backend, a game's included, can rank its features ahead of a bad day. Then an overload costs leaderboards and cosmetics, not logins and matches.",
+      "forYou": "Tag SaaS and game backend endpoints with a tier header now; the shedding logic can come later, but the ranking is the hard part.",
+      "terms": [
+        {
+          "term": "circuit breakers",
+          "def": "Switches in code that stop calling a failing service for a while, so the failure does not spread."
+        },
+        {
+          "term": "header",
+          "def": "A labelled piece of information sent along with a web request, separate from its main content."
+        },
+        {
+          "term": "endpoint",
+          "def": "One address in a web service that does one job, such as sending a message."
+        }
+      ],
+      "deep": [
+        "Scale: 400 billion guarded calls a day across 4,500 methods and 500 services; 1,700 endpoints and 700 background tasks are tagged. Breakers have Allow, Block and Restrict states. Engineers shed by hand about 20 times across about 10 incidents since May. The system replaced a firewall rule on URL paths at the edge that did not scale."
+      ],
+      "sources": [
+        {
+          "label": "Discord: How Discord sheds the right traffic when things go wrong",
+          "url": "https://discord.com/blog/how-discord-sheds-the-right-traffic-when-things-go-wrong"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Engines, editors and stores",
+      "note": "Agents inside the tools, and the numbers behind live games and Steam's chart.",
+      "ids": [
+        "elm-park-tools",
+        "splitgate-servers",
+        "bongo-cat-steam",
+        "clay-graph"
+      ]
+    },
+    {
+      "title": "Changed in your tools",
+      "note": "A big Claude Code release and a safer way to give workflows access.",
+      "ids": [
+        "claude-code-353",
+        "github-app-oidc"
+      ]
+    },
+    {
+      "title": "Checks the agent cannot dodge",
+      "note": "Decision logs, fixed referees, proofs, and failing on purpose.",
+      "ids": [
+        "codex-oversight",
+        "etched-kernels",
+        "rattle-lang",
+        "discord-shedding"
+      ]
+    }
+  ],
+  "learn": {
+    "question": "Who runs a multiplayer match: a dedicated server or a player's machine?",
+    "answer": "Every online match needs one copy of the game that decides what really happened. A dedicated server is a machine the studio rents for that job; in player hosting, one player's game does it while they play.",
+    "analogy": "A dedicated server is a referee the league pays to stand on every pitch. Player hosting is one of the players also keeping the score: free, but they see the game first and their connection decides everyone's.",
+    "body": [
+      "Unreal names the roles plainly. A dedicated server has no local player and skips graphics and sound, so it runs the game efficiently, but it is a separate machine with its own connection and costs money all month. A listen server is a player's own game hosting the match: no extra hardware, but the host carries rendering too, has an edge in fairness, and everyone depends on their connection.",
+      "That is why Splitgate's numbers matter. Its makers paid $280,000 a month for servers and say their next games will use peer-to-peer connections, where players link to each other directly, and no live service. Most small co-op and party games start with player hosting plus a relay service for connections, and add rented servers only when competitive fairness or player count demands them."
+    ],
+    "diagram": {
+      "layout": "hub",
+      "nodes": [
+        {
+          "label": "The authority",
+          "note": "The one copy of the game that decides what happened",
+          "key": true
+        },
+        {
+          "label": "Dedicated server",
+          "note": "A rented machine with no player; fair, efficient, a monthly bill"
+        },
+        {
+          "label": "Listen server",
+          "note": "A player's game hosts while they play; free, host has an edge"
+        },
+        {
+          "label": "Peer-to-peer",
+          "note": "Players connect directly to each other instead of to a data center"
+        },
+        {
+          "label": "Clients",
+          "note": "Send input to the authority and show what it decides"
+        }
+      ],
+      "caption": "Whoever holds the authority pays for it: the studio in rent, or one player in bandwidth and fairness."
+    },
+    "terms": [
+      {
+        "term": "dedicated server",
+        "def": "A computer that runs only the game's rules for a match, with nobody playing on it."
+      },
+      {
+        "term": "listen server",
+        "def": "Unreal's name for a player's game that also hosts the match for others."
+      },
+      {
+        "term": "relay",
+        "def": "A service that passes traffic between players who cannot connect directly, without running the game itself."
+      }
+    ],
+    "seenIn": [
+      "splitgate-servers"
+    ],
+    "sources": [
+      {
+        "label": "Epic: Networking overview for Unreal Engine",
+        "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/networking-overview-for-unreal-engine"
+      },
+      {
+        "label": "Inven Global: Splitgate postmortem",
+        "url": "https://www.invenglobal.com/articles/30056/splitgate-studio-1047-games-publishes-postmortem-now-down-to-about-25-staff"
+      }
+    ]
+  },
+  "tryThis": {
+    "lane": "ai",
+    "title": "Test whether your agent skill actually loads, then fix its description",
+    "gist": "Find out how often your coding agent picks up one of your skills when it should, and raise that rate by rewriting the skill from the runs where it was ignored.",
+    "time": "45 minutes",
+    "level": "practitioner",
+    "needs": "Claude Code with one skill of your own, and a repo the skill is meant for.",
+    "steps": [
+      {
+        "title": "Write ten tasks",
+        "text": "Write ten short prompts where the skill should help, each with an answer you can check. Keep three aside as a held-out set you never tune on."
+      },
+      {
+        "title": "Run each one headless",
+        "text": "Run the seven tuning prompts with `claude -p` in stream-json mode and save the output, one file per run."
+      },
+      {
+        "title": "Count loads and passes",
+        "text": "For each run, note whether a Skill tool call for your skill appears, and whether the answer was right. That gives a loading rate and a success rate."
+      },
+      {
+        "title": "Rewrite from the misses",
+        "text": "Read the runs that skipped the skill or failed. Change the skill's description so it names those situations, and fix the instructions that led the agent wrong."
+      },
+      {
+        "title": "Rerun, then check the held-out three",
+        "text": "Run the seven again, then run the three you set aside. Keep the new version only if the held-out runs improve too."
+      }
+    ],
+    "code": {
+      "lang": "bash",
+      "code": "claude -p \"$(cat task-01.txt)\" --output-format stream-json --verbose > run-01.jsonl\ngrep -c '\"name\":\"Skill\"' run-01.jsonl"
+    },
+    "check": "Your loading rate and success rate on the held-out three are higher than before the rewrite. In the paper, tuned skills went from loading 45% of the time to 85%.",
+    "terms": [
+      {
+        "term": "headless",
+        "def": "Running a program from a script with no interactive window, so results can be saved and compared."
+      },
+      {
+        "term": "held-out",
+        "def": "Test cases kept aside while you tune, so a better score shows real improvement and not memorized answers."
+      }
+    ],
+    "from": "acumen-skills",
+    "forYou": "Start with the Fab plugin documentation skill: write ten 'how do I configure X in the inventory plugin' prompts and see how often it loads.",
+    "sources": [
+      {
+        "label": "acumen: optimizing package-specific agentic skills (arXiv)",
+        "url": "https://arxiv.org/abs/2612.27552"
+      },
+      {
+        "label": "Claude Code docs: Agent Skills",
+        "url": "https://code.claude.com/docs/en/skills"
+      }
+    ]
+  },
+  "ticker": [
+    {
+      "text": "Claude API certificates are moving to P-384 keys; clients on TLS 1.2 without P-384 should turn on TLS 1.3, and pinned certificates need checking.",
+      "lane": "ai",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "source": "Claude Platform"
+    },
+    {
+      "text": "Claude API beta: with the `mcp-client-2026-11-21` header, Claude now sees images that MCP tools return.",
+      "lane": "ai",
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector#mcp-tool-images",
+      "source": "Claude Platform"
+    },
+    {
+      "text": "Gemini Helium: $1.50 in and $7.50 out per million tokens, 1M context; Google reports its top score with over 40% fewer output tokens than Hydrogen.",
+      "lane": "ai",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium",
+      "source": "Google"
+    },
+    {
+      "text": "GitHub CLI now gives new sign-ins expiring tokens; run `gh auth setup-git` and call `gh auth token` instead of caching it in scripts.",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-16-github-cli-expiring-tokens-by-default-for-new-logins-ga/",
+      "source": "GitHub"
+    },
+    {
+      "text": "Chrome DevTools for agents can now install, trigger and reload browser extensions, so an agent can debug one end to end (Chrome 149+).",
+      "lane": "ai",
+      "url": "https://developer.chrome.com/blog/debug-extensions-puppeteer-devtools-agents",
+      "source": "Chrome"
+    },
+    {
+      "text": "WebGPU in Chrome 157 to 160 adds 64-bit atomic min and max on vec2u, an unsafe-features view in chrome://gpu, and a WebView switch.",
+      "lane": "gamedev",
+      "url": "https://developer.chrome.com/blog/new-in-webgpu-157-160",
+      "source": "Chrome"
+    },
+    {
+      "text": "Cloudflare Agents can trace each session, model call and tool run in one trace and export it over OpenTelemetry.",
+      "lane": "ai",
+      "url": "https://developers.cloudflare.com/changelog/",
+      "source": "Cloudflare"
+    },
+    {
+      "text": "Vercel Sandbox now runs Android 16, viewable in the browser or driven by an agent over adb.",
+      "lane": "ai",
+      "url": "https://vercel.com/changelog/run-android-in-vercel-sandbox",
+      "source": "Vercel"
+    },
+    {
+      "text": "Copilot in the cloud can read your skills, agents and instructions from a .copilot folder in your dotfiles repo.",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-17-sync-your-copilot-customizations-to-the-cloud-with-dotfiles/",
+      "source": "GitHub"
+    },
+    {
+      "text": "Supabase MCP signs users in through company SSO inside ChatGPT, with no per-user login, in beta for Team and Enterprise plans.",
+      "lane": "ai",
+      "url": "https://supabase.com/blog/supabase-mcp-now-supports-managed-authorization-in-chatgpt",
+      "source": "Supabase"
+    },
+    {
+      "text": "opencode 2.6 moves its desktop and web apps off Electron to Rune, with a Rust WebAssembly bundle for the web UI.",
+      "lane": "ai",
+      "url": "https://opencode.ai/changelog/v2.6.0",
+      "source": "opencode"
+    },
+    {
+      "text": "Kent Beck, after 18 months of agent work: an hour coaxing the agent often equals five minutes by hand.",
+      "lane": "ai",
+      "url": "https://martinfowler.com/fragments/2026-12-15.html",
+      "source": "Martin Fowler"
+    },
+    {
+      "text": "Mistral 5 Flash (422B total, 24B active) and Nano (95B, 7B active) are reported out with 1M-token context, with no formal announcement yet.",
+      "lane": "ai",
+      "url": "https://huggingnews.com/ai/mistral-ai-releases-mistral-5-flash-and-nano-models-with-1m-context-wind-ad8fdff7",
+      "source": "Hugging News"
+    },
+    {
+      "text": "Copilot drops Kimi K3 and MAI-Code-1.1-Flash; admins may need to enable Kimi K3.1 Pro and MAI Code 2 Flash.",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-18-github-copilot-models-deprecated-on-december-18-2026/",
+      "source": "GitHub"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "swing-city",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Swing City: web-swinging through a Brooklyn built entirely in code",
+      "where": "Web, GitHub",
+      "signal": "340 stars and 94 forks on GitHub five days after launch, and picked for Codrops' Discover showcase.",
+      "hook": "Every building, bridge, train and pedestrian is generated at load with no model files, and your speed comes from when you let go of the line: early throws you forward, late throws you up.",
+      "borrow": "Zero shipped assets: districts built in Web Workers, hand-written shaders for the painted look, music synthesized in plain JavaScript. A timing-based swing turns one button into a skill.",
+      "forYou": "A good reference for a three.js browser game that loads fast: procedural districts in workers is the trick to study.",
+      "url": "https://swing.earthtojake.com/",
+      "image": {
+        "src": "img/2026-12-19/swing-city.webp",
+        "alt": "A character standing on top of a skyscraper at dusk, looking down at a painted Brooklyn Bridge and the river, with a minimap and a 240 m height marker.",
+        "credit": "Swing City by Jake Fitzgerald, via Codrops",
+        "creditUrl": "https://tympanus.net/codrops/discover/swing-city/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "nb3-pixel",
+      "lane": "both",
+      "kind": "tool",
+      "title": "An agent skill that makes AI sprites stay on a true pixel grid",
+      "where": "GitHub",
+      "signal": "1,200 stars and 141 forks in about six days, among the most-starred new game dev repositories on GitHub this week.",
+      "hook": "Pick a style starter, restyle it into your character with an image model, stamp it onto free rigged mannequins, then extract it at native pixel size and mirror it into a sheet for Godot, Unity, Phaser or RPG Maker.",
+      "borrow": "Wrap a generative step in a fixed script pipeline: give the model a posed mannequin as a layout guide instead of asking it for animation, and generate only some directions, mirroring the rest.",
+      "url": "https://github.com/cayden970207/nb3-pixel-character-craft",
+      "image": {
+        "src": "img/2026-12-19/nb3-pixel.webp",
+        "alt": "A grid of pixel-art characters at four sizes, from 32 by 32 to 128 by 128, next to grey mannequins, in Japanese urban, Eastern xianxia and Western fantasy styles.",
+        "credit": "nb3-pixel-character-craft (MIT code, CC0 assets)",
+        "creditUrl": "https://github.com/cayden970207/nb3-pixel-character-craft",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "no-physics-walk",
+      "lane": "gamedev",
+      "kind": "technique",
+      "title": "Walking over 3D terrain with no physics engine at all",
+      "where": "Mastodon",
+      "signal": "The most-favorited post in the #screenshotsaturday feed on gamedev.place on December 18 (49 favorites, 7 boosts).",
+      "hook": "Level triangles are sorted into a 2D grid. Asking a grid cell returns every surface height and slope above that spot; the player steps to the nearest one, and climbing slows on steep slopes.",
+      "borrow": "A height lookup over the level's own triangles replaces a physics library for a character controller: cheap, deterministic, and small enough for a browser or phone game.",
+      "url": "https://mastodon.gamedev.place/@aeva/117809063310043978",
+      "image": {
+        "src": "img/2026-12-19/no-physics.webp",
+        "alt": "A wireframe terrain of red and yellow slopes, walls and a ravine on a blue background, with a small figure walking down a slope.",
+        "credit": "aeva on Mastodon (video still)",
+        "creditUrl": "https://mastodon.gamedev.place/@aeva/117809063310043978",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "openii-rom",
+      "lane": "ai",
+      "kind": "experiment",
+      "title": "Two walled-off AI agents rewrote an Apple IIe ROM from manuals and measurements",
+      "where": "Hacker News",
+      "signal": "64 points and 19 comments on Show HN (December 17).",
+      "hook": "One agent reads only public manuals and writes the code; a second runs the original firmware and answers through tickets with registers, screen and timing, never bytes. A third role reviews each contract for copying.",
+      "borrow": "Split knowledge between agents with a narrow ticket interface when one context must not leak into another. The author reports 99.7% compatibility on nearly 2,000 disks; commenters doubt the clean-room claim.",
+      "url": "https://openii.gs/"
+    },
+    {
+      "id": "noita-eyes",
+      "lane": "gamedev",
+      "kind": "experiment",
+      "title": "Noita's hidden eye messages, decoded from a seeded card shuffle",
+      "where": "Hacker News, GitHub",
+      "signal": "45 points on Hacker News and 105 stars on GitHub since December 16.",
+      "hook": "The game's nine glyph messages come from shuffling an 83-card deck with a seed. Six opening triangles hold enough information to compute the seed directly, and the solver re-encrypts all 3,108 eyes to prove it.",
+      "borrow": "A seeded random generator plus a card-shuffle cipher makes a secret that is fair: players can test theories against it, and only the right rule fits every copy of a passage.",
+      "url": "https://github.com/Amon0x/noita-eyes"
+    },
+    {
+      "id": "shorts-studio",
+      "lane": "both",
+      "kind": "devlog",
+      "title": "A 60fps three.js studio for YouTube Shorts, and why it was shelved",
+      "where": "DEV",
+      "signal": "73 points on DEV; the channel got 16,900 views across 14 Shorts in 12 days, with no returning viewers.",
+      "hook": "Each frame is drawn from a timestamp instead of the wall clock, speech timings drive the mouth, and the browser records it to video. The author archived it when viewers swiped away within about 1.5 seconds.",
+      "borrow": "Render from `renderFrame(ctx, t)` so any frame can be redrawn exactly, which makes recording and testing deterministic. And measure the first seconds before polishing the rest.",
+      "url": "https://dev.to/dj29/i-built-a-60fps-threejs-canvas-studio-for-14-youtube-shorts-got-169k-views-16-subs-and-pulled-4n49"
+    }
+  ],
+  "lab": [
+    {
+      "id": "roplay",
+      "lane": "gamedev",
+      "kind": "preprint",
+      "title": "RoPlay: Scaling Imitation Learning Creates Human-Like Agents in Multiplayer 3D Environments",
+      "headline": "Train a game bot on a million hours of real players and people mistake it for a human about one time in four",
+      "authors": "David Durst, Yuguang Yue, Alex Ustimenko et al. (Roblox)",
+      "where": "arXiv preprint, Roblox research",
+      "date": "2026-12-17",
+      "problem": "Game bots are judged on skill, but multiplayer games also need bots that play like people, and nobody had measured how that improves with more data.",
+      "idea": "Imitate human players from the engine's scene state, not from pixels, using 1 million hours of play across 16 Roblox games, about 13 times the largest earlier study. A new runtime overlaps prediction with play and schedules each sub-action by timestamp, so lag and dropped frames do not wreck it.",
+      "result": "Going from 16,000 to 1 million hours lifts mean skill across nine games from -0.96 to +1.23. Annotators picked the bot as the human 28% of the time at 250,000 hours, up from 15%. Without the timing runtime, the model won at most 12% of duels against a copy using it.",
+      "useIt": "For playtest bots and stand-in players, feed the model structured game state (positions, entities) instead of screenshots, and timestamp its actions so they survive 100 ms of lag.",
+      "maturity": "prototype",
+      "forYou": "Structured-state input is the cheap part to borrow: an Unreal playtest bot can read actor positions directly instead of the screen.",
+      "links": [
+        {
+          "label": "arXiv: RoPlay",
+          "url": "https://arxiv.org/abs/2612.29176"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-19/roplay.webp",
+        "alt": "A Roblox map seen in wireframe with bounding boxes drawn around every UI element and object the agent reads, including a task list and a health bar.",
+        "credit": "Durst et al., Roblox (arXiv)",
+        "creditUrl": "https://arxiv.org/html/2612.29176",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "pmm-motion",
+      "lane": "gamedev",
+      "kind": "preprint",
+      "title": "PMM: Physicalizing the Motion Manifold through Supervised Tracking",
+      "headline": "Train the animation generator and the physics body together, and it stops inventing moves no body could do",
+      "authors": "Mingyi Shi, Taku Komura (University of Hong Kong)",
+      "where": "arXiv preprint, formatted for ACM Transactions on Graphics",
+      "date": "2026-12-16",
+      "problem": "Motion generators produce moves a real body cannot perform. Pipelines that generate first and track with physics afterwards never let the body's limits reach the generator.",
+      "idea": "Train the motion generator and a physics tracking controller in one loop. A learned model of the body's dynamics acts as a differentiable decoder, so a round trip through it pulls the generator toward motions the body can perform almost unchanged.",
+      "result": "The generator needs less corrective force than one trained on data alone. Run by its co-trained controller, it falls an order of magnitude less often than generate-then-track on flat ground, and less on every rough terrain set. It works on four different bodies and runs in real time.",
+      "useIt": "For physics-driven characters, train the animation model against the controller that has to play it, instead of patching its output afterwards. The demo and checkpoints show what to expect before any engine port.",
+      "maturity": "code",
+      "forYou": "Relevant to physical hit reactions in the combat plugin; the code builds on MuJoCo Warp, so treat it as a reference, not a drop-in.",
+      "links": [
+        {
+          "label": "arXiv: PMM",
+          "url": "https://arxiv.org/abs/2612.26671"
+        },
+        {
+          "label": "Project page, code and demo",
+          "url": "https://physicalizing.github.io/"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-19/pmm.webp",
+        "alt": "Rows of simulated human figures doing cartwheels, flips and climbs across flat ground and rough white terrain, in blue, orange and grey.",
+        "credit": "Shi and Komura, University of Hong Kong (arXiv)",
+        "creditUrl": "https://physicalizing.github.io/",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "acumen-skills",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "acumen: optimizing package-specific agentic skills",
+      "headline": "A skill a model writes in one go does nothing; one tuned against failures lifts agent success from 54% to 93%",
+      "authors": "Pau Badia-i-Mompel, Severin Dicks, Tim Treis et al. (Stanford, scverse, NVIDIA, Helmholtz Munich)",
+      "where": "arXiv preprint",
+      "date": "2026-12-16",
+      "problem": "Teams write skills to teach coding agents their libraries, but nobody checks whether a skill helps, or whether the agent even loads it.",
+      "idea": "Score a skill on curated tasks for success, loading and cost, rewrite it from the agent's failures, pick the best version on validation tasks, and report on held-out tasks. Tested on one Python package with seven agent models.",
+      "result": "A skill generated from the codebase in one prompt gave no significant gain. Skills tuned with Claude Fable 5.1 raised held-out success from 54% to 93% and loading from 45% to 85%, with no rise in cost per run, on all seven models. Tuning with GPT-6 Astra reached 62%.",
+      "useIt": "Treat a skill like code with tests: write held-out tasks, measure whether it loads, and rewrite its description from the misses. Loading, not content, was the weak spot.",
+      "maturity": "code",
+      "forYou": "Run this loop on the plugin documentation skills before shipping them to buyers.",
+      "links": [
+        {
+          "label": "arXiv: acumen",
+          "url": "https://arxiv.org/abs/2612.27552"
+        },
+        {
+          "label": "GitHub: scverse/acumen",
+          "url": "https://github.com/scverse/acumen"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-19/acumen.webp",
+        "alt": "Diagram of acumen: package code and evaluation tasks feed a loop of eval, wiki and skill, then a report plotting success rate against cost per run, then shipped skills.",
+        "credit": "Badia-i-Mompel et al. (arXiv)",
+        "creditUrl": "https://arxiv.org/html/2612.27552",
+        "fit": "contain"
+      }
+    }
+  ],
+  "note": "Reddit, the Verge, Ars Technica and GamesIndustry.biz feeds refused the sweep today; desks covered those beats from other sources. All three lab entries are preprints: the journal papers in the pool were older or behind walls."
+}
