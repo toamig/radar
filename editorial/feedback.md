@@ -8,6 +8,15 @@ entries under "Folded in".
 
 ## New
 
+- #17 More like: Walking over 3D terrain with no physics engine at all (2026-12-20)
+  direction: more
+  issue: 2026-12-19
+  block: no-physics-walk
+  format: spark
+  lane: gamedev
+  
+  Optional note (what exactly, and why):
+
 - #16 More like: An agent skill that makes AI sprites stay on a true pixel grid (2026-12-20)
   direction: more
   issue: 2026-12-19
