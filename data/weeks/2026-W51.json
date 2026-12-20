@@ -1,0 +1,134 @@
+{
+  "id": "2026-W51",
+  "from": "2026-12-14",
+  "to": "2026-12-20",
+  "title": "The week agents got brakes, gates and a seat inside the editor",
+  "dek": "Skills and rules counted only when measured, long agent loops needed stop rules, and agents moved into Unreal, Unity and the Fab store. On Sunday Anthropic drew a new line around AI research, and Steam's year closed at 34,300 games.",
+  "theme": {
+    "inks": ["blue", "coral"],
+    "paper": "fog",
+    "text": "federal-blue",
+    "type": "wide",
+    "mood": "a Sunday look back at brakes, gates and editors"
+  },
+  "tldr": [
+    "A popular skill pack cut the strongest model's solve rate from 65.5% to 54.8%; by Friday the advice was to write the test before the skill and keep only what a measurement supports.",
+    "Agent loops needed brakes: pause at a fixed number of open pull requests, stop after three compactions without progress, and refuse a grant when inputs are incomplete.",
+    "Agents moved into game tools: Unreal Canvas, Unity's editor-free agent tools, and a Fab toolset that lets agents search and install assets.",
+    "A worm hid in agent config files and reached 345 repositories in 44 minutes, and itch.io lost a 2015 copy of its database.",
+    "Steam's year: 34,300 new games, Unreal behind 39.5% of new games that grossed over $5m, and only 10% of playtime on 2026 releases."
+  ],
+  "threads": [
+    {
+      "title": "Skills and rules count only when you measure them",
+      "lane": "ai",
+      "summary": [
+        "Monday a benchmark found a popular skill pack made the strongest model solve fewer issues (65.5% to 54.8%) at nearly triple the median cost, while a rule enforced by a script that exits with an error held where rules in text broke. Tuesday Claude Code's eval builder replayed old bugs to score its reviewer before rule changes merge.",
+        "Thursday GitHub published a test-first method for agent skills, and Friday a study showed a skill pack helps only when the agent finds it, follows it and checks the right things. Saturday a paper lifted agent success from 54% to 93% with a skill tuned against failures, where one written in a single pass did nothing."
+      ],
+      "days": ["2026-12-14", "2026-12-15", "2026-12-17", "2026-12-18", "2026-12-19"],
+      "sources": [
+        { "label": "Superpowers benchmark", "url": "https://github.com/rhiever/superpowers-benchmark" },
+        { "label": "Claude Code: eval builder", "url": "https://code.claude.com/docs/en/eval-builder" },
+        { "label": "GitHub: evals for Copilot", "url": "https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective" },
+        { "label": "arXiv: acumen skills", "url": "https://arxiv.org/abs/2612.27552" }
+      ]
+    },
+    {
+      "title": "Loops need brakes before they need speed",
+      "lane": "ai",
+      "summary": [
+        "Wednesday a practitioner merging about 100 agent pull requests a day showed why a loop should pause at a fixed number of open PRs, and a migration team gave its agent three tries per file. Friday a paper traced endless agent runs to compaction dropping a needed file, and a governor that stops after three compactions without progress caught 48 of 48 loops.",
+        "Sunday OpenAI described the same pressure at its own scale: its second million pull requests took six months, merge success fell below 90%, and three green changes broke together. Its security lead grants agents one short permission per step, and none when inputs are incomplete."
+      ],
+      "days": ["2026-12-16", "2026-12-18", "2026-12-20"],
+      "sources": [
+        { "label": "Principles of loop engineering", "url": "https://jonathannen.com/principles-of-loop-engineering" },
+        { "label": "arXiv: Self-Induced Livelock", "url": "https://arxiv.org/abs/2612.29384" },
+        { "label": "InfoQ: OpenAI software factory", "url": "https://www.infoq.com/news/2026/12/openai-software-factory" },
+        { "label": "InfoQ: identity for agents", "url": "https://www.infoq.com/news/2026/12/agent-identity-authorization" }
+      ]
+    },
+    {
+      "title": "Agents move into the game editor and the asset store",
+      "lane": "gamedev",
+      "summary": [
+        "Friday Unity opened agent tooling that builds and fixes a project without the editor, with a browser review step. Saturday Epic showed Unreal Canvas, a shared board in the editor where an optional Claude Code or Codex agent makes content with you, and a VR studio had an agent build its Unity tools behind a preview step.",
+        "Sunday caught up with Fab: since December 15 Unreal's built-in agent server can search the Fab catalog, check compatibility, show prices and install assets, and a web API serves free assets to any agent. Agents cannot buy or publish."
+      ],
+      "days": ["2026-12-18", "2026-12-19", "2026-12-20"],
+      "sources": [
+        { "label": "Unity Pipeline", "url": "https://unity.com/blog/unity-pipeline-meet-you-where-you-work" },
+        { "label": "Unreal Canvas docs", "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-canvas-in-unreal-engine" },
+        { "label": "Fab meets your AI agent", "url": "https://www.fab.com/o/news/fab-meets-your-ai-agent-search-and-install-assets-through-unreal-mcp" }
+      ]
+    },
+    {
+      "title": "Who answers for agent output, and who pays for it",
+      "lane": "ai",
+      "summary": [
+        "Tuesday Go's maintainers reported twice the code changes and put the human sender on the hook for agent-written code, as Oxide did. Sunday the libjpeg-turbo maintainer said AI multiplied bug reports at least tenfold, cost him 300 unpaid hours in six months, and closed public pull requests.",
+        "Sunday also brought a line from the model side: Anthropic's next Opus will block research on training language models, and a biology researcher's thread showed refusals already reaching ordinary analysis code."
+      ],
+      "days": ["2026-12-15", "2026-12-20"],
+      "sources": [
+        { "label": "Go blog: the LLM era", "url": "https://go.dev/blog/llm-era" },
+        { "label": "libjpeg-turbo discussion", "url": "https://github.com/libjpeg-turbo/libjpeg-turbo/discussions/959" },
+        { "label": "Anthropic: research safeguards", "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research" }
+      ]
+    },
+    {
+      "title": "Store numbers close the year",
+      "lane": "gamedev",
+      "summary": [
+        "Monday Steam's November brought 5,565 new games, 2.6 times a year earlier. Friday GameDiscoverCo found Unreal behind 39.5% of this year's new Steam games that grossed over $5m, against 12.7% of those under $10k. Saturday Splitgate's makers put their servers at $280,000 a month.",
+        "Sunday's year review counted 34,300 new Steam games, up 62%, while only 10% of Steam playtime went to 2026 releases and 46% to games eight or more years old."
+      ],
+      "days": ["2026-12-14", "2026-12-18", "2026-12-19", "2026-12-20"],
+      "sources": [
+        { "label": "GameDiscoverCo: AI usage and Steam games", "url": "https://newsletter.gamediscover.co/p/ai-usage-and-steam-games-this-is" },
+        { "label": "GameDiscoverCo: Game Awards engines", "url": "https://newsletter.gamediscover.co/p/which-new-games-ruled-the-game-awards" },
+        { "label": "GameDiscoverCo: top new games of 2026", "url": "https://newsletter.gamediscover.co/p/revealed-the-top-new-pcconsole-games" }
+      ]
+    }
+  ],
+  "numbers": [
+    { "value": "65.5% to 54.8%", "label": "strongest model's solve rate without and with a popular skill pack", "date": "2026-12-14" },
+    { "value": "345", "label": "repositories a worm reached in 44 minutes through agent config files", "date": "2026-12-16" },
+    { "value": "48 of 48", "label": "looping agent runs a compaction governor stopped, sparing all 48 controls", "date": "2026-12-18" },
+    { "value": "$280,000", "label": "a month for Splitgate 2's servers, $700,000 at launch", "date": "2026-12-19" },
+    { "value": "1,000 / 1,247", "label": "commits an agent received versus expected, so it was granted nothing", "date": "2026-12-20" },
+    { "value": "34,300", "label": "new Steam games in 2026, up 62% on 2025", "date": "2026-12-20" }
+  ],
+  "watch": [
+    "Apple's response in Epic's App Store case is due December 22; the court will then set the fee on purchases made through outside links.",
+    "Anthropic's next Opus model will ship with research blocks and a visible fallback to an earlier model; watch how often ordinary work trips them.",
+    "crates.io changes its crate endpoint on February 1, 2027: versions leave the default response and page 10 at a time.",
+    "Opus 4.1 retires on Bedrock on January 8, 2027, per Claude Code 2.1.353's warning; switch with /model.",
+    "Git 3.0 and 2.99 LTS are planned for April 2027, with SHA-256 as the default for new repositories."
+  ],
+  "deepRead": {
+    "id": "livelock-deep",
+    "lane": "ai",
+    "kind": "preprint",
+    "title": "Self-Induced Livelock in LLM Agent Harnesses",
+    "headline": "Long agent runs can loop forever on their own memory; counting compactions without progress stops them.",
+    "authors": "Xin Xu, Yuxiang Liu, Yang Liu et al. (Carnegie Mellon University; San Francisco State University)",
+    "where": "arXiv preprint (cs.SE)",
+    "date": "2026-12-17",
+    "problem": "A coding agent can read every file it needs and still never hold them together. When the context fills, the harness compacts it into a summary; if that drops a needed file, rereading it fills the context again, the next compaction drops another file, and the run spins.",
+    "idea": "Write down when a harness can work at all (tail size, fixed prompt, summary size and the files one step needs must fit together), then guard it: a proxy between harness and model counts compaction rounds since the last real progress and, after three, explains the problem or stops with an error that will not be retried.",
+    "result": "One reproduction made 2,731 compactions and 2,730 repeated reads in 180 seconds with zero writes. The guard stopped 48 of 48 held-out loops and spared 48 of 48 normal runs, forwarding 86.8% to 99.8% fewer tokens. 60 of 62 registered predictions matched.",
+    "useIt": "In any long agent run, count compactions and reset the counter only on verified progress (a new file written, a new tool result). After three rounds with nothing new, stop and report instead of trying again.",
+    "maturity": "prototype",
+    "links": [
+      { "label": "arXiv: Self-Induced Livelock", "url": "https://arxiv.org/abs/2612.29384" }
+    ],
+    "more": [
+      "The mechanism is simple once drawn. Every harness keeps a recent tail of messages verbatim and summarizes the rest. If the tail plus the fixed prompt plus the summary plus the files a single step needs is larger than the threshold that triggers compaction, the step can never complete: the act of reading the last file pushes out the first. The paper calls this a self-induced livelock because even a perfectly cooperative scripted model gets stuck.",
+      "A second trap is the summary itself. A list of completed subgoals grows with the run and can crowd out the inputs for the next step, and a lossy summary can make the agent redo work it already finished. The authors give five configuration checks: the load must fit, summaries must be bounded, sizes must be measured the same way everywhere, guard counters reset only on verified progress, and finished work lives outside the summary, for example in a file.",
+      "The problem is growing in the field. Across 20 harnesses, 2,452 of 6,011 screened issues were about loops, and the rate rose from 34.6 to 88.3 per 10,000 issues between early 2025 and late 2026. In one harness, a counter that reset on every successful reply was the bug; removing that reset stopped the loop after three compactions.",
+      "Limits: the real-model tests used one small model, the guard stopped four runs too early during development, and no code is public yet (the authors offer a replication package on request). Lack of visible progress cannot prove a run will never finish, so a guard should report and hand back, not silently kill."
+    ]
+  }
+}

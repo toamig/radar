@@ -114,6 +114,9 @@ hit stop) that ships with the cheap trick behind it (several takes per sound pic
 jitter, separate press and release). Name the trick so it can be copied into any engine.
 One deep system as the whole game rates high (a road-building game where the dirt itself is simulated and the jobs only point players at it): name the system and what the loop hangs on it.
 So do rendering tricks shown off in a short clip and explained (a world that fills with color, moved from every material into one full-screen pass): say what moved where and why it is cheaper.
+Asset-free games rate high (a whole city generated in code at load, shaders and music written by hand, one-button swing timing): say what is generated and how the one input carries skill.
+So do small tricks that replace a heavy system (walking over terrain by looking up the level's own triangles in a 2D grid, no physics engine): name the data structure and what it saves.
+Agent skills that turn a generative model into usable game content rate high (a fixed script that keeps AI sprites on a true pixel grid and mirrors them into sheets): name the fixed steps around the model.
 A familiar mechanic rebuilt as the core of another genre also rates high (a slot machine that summons an
 auto-battler army): say which mechanic was borrowed, what it does to the loop, and why it reads at a glance.
 

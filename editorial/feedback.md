@@ -8,6 +8,9 @@ entries under "Folded in".
 
 ## New
 
+
+## Folded in
+
 - #18 More like: Swing City: web-swinging through a Brooklyn built entirely in code (2026-12-20)
   direction: more
   issue: 2026-12-19
@@ -16,6 +19,7 @@ entries under "Folded in".
   lane: gamedev
   
   Optional note (what exactly, and why):
+  Lesson (2026-12-20): a whole city generated in code with zero shipped assets, plus a one-button timing mechanic (swing release), is a liked spark kind. Added to taste.md.
 
 - #17 More like: Walking over 3D terrain with no physics engine at all (2026-12-20)
   direction: more
@@ -25,6 +29,7 @@ entries under "Folded in".
   lane: gamedev
   
   Optional note (what exactly, and why):
+  Lesson (2026-12-20): a small engine trick that replaces a heavy system (terrain walking from a grid of level triangles, no physics library) is a liked spark kind. Added to taste.md.
 
 - #16 More like: An agent skill that makes AI sprites stay on a true pixel grid (2026-12-20)
   direction: more
@@ -34,9 +39,8 @@ entries under "Folded in".
   lane: both
   
   Optional note (what exactly, and why):
+  Lesson (2026-12-20): an agent skill that wraps a generative model in a fixed script pipeline so its output is usable game content (true pixel-grid sprites, mirrored sheets) is a liked spark kind. Added to taste.md.
 
-
-## Folded in
 
 - #15 More like: Dirt Town: a road-building game where the dirt itself is the system (2026-12-14)
   direction: more

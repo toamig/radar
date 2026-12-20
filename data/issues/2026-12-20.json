@@ -1,0 +1,1005 @@
+{
+  "date": "2026-12-20",
+  "number": 68,
+  "title": "Where Claude draws the line, and what agents can now do in the Fab store",
+  "dek": "Anthropic will block some AI research in its next Opus, while researchers already report refusals on ordinary biology code. Also: agents that search and install Fab assets, OpenAI's rules for agent permissions, and a year of Steam in numbers.",
+  "theme": {
+    "inks": [
+      "teal",
+      "fluoro-pink"
+    ],
+    "paper": "butter",
+    "text": "burgundy",
+    "type": "grotesk",
+    "mood": "a Sunday about lines, limits and who holds the keys"
+  },
+  "tldr": [
+    {
+      "text": "Anthropic's next Opus will **block work on how language models are trained** (data, tokenizers, architectures, optimizers, scaling) for everyone by default; blocked work falls back to an earlier Claude model.",
+      "lane": "ai"
+    },
+    {
+      "text": "A biomedical researcher says Opus 5.5 now refuses ordinary blood-cell analysis code; the post drew 1,266 points on Hacker News and many similar reports.",
+      "lane": "ai"
+    },
+    {
+      "text": "Epic's Fab store now answers coding agents: inside Unreal they can search, price and install assets, and a plain web API serves free assets to any agent.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "OpenAI's security lead gives agents one narrow, short-lived permission per step, and refuses even that when the input is incomplete (1,000 of 1,247 commits).",
+      "lane": "ai"
+    },
+    {
+      "text": "Steam got 34,300 new games in 2026, up 62%, yet only 10% of playtime went to games released this year.",
+      "lane": "gamedev"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "research-blocks",
+      "format": "hero",
+      "variant": "split",
+      "lane": "ai",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "news",
+      "title": "Claude will start refusing work on how AI models are built, and some users already hit the line",
+      "gist": "Anthropic says its next Opus model will block requests about how large language models are trained, for every user by default, and pass blocked work to an older Claude model instead.",
+      "background": "Anthropic makes Claude. Opus is its largest model line; Fable 5.2 is its newest public model.",
+      "body": [
+        "In a post on December 18, Anthropic's Responsible Scaling Officer listed what the next Opus will refuse: research on pretraining data, tokenizers, model architectures, optimizers and scaling, at any model size. The blocks are shown to the user. In Anthropic's apps the work then moves to an earlier Claude model; on the API, developers can opt in to the same fallback.",
+        "Since Fable 5.2, Anthropic has also trained its public models to improve more slowly at these methods. That limit lives inside the model rather than in a filter, and Anthropic says coding and classic machine learning scores stayed within noise.",
+        "What it does not target: machine learning that is not about language models (finance, recommendations, fraud), and kernel work such as **GPU code for video games**, which the post says the training change is meant to keep supporting. The post also admits the blocks will catch some work they were not aimed at."
+      ],
+      "diagram": {
+        "layout": "flow",
+        "nodes": [
+          {
+            "label": "Request",
+            "note": "Your prompt and the session around it"
+          },
+          {
+            "label": "Topic check",
+            "note": "Is it about training language models?",
+            "key": true
+          },
+          {
+            "label": "Visible block",
+            "note": "You see that it was stopped"
+          },
+          {
+            "label": "Older Claude",
+            "note": "Apps switch; API users can opt in"
+          }
+        ],
+        "links": [
+          "checked",
+          "if flagged",
+          "falls back"
+        ],
+        "caption": "How a blocked request is handled in the next Opus, as Anthropic describes it."
+      },
+      "stat": {
+        "value": "6+ weeks",
+        "label": "Anthropic's delay to its next major pretraining run"
+      },
+      "terms": [
+        {
+          "term": "pretraining",
+          "def": "The first, largest stage of building a language model, where it learns from a huge pile of text."
+        },
+        {
+          "term": "tokenizers",
+          "def": "The part of a model that cuts text into the small pieces the model actually reads."
+        },
+        {
+          "term": "optimizers",
+          "def": "The maths that decides how a model's numbers change during training."
+        },
+        {
+          "term": "kernel",
+          "def": "A small, fast program that runs on a graphics card, such as a shader or a matrix routine."
+        }
+      ],
+      "deep": [
+        "The post is dated December 18, 2026 and signed by Sam McCandlish. Reinforcement learning and kernel work are mostly not blocked on the next Opus, though Anthropic expects to add blocks later, possibly including reinforcement learning.",
+        "Other numbers in the post: a planned 14-day wait before new frontier models are used internally on capabilities research, support for laws with 60 to 90 day waiting periods, and an internal evaluation of Fable 5.2 against a version without the training change (honesty 1,137 vs 1,118 Elo; no wrong fact stated 86.7 vs 87.3). Anthropic says its internal research models do not carry these limits."
+      ],
+      "why": "If your agents touch model training, tokenizers or optimizer code, plan for refusals and a fallback model now. Everyone else should know the switch exists: a session that drifts near the line will quietly run on an older model.",
+      "forYou": "Game GPU code is named as supported, so shader and compute work for the engine plugins should be safe. Check whether any routine or SaaS feature does tokenizer or embedding training; if so, pin a model and opt in to the API fallback so a block does not stall an unattended run.",
+      "sources": [
+        {
+          "label": "Anthropic: Expanding our safeguards on AI research",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
+        },
+        {
+          "label": "Hacker News: Opus 5.5 refuses biology-adjacent code",
+          "url": "https://news.ycombinator.com/item?id=50968353"
+        }
+      ]
+    },
+    {
+      "id": "line-quote",
+      "format": "quote",
+      "lane": "ai",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "overprint",
+      "kind": "news",
+      "title": "Anthropic says the blocks will misfire",
+      "gist": "Anthropic's own announcement warns that its new research blocks will sometimes stop work they were never meant to stop.",
+      "quote": "The blocks won't be perfect and may flag some work we didn't mean to block.",
+      "speaker": "Anthropic",
+      "role": "Expanding our safeguards on AI research, December 18",
+      "context": "The post says users can always continue blocked work on an earlier Claude model, and that blocks are now shown openly. It also admits that a June safeguard had weakened Claude's answers without telling users, which is why the company moved to visible fallbacks.",
+      "why": "A refusal you can see is one you can route around; build agent runs that notice a block and switch models instead of failing.",
+      "sources": [
+        {
+          "label": "Anthropic: Expanding our safeguards on AI research",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
+        }
+      ]
+    },
+    {
+      "id": "bio-refusals",
+      "format": "compare",
+      "lane": "ai",
+      "importance": 2,
+      "size": "wide",
+      "ink": "a",
+      "texture": "halftone",
+      "kind": "news",
+      "title": "What Anthropic says it blocks, and what researchers say they hit",
+      "gist": "The new research blocks are about AI training, yet a biology researcher says Opus 5.5 refuses their everyday data code, and a thousand-point thread filled with similar stories.",
+      "intro": "Two things landed in the same week: Anthropic's post on research blocks, and a Hacker News thread from a postdoc whose blood-cell analysis now gets flagged. No source ties the two together; the refusals carry a separate biology label.",
+      "left": "Anthropic's post",
+      "right": "The Hacker News thread",
+      "rows": [
+        {
+          "aspect": "Target",
+          "left": "Training language models: data, tokenizers, architectures, optimizers, scaling",
+          "right": "Biology code: analysis of healthy donors' blood-cell data, and a grant proposal"
+        },
+        {
+          "aspect": "Model",
+          "left": "Starts with the next Opus model",
+          "right": "Opus 5.5 refuses today; Fable 5.2 still works, the poster says"
+        },
+        {
+          "aspect": "What you see",
+          "left": "A visible block, then an earlier Claude model",
+          "right": "The session is flagged with the label [bio]"
+        },
+        {
+          "aspect": "Way out",
+          "left": "Continue on an earlier model; API users opt in",
+          "right": "Commenters cite a researcher verification program, other models, or smaller tasks"
+        },
+        {
+          "aspect": "Scale",
+          "left": "Admits it will flag some work by mistake",
+          "right": "1,266 points and 410 comments in about ten hours"
+        }
+      ],
+      "verdict": "Treat model refusals as an operating risk, not an edge case: log them, and keep a second model ready for any pipeline that runs unattended.",
+      "terms": [
+        {
+          "term": "postdoc",
+          "def": "A researcher who has finished a PhD and works on research projects, usually at a university."
+        }
+      ],
+      "deep": [
+        "One commenter, who supports researchers at a university, reported that a phrase in commit messages carried into the session made every message get flagged, even \"hi\". It is a single unverified report, but it matches how session-level checks read everything in context, not only your last message."
+      ],
+      "why": "Refusals now depend on the whole session, so a harmless task can be stopped because of what sits around it. Agents that run alone need to detect a block and react.",
+      "forYou": "Unattended routines are the risk: add a check in long-running automations that spots a refusal or a [bio]-style flag and either retries on a pinned fallback model or stops with a clear report.",
+      "sources": [
+        {
+          "label": "Hacker News: Tell HN thread",
+          "url": "https://news.ycombinator.com/item?id=50968353"
+        },
+        {
+          "label": "Anthropic: Expanding our safeguards",
+          "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
+        }
+      ]
+    },
+    {
+      "id": "agent-grants",
+      "format": "steps",
+      "lane": "ai",
+      "importance": 2,
+      "size": "wide",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "title": "One permission per step: how OpenAI's security lead lets agents act in production",
+      "gist": "An OpenAI security leader explained how to give an agent just enough access for one next step, for a few minutes, and to refuse even that when its inputs are incomplete.",
+      "intro": "Nancy Wang, who leads cyber products at OpenAI, defined authorization for agents at QCon AI New York as \"what the agent may do, under whose authority, with which credentials, and for how long.\" Three of her practices, in order:",
+      "steps": [
+        {
+          "title": "Tie every grant to one request",
+          "text": "Each permission records which request and which person it serves, so every read in the logs leads back to an investigation, not just to a service bot."
+        },
+        {
+          "title": "Make it narrow and short",
+          "text": "Example: read one deployment record until 5 p.m. A worker that hands work on can only pass on less access than it has."
+        },
+        {
+          "title": "Check inputs before granting",
+          "text": "An agent drafting release notes for 1,247 commits got only 1,000 from the API, so the verifier granted nothing. With complete inputs it earned ten minutes to open a draft pull request."
+        }
+      ],
+      "terms": [
+        {
+          "term": "verifier",
+          "def": "A check that runs before an action and can refuse it if its conditions are not met."
+        },
+        {
+          "term": "sandbox",
+          "def": "A walled-off space where a program runs without reaching the rest of the system."
+        }
+      ],
+      "deep": [
+        "Keep secrets out of the model: a supervisor outside the sandbox attaches credentials on the way out, so the key never appears in prompts, tool results or saved traces.",
+        "Revocation: if an engineer cancels at 4:58, a service that checks the parent grant refuses a read at 4:59, while a service that only validates a signed token locally still allows it. Production checks compare exact commit IDs, not counts, and a signed receipt names the revision.",
+        "Other numbers from the talk: more than 250 people in an internal security sprint closed 53 high-priority issues on day one, 37% of findings were duplicates, and a Codex agent kept CI builds healthy for six weeks. Workers ran in gVisor sandboxes."
+      ],
+      "why": "Most agent setups hand over a long-lived key and hope. A count check and a ten-minute grant are cheap to copy into any hook or pipeline.",
+      "forYou": "Copy the count check into routines that publish: before a run commits or posts, compare what it fetched with what it expected, and stop if the numbers differ. Keep API keys in a wrapper, not in the agent's environment.",
+      "sources": [
+        {
+          "label": "InfoQ: identity and authorization for agents",
+          "url": "https://www.infoq.com/news/2026/12/agent-identity-authorization"
+        },
+        {
+          "label": "Stack Overflow: Prompts aren't guardrails",
+          "url": "https://stackoverflow.blog/2026/12/18/prompts-aren-t-guardrails-securing-ai-agents-at-the-api-layer"
+        }
+      ]
+    },
+    {
+      "id": "openai-factory",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "title": "What agent traffic did to OpenAI's own pipeline",
+      "gist": "OpenAI took six years to reach its first million pull requests and six months for the second, and its tooling buckled until a small team rebuilt it.",
+      "stats": [
+        {
+          "value": "6 months",
+          "label": "for OpenAI's second million pull requests, after six years for the first"
+        },
+        {
+          "value": "36",
+          "label": "failures from three changes that each passed their own tests"
+        }
+      ],
+      "body": [
+        "Agent traffic pushed merge success below 90%, so a small team rebuilt source control in ten weeks. The three green changes broke together because one compared cents to dollars. OpenAI now runs a minimum test set before merge, the full suite after, and keeps review agents in shadow mode until they earn trust."
+      ],
+      "terms": [
+        {
+          "term": "shadow mode",
+          "def": "Running a new reviewer alongside the old one and comparing results before letting it decide anything."
+        }
+      ],
+      "why": "When agents multiply output, the slow parts move to merging, testing and review; plan those before adding more agents.",
+      "sources": [
+        {
+          "label": "InfoQ: OpenAI at QCon AI NY 2026",
+          "url": "https://www.infoq.com/news/2026/12/openai-software-factory"
+        }
+      ]
+    },
+    {
+      "id": "lazy-sweep",
+      "format": "concept",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "title": "Clear old tool output later, in one go: a cheaper way to trim an agent's memory",
+      "gist": "Deleting stale tool results from an agent's context every turn breaks the price discount on repeated text; a new paper shows that waiting and clearing in one batch costs close to the minimum.",
+      "body": [
+        "Agent loops often replace old tool output with short stubs to save space. Each edit breaks the cached prefix from that point on, so the next call pays full price again. The paper treats it as rent or buy: keep paying the small cost of carrying dead text until it adds up to the cost of rewriting the cache, then clear everything at once.",
+        "Across 7,215 recorded sessions the rule stayed within 6.8% of the best possible schedule (median 2.6%). In one Codex session, clearing every time it could swept 18 times and paid 2.35 times the minimum input cost; the lazy rule swept once and paid 1.01 times."
+      ],
+      "points": [
+        "Only one setting: the provider's ratio of cache-write to cache-read price.",
+        "In live SWE-bench runs, eager clearing paid 1.63 times as much for input.",
+        "Solve rates stayed within 2 points either way.",
+        "No code released yet: an arXiv preprint from December 17."
+      ],
+      "terms": [
+        {
+          "term": "cached prefix",
+          "def": "The start of a prompt that the provider has already processed and stored, so resending it costs much less."
+        },
+        {
+          "term": "SWE-bench",
+          "def": "A test set of real GitHub issues used to measure how well coding agents fix bugs."
+        }
+      ],
+      "why": "If you run your own agent loop, trimming context every turn may be costing you money; batch it.",
+      "forYou": "Relevant for any SaaS feature that runs its own agent loop on the Claude API: count tokens held by dead tool results and sweep only when that rent passes the cache-write cost.",
+      "sources": [
+        {
+          "label": "arXiv: Mark Now, Sweep Later",
+          "url": "https://arxiv.org/abs/2612.28038"
+        }
+      ]
+    },
+    {
+      "id": "libjpeg-load",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "trend",
+      "title": "AI bug reports buried the maintainer of a library almost every app uses",
+      "gist": "The maintainer of libjpeg-turbo, the code behind most JPEG images you see, says AI has multiplied bug reports and closed the project's public pull requests.",
+      "background": "libjpeg-turbo decodes and encodes JPEG images inside browsers, operating systems and game engines.",
+      "stats": [
+        {
+          "value": "10x",
+          "label": "more bug reports since AI tools, at least, the maintainer says"
+        },
+        {
+          "value": "300 h",
+          "label": "unpaid work in six months, mostly triage"
+        },
+        {
+          "value": "2028",
+          "label": "earliest end of the feature freeze"
+        }
+      ],
+      "body": [
+        "Most reports are correct but pedantic, about cases real apps rarely hit, and long enough that checking them costs more than writing them. The maintainer shut public access to pull requests and security advisories because of AI spam, and says companies now keep AI-written forks instead of funding upstream work.",
+        "The project's general fund refills at about 25 hours of work a month, so each month of triage digs the hole deeper."
+      ],
+      "terms": [
+        {
+          "term": "triage",
+          "def": "Sorting incoming reports to decide which are real and which to fix first."
+        }
+      ],
+      "why": "If you point agents at open source, send fewer, verified reports; the libraries you depend on are paying for every noisy one.",
+      "sources": [
+        {
+          "label": "libjpeg-turbo: The Future of libjpeg-turbo",
+          "url": "https://github.com/libjpeg-turbo/libjpeg-turbo/discussions/959"
+        }
+      ]
+    },
+    {
+      "id": "fab-agents",
+      "format": "diagram",
+      "layout": "flow",
+      "lane": "gamedev",
+      "importance": 2,
+      "size": "half",
+      "ink": "b",
+      "texture": "halftone",
+      "kind": "release",
+      "title": "Your coding agent can now shop the Fab store from inside Unreal",
+      "gist": "Epic's asset store, Fab, now lets coding agents search the catalog, compare prices and install assets into an open Unreal project; a separate web API serves free assets to any agent.",
+      "background": "Fab is Epic's marketplace for 3D models, materials, plugins and other game assets.",
+      "intro": "Two paths, both announced December 15. Inside the editor, Unreal's built-in agent server gains a Fab toolset that is on by default. Outside it, a plain web API with no sign-in lets any agent search and fetch free assets after you accept the licence.",
+      "nodes": [
+        {
+          "label": "Your agent",
+          "note": "Claude Code, Codex, Cursor, Gemini CLI, VS Code"
+        },
+        {
+          "label": "Unreal MCP",
+          "note": "Runs in the editor as you"
+        },
+        {
+          "label": "Fab catalog",
+          "note": "Search, check fit, price per licence",
+          "key": true
+        },
+        {
+          "label": "Your project",
+          "note": "Installs; new licences need one accept"
+        }
+      ],
+      "links": [
+        "asks",
+        "searches",
+        "installs"
+      ],
+      "caption": "Agents cannot buy paid assets, claim items or publish; those stay on fab.com.",
+      "terms": [
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol: a standard way for an AI agent to call tools that another program offers."
+        },
+        {
+          "term": "Unreal MCP",
+          "def": "The agent server built into the Unreal editor, so an agent can drive the editor."
+        }
+      ],
+      "deep": [
+        "The toolset ships in UEFN 43.10 and Unreal Engine 5.8 and later, and is marked Experimental. It follows account settings such as the mature content preference and can search your own Fab library. For the Fab Agent API, Epic says to ask your agent to read llms.txt from the Fab website; named clients are Claude Code, Codex and ChatGPT Desktop."
+      ],
+      "why": "Agents now read store listings, so titles, compatibility data and licence prices become part of how assets get found. Sellers should check what an agent sees.",
+      "forYou": "This is the storefront your plugins live on. Ask an agent to search Fab for your own plugin categories and see whether your listings come back with accurate compatibility and prices; fix the metadata where they do not.",
+      "sources": [
+        {
+          "label": "Fab: Fab meets your AI agent",
+          "url": "https://www.fab.com/o/news/fab-meets-your-ai-agent-search-and-install-assets-through-unreal-mcp"
+        }
+      ]
+    },
+    {
+      "id": "epic-apple-docs",
+      "format": "timeline",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "news",
+      "title": "The fee on paying outside the App Store is still being decided, and Epic says Apple held back evidence",
+      "gist": "In the court case that will set what Apple can charge when a game sends players to pay on the web, Epic says Apple withheld hundreds of relevant documents.",
+      "intro": "A US appeals court let Apple charge a reasonable commission on link-out purchases and left the amount to a lower court. Epic's latest filing argues the record is incomplete.",
+      "events": [
+        {
+          "when": "Dec 2025",
+          "text": "Appeals ruling: Apple may take a reasonable cut of purchases made through outside links."
+        },
+        {
+          "when": "Aug 2026",
+          "text": "Apple proposes 15% on link-out purchases, 5% for small business program members."
+        },
+        {
+          "when": "Nov 2026",
+          "text": "A magistrate judge orders a random sample of the documents Apple had set aside."
+        },
+        {
+          "when": "Dec 17",
+          "text": "Epic says at least 390 of 3,808 sampled documents should have been handed over, including one titled App Store P&L."
+        },
+        {
+          "when": "Dec 22",
+          "text": "Apple's response is due."
+        }
+      ],
+      "terms": [
+        {
+          "term": "link-out",
+          "def": "When an app sends a player to a website to pay instead of using the store's own checkout."
+        }
+      ],
+      "why": "If you sell in iOS games through web checkout, the fee you will pay is set here, and this dispute can delay it.",
+      "sources": [
+        {
+          "label": "PocketGamer.biz: Epic accuses Apple",
+          "url": "https://www.pocketgamer.biz/epic-games-accuses-apple-of-withholding-hundreds-of-app-store-documents/"
+        }
+      ]
+    },
+    {
+      "id": "release-flood",
+      "format": "chart",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "wide",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "trend",
+      "title": "2026 in releases: Steam got almost nine new games for every one on Switch",
+      "gist": "GameDiscoverCo's year review counts 34,300 new games on Steam in 2026, up 62%, far more than every console store combined.",
+      "intro": "New games released in 2026 by store, from SteamDB and GameDiscoverCo's own console estimates, as of the December 18 newsletter.",
+      "unit": "games",
+      "series": [
+        {
+          "label": "Steam",
+          "value": 34300,
+          "highlight": true
+        },
+        {
+          "label": "Switch 1 and 2",
+          "value": 3977
+        },
+        {
+          "label": "PS4 and PS5",
+          "value": 1830
+        },
+        {
+          "label": "Xbox",
+          "value": 1335
+        }
+      ],
+      "note": "Steam is up 62% on 2025, Switch 27%, PlayStation 36%. Console counts are GameDiscoverCo estimates; Steam's count had reached 34,650 by the time the post was written.",
+      "why": "Steam averaged about 94 new games a day in 2026; getting found, not shipping, is the hard part.",
+      "sources": [
+        {
+          "label": "GameDiscoverCo: the top new PC and console games of 2026",
+          "url": "https://newsletter.gamediscover.co/p/revealed-the-top-new-pcconsole-games"
+        }
+      ]
+    },
+    {
+      "id": "playtime-age",
+      "format": "stat",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "trend",
+      "title": "Players spent most of 2026 in old games",
+      "gist": "Steam's year-end replay shows players gave only a tenth of their time to games released in 2026, and almost half to games eight or more years old.",
+      "stats": [
+        {
+          "value": "10%",
+          "label": "of Steam playtime on 2026 releases, down from 14%"
+        },
+        {
+          "value": "46%",
+          "label": "on games eight or more years old"
+        }
+      ],
+      "body": [
+        "Games one to seven years old took 42%. Indie games held 8 of the top 20 by units, up from 2 a year ago, mostly cheap games played with friends."
+      ],
+      "why": "New releases fight for a shrinking slice of time; long-lived games and updates win most hours.",
+      "sources": [
+        {
+          "label": "GameDiscoverCo: the top new PC and console games of 2026",
+          "url": "https://newsletter.gamediscover.co/p/revealed-the-top-new-pcconsole-games"
+        }
+      ]
+    },
+    {
+      "id": "itch-breach",
+      "format": "steps",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "action",
+      "title": "itch.io lost a 2015 copy of its database: what sellers and buyers should do",
+      "gist": "An attacker took an old copy of itch.io's database from April 2015, with emails, password hashes, sales records and download keys; itch.io has disabled old passwords and keys.",
+      "intro": "The break-in happened on December 15 through an older server. itch.io says it found no sign the attacker reached current systems. It disabled old passwords on about 43,000 accounts, reversed 575 purchases claimed with stolen links, and found 10 accounts briefly logged into with old email links.",
+      "steps": [
+        {
+          "title": "Change reused passwords",
+          "text": "If you had an account on or before April 14, 2015 and used that password elsewhere, change it on those sites now. The 2015 hashes used a weaker setting, so short passwords are most at risk."
+        },
+        {
+          "title": "Turn on two-factor login",
+          "text": "Enable it in your itch.io account settings, then expect an email from itch.io if your data was in the copy."
+        },
+        {
+          "title": "Reissue old keys",
+          "text": "Developers: download keys made before April 2015 no longer work, so generate new ones for anyone still using them, and cancel any Steam keys on the list itch.io sends you."
+        },
+        {
+          "title": "Watch for phishing",
+          "text": "Be wary of emails that mention your itch.io account or old purchases; the stolen records make them look real."
+        }
+      ],
+      "terms": [
+        {
+          "term": "password hashes",
+          "def": "Scrambled versions of passwords that cannot be reversed directly, but weak ones can be guessed."
+        }
+      ],
+      "why": "Old store data still carries sales records and keys; anyone who sold on itch.io before 2015 has a small cleanup to do.",
+      "forYou": "Check whether any old itch.io account or pre-2015 keys exist for past jam games; if so, reset the password and enable two-factor login.",
+      "sources": [
+        {
+          "label": "itch.io: 2026 security incident",
+          "url": "https://itch.io/docs/general/security-incident-2026"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "When the model says no",
+      "note": "New research blocks, and the refusals people already hit.",
+      "ids": [
+        "line-quote",
+        "bio-refusals"
+      ]
+    },
+    {
+      "title": "Agents at scale, kept on a leash",
+      "note": "Permissions per step, pipelines that buckle, and the cost of noise.",
+      "ids": [
+        "agent-grants",
+        "openai-factory",
+        "lazy-sweep",
+        "libjpeg-load"
+      ]
+    },
+    {
+      "title": "Stores, agents and the crowd",
+      "note": "Fab opens to agents, the web checkout fight, a year of releases, and a breach.",
+      "ids": [
+        "fab-agents",
+        "epic-apple-docs",
+        "release-flood",
+        "playtime-age",
+        "itch-breach"
+      ]
+    }
+  ],
+  "learn": {
+    "question": "Why does an AI safety filter sometimes block harmless work?",
+    "answer": "A separate model reads the conversation and scores it against a list of forbidden topics. It judges words and context, not intent, so harmless work that looks like a forbidden topic can cross the line.",
+    "analogy": "Like an airport scanner: it flags shapes that look like a knife, so a metal hair clip sometimes gets the bag pulled aside.",
+    "body": [
+      "In Anthropic's published method from 2025, small classifier models screen both what goes into Claude and what comes out. They are trained on synthetic examples written from a plain-language list of allowed and forbidden content. In tests, they cut jailbreak success from 86% to 4.4%, raised refusals on real traffic by only 0.38%, and cost 23.7% more compute.",
+      "The weak spot is the edge. A fraction of a percent of all traffic is still many people, and specialists cluster near the line: a biologist's whole session can look like the forbidden topic. Because the check reads everything in context, text you did not write this turn (old messages, commit logs) counts too.",
+      "The fixes are partial: make blocks visible, fall back to another model instead of a silent worse answer, offer verified access for researchers, and keep unrelated material out of the context."
+    ],
+    "diagram": {
+      "layout": "flow",
+      "nodes": [
+        {
+          "label": "Session",
+          "note": "Your prompt, history and files"
+        },
+        {
+          "label": "Classifier",
+          "note": "Scores it against the list",
+          "key": true
+        },
+        {
+          "label": "Threshold",
+          "note": "Where the line is set"
+        },
+        {
+          "label": "Pass or block",
+          "note": "Answer, or fall back"
+        }
+      ],
+      "links": [
+        "read by",
+        "score",
+        "decide"
+      ],
+      "caption": "Moving the threshold trades missed harm for false blocks; no setting removes both."
+    },
+    "terms": [
+      {
+        "term": "classifier",
+        "def": "A model that sorts input into categories, here allowed or not allowed, with a score for how sure it is."
+      },
+      {
+        "term": "jailbreak",
+        "def": "A prompt written to trick a model into ignoring its safety rules."
+      },
+      {
+        "term": "synthetic examples",
+        "def": "Training data written by a model rather than collected from real people."
+      }
+    ],
+    "seenIn": [
+      "research-blocks",
+      "bio-refusals",
+      "line-quote"
+    ],
+    "sources": [
+      {
+        "label": "Anthropic: Constitutional Classifiers",
+        "url": "https://www.anthropic.com/research/constitutional-classifiers"
+      },
+      {
+        "label": "Anthropic: Expanding our safeguards on AI research",
+        "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research"
+      }
+    ]
+  },
+  "tryThis": {
+    "lane": "gamedev",
+    "title": "Have your coding agent find and install a free Fab asset",
+    "gist": "See what a coding agent can do with the Fab catalog from inside Unreal, and what it shows about the listings it finds.",
+    "time": "20 minutes",
+    "level": "practitioner",
+    "needs": "Unreal Engine 5.8 or later (or UEFN 43.10), a Fab account, and an agent such as Claude Code, Codex or Cursor.",
+    "steps": [
+      {
+        "title": "Open a project",
+        "text": "Open a project in Unreal Engine 5.8 or later. Unreal MCP is on by default in the editor."
+      },
+      {
+        "title": "Connect your agent",
+        "text": "Connect your coding agent to the editor's MCP server as the Unreal MCP documentation describes; the Fab toolset needs no extra setup."
+      },
+      {
+        "title": "Search with a fit check",
+        "text": "Ask the agent to search Fab for a free asset compatible with the open project and to list the licence options and prices."
+      },
+      {
+        "title": "Install one",
+        "text": "Ask it to install the best free result. The first install under a new licence sends you to the Fab plugin to accept it once."
+      }
+    ],
+    "code": {
+      "lang": "text",
+      "code": "Search Fab for free assets compatible with this project:\nstylized rocks for a forest level.\nList name, seller, licence options and price per licence.\nThen install the best free one into the open project."
+    },
+    "check": "The asset appears in the Content Browser. Asking for a paid asset should end with the agent sending you to fab.com, since it cannot buy.",
+    "terms": [
+      {
+        "term": "Content Browser",
+        "def": "The Unreal editor panel that lists every asset in your project."
+      }
+    ],
+    "from": "fab-agents",
+    "forYou": "Run the same search for your own plugin categories (combat, inventory, interaction) and note whether your listings appear and how the agent describes them.",
+    "sources": [
+      {
+        "label": "Fab: Fab meets your AI agent",
+        "url": "https://www.fab.com/o/news/fab-meets-your-ai-agent-search-and-install-assets-through-unreal-mcp"
+      }
+    ]
+  },
+  "ticker": [
+    {
+      "text": "Redis says stolen GitHub tokens planted workflows in 9 public repos, none of which ran. If you install from packages.redis.io, add the new signing keys before your next update.",
+      "lane": "ai",
+      "url": "https://redis.io/blog/security-incident-redis-development-systems-122026/",
+      "source": "Redis"
+    },
+    {
+      "text": "From February 1, 2027 the crates.io crate endpoint drops versions from its default response and pages versions 10 at a time; Cargo is unaffected.",
+      "lane": "ai",
+      "url": "https://blog.rust-lang.org/2026/12/18/crates-io-api-crate-versions",
+      "source": "Rust blog"
+    },
+    {
+      "text": "Git 3.0, planned for April 2027, makes SHA-256 the default; such repos cannot push to SHA-1 remotes until interop lands.",
+      "lane": "ai",
+      "url": "https://lwn.net/SubscriberLink/1113183/274435b7696666a2",
+      "source": "LWN"
+    },
+    {
+      "text": "A licence that is MIT for everyone except Anthropic gathered 3.4k stars; its own README says it is source-available, not open source.",
+      "lane": "ai",
+      "url": "https://github.com/the-shop/mitnc",
+      "source": "GitHub"
+    },
+    {
+      "text": "A developer argues Claude costs more per task than OpenAI models on one third-party index because it spends more tokens; 587 points on Hacker News.",
+      "lane": "ai",
+      "url": "https://lukasschwab.me/blog/gen/dont-pay-claude-api-rates.html",
+      "source": "Lukas Schwab"
+    },
+    {
+      "text": "Meta's Muse Glimmer 1.5 is a 30B open-weight model under Apache 2.0 for one consumer GPU; its coding scores are vendor-reported and a big jump from 1.0.",
+      "lane": "ai",
+      "url": "https://dev.meta.ai/models/muse-glimmer",
+      "source": "Meta"
+    },
+    {
+      "text": "OpenAI's GPT-Live-1.2 brings full-duplex video to its API, with a speech_eagerness setting for when the model starts talking.",
+      "lane": "ai",
+      "url": "https://openai.com/index/introducing-gpt-live-1-2",
+      "source": "OpenAI"
+    },
+    {
+      "text": "Node.js 26.15.1 LTS stops reusing expired keep-alive sockets and makes sqlite respect the permission model.",
+      "lane": "ai",
+      "url": "https://nodejs.org/en/blog/release/v26.15.1",
+      "source": "Node.js"
+    },
+    {
+      "text": "A builder kept log text out of an AI incident bot's prompt and cut successful prompt injections from 12 of 40 to 0 of 40.",
+      "lane": "ai",
+      "url": "https://dev.to/aws-builders/i-tested-40-prompt-injection-attacks-on-my-aws-ai-sre-12-worked-then-i-fixed-it-1ojl",
+      "source": "DEV"
+    },
+    {
+      "text": "GitHub's AI Scan can now flag weak and classical cryptography for post-quantum migration, in public preview.",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-18-ai-scan-support-for-cryptographic-strength-and-pqc-migration-alerts-public-previ",
+      "source": "GitHub"
+    },
+    {
+      "text": "Martin Fowler: write the talk first, then use it as the spec for AI-made visuals, and skip AI avatars and voices.",
+      "lane": "ai",
+      "url": "https://martinfowler.com/articles/never-send-slides/owning-the-story.html",
+      "source": "Martin Fowler"
+    },
+    {
+      "text": "GDC's anti-cheat report: UK police data puts attackers' time inside a network before striking at 11 days in 2025, down from 220 in 2019.",
+      "lane": "gamedev",
+      "url": "https://www.gamedeveloper.com/programming/give-yourself-a-game-security-primer-with-gdc-s-anti-cheat-report",
+      "source": "Game Developer"
+    },
+    {
+      "text": "US game spending in November rose 31% to a record $7.14 billion, with hardware up 56% (Circana, via GameDiscoverCo).",
+      "lane": "gamedev",
+      "url": "https://newsletter.gamediscover.co/p/revealed-the-top-new-pcconsole-games",
+      "source": "GameDiscoverCo"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "worst-dialogue",
+      "lane": "gamedev",
+      "kind": "experiment",
+      "title": "The worst dialogue box ever made, on purpose, for Godot",
+      "where": "Bluesky",
+      "signal": "160 likes and 56 reposts on Bluesky within its first hours (December 20), from the Yarn Spinner team.",
+      "hook": "Words fly to the next line, squash, make a noise each, and the text slows down every time: game feel turned all the way up until it is a joke.",
+      "borrow": "Run it backwards for a lesson in text feel: a tween per word, a little squash and stretch, and a short sound per word make dialogue read as a character. Keep one of the three and tune it down.",
+      "url": "https://bsky.app/profile/yarnspinner.dev/post/3n52splzkgs2e",
+      "image": {
+        "src": "img/2026-12-20/worst-dialogue.webp",
+        "alt": "A blue capsule character with a tie and a coffee cup stands under a large brown dialogue box showing a single letter W.",
+        "credit": "Yarn Spinner",
+        "creditUrl": "https://bsky.app/profile/yarnspinner.dev/post/3n52splzkgs2e",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "not-david",
+      "lane": "both",
+      "kind": "game",
+      "title": "Not David: freeze like a statue, and your real face is checked",
+      "where": "DEV, GitHub",
+      "signal": "16 reactions and 4 comments on DEV (December 19), built for a face-tracking developer challenge.",
+      "hook": "Red light, green light as a museum heist: when a guard turns you must pose as an exhibit, and the webcam checks your blinks, mouth, expression and head pose.",
+      "borrow": "What sees: a face-tracking SDK on the webcam. What decides: each guard checks a different mix of four signals. The trick to copy: a 700 ms grace window so one bad frame never fails you, and a pause when tracking is lost.",
+      "url": "https://dev.to/daniel_ng/red-light-green-light-but-its-a-statue-heist--31e8",
+      "image": {
+        "src": "img/2026-12-20/not-david.webp",
+        "alt": "A pixel-art statue head in a gold frame under the words This is you, with a nameplate reading three question marks.",
+        "credit": "Daniel Ng (DEV)",
+        "creditUrl": "https://dev.to/daniel_ng/red-light-green-light-but-its-a-statue-heist--31e8",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "cursor-gospel",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "The Gospel of the Cursor: followers who worship your mouse pointer",
+      "where": "Bluesky",
+      "signal": "18 likes and 7 reposts on Bluesky (December 19); a demo is promised for January.",
+      "hook": "A medieval colony sim in woodcut black and cream where the villagers treat your mouse cursor as their god.",
+      "borrow": "Make the input device a character in the world: when the pointer itself is the deity, every hover and click is a story beat, and the interface needs no explaining.",
+      "url": "https://bsky.app/profile/hackticdev.bsky.social/post/3n4zyoljgof27",
+      "image": {
+        "src": "img/2026-12-20/cursor-gospel.webp",
+        "alt": "Black woodcut-style villagers walk in a spiral across a cream field between a church, a watchtower and huts under a full moon.",
+        "credit": "hackticdev",
+        "creditUrl": "https://bsky.app/profile/hackticdev.bsky.social/post/3n4zyoljgof27",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "gvrl",
+      "lane": "gamedev",
+      "kind": "tool",
+      "title": "A free lightmapper for any engine, and the ray flag that broke it",
+      "where": "Mastodon, GitLab",
+      "signal": "11 favourites and 6 boosts on gamedev.place (December 19), with a full write-up of the bug on the author's blog.",
+      "hook": "gVRL bakes lighting for any glTF scene into simple JSON, using hardware ray tracing in Vulkan; a symmetric test room came out lopsided until one flag was removed.",
+      "borrow": "The flag that ends a ray at the first hit it finds is not the closest hit. Keep it for shadow rays, where any hit will do, and drop it for bounce or probe rays.",
+      "url": "https://amini-allight.org/post/introducing-gvrl-and-watch-out-for-gl_rayflagsterminateonfirsthitext",
+      "image": {
+        "src": "img/2026-12-20/gvrl.webp",
+        "alt": "A pale stone courtyard ringed by rows of columns under a grey sky, lit by a baked lightmap.",
+        "credit": "Amini Allight",
+        "creditUrl": "https://mastodon.gamedev.place/@AminiAllight/117815255141718892",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "sdf-godot",
+      "lane": "gamedev",
+      "kind": "tool",
+      "title": "Model a building as math, then export it as a mesh in Godot",
+      "where": "Bluesky, GitHub",
+      "signal": "18 likes and 5 reposts on Bluesky (December 19) for an open-source Godot add-on.",
+      "hook": "Shapes described as signed distance fields are combined in the editor and turned into a regular mesh, with the core written in Nim and wired to Godot through C by hand.",
+      "borrow": "Build blockouts from distance functions, which combine and round cleanly, and bake a mesh only at the end. The author calls the output not perfect but pretty good.",
+      "url": "https://bsky.app/profile/embernoglow.bsky.social/post/3n52dbmgzis2e",
+      "image": {
+        "src": "img/2026-12-20/sdf-godot.webp",
+        "alt": "The Godot editor showing a tall apartment block built from distance-field shapes, with the scene tree and an exported mesh file on the left.",
+        "credit": "EmberNoGlow",
+        "creditUrl": "https://bsky.app/profile/embernoglow.bsky.social/post/3n52dbmgzis2e",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "combat-racer",
+      "lane": "gamedev",
+      "kind": "devlog",
+      "title": "A combat racer, 70 builds apart in three weeks",
+      "where": "Bluesky",
+      "signal": "17 likes and 3 reposts on Bluesky (December 20).",
+      "hook": "The same track, menu and chase camera at version 1 and version 70, cut side by side so only the changes show.",
+      "borrow": "Record the same scene from the same camera at every milestone. A fixed shot turns weeks of small tweaks into a before and after anyone can read in seconds.",
+      "url": "https://bsky.app/profile/bpbgames.bsky.social/post/3n534aoo3qs2d",
+      "image": {
+        "src": "img/2026-12-20/combat-racer.webp",
+        "alt": "A low-poly kart race on a blue track with lap counter, speedometer, minimap and a rival's taunt in a dialogue box.",
+        "credit": "BPB Games",
+        "creditUrl": "https://bsky.app/profile/bpbgames.bsky.social/post/3n534aoo3qs2d",
+        "fit": "cover"
+      }
+    }
+  ],
+  "lab": [
+    {
+      "id": "swelsp",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "SWELSP: Symbol-Indexed Navigation for Efficient Coding Agents",
+      "headline": "Tell the agent which function each search hit sits in, and it spends 10 to 21% less per task.",
+      "authors": "Gwihwan Go, Yujue Wang, Chijin Zhou et al. (Tsinghua University; East China Normal University)",
+      "where": "arXiv preprint, accepted to ICLR 2027",
+      "date": "2026-12-17",
+      "problem": "Coding agents find code by searching text and reading windows of lines, so they burn tokens on context around the function they actually need.",
+      "idea": "A hook adds the enclosing function to every search hit (file:line becomes file:line::function). Three tools backed by a language server follow: an outline of a file's symbols without bodies, the full body of one symbol, and references grouped by the function they sit in. No extra model is needed.",
+      "result": "On SWE-bench Multilingual with Mini-SWE-Agent, cost fell 21.3%, 18.7% and 10.1% for three models, with solve rates the same or slightly higher (73.3 to 75.0 for one). In OpenHands it had the lowest cost per solved task against two other navigation tools. Gains are in cost, not accuracy.",
+      "useIt": "Add a post-search hook that appends the enclosing symbol to grep output, and give your agent a read-one-definition tool from a language server (clangd for C++), so it reads one function instead of 200 lines.",
+      "maturity": "code",
+      "forYou": "Large UE5 C++ plugin trees are where this pays most: a PostToolUse hook on Bash plus a clangd-backed read-definition tool is a cheap experiment in Claude Code.",
+      "links": [
+        {
+          "label": "arXiv: SWELSP",
+          "url": "https://arxiv.org/abs/2612.29124"
+        },
+        {
+          "label": "Code: THU-WingTecher/swelsp",
+          "url": "https://github.com/THU-WingTecher/swelsp"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-20/swelsp.webp",
+        "alt": "Side-by-side figure: plain text search reads 2.4k and 2.5k tokens to find a function, while symbol-indexed navigation needs 1.8k and 0.3k tokens.",
+        "credit": "Go et al., arXiv (CC BY)",
+        "creditUrl": "https://arxiv.org/html/2612.29124",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "copilot-delegation",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "\"Fix This, Please\": The Price of Delegating Tasks to the GitHub Copilot Cloud Agent",
+      "headline": "In 363,624 real agent tasks, three in four pull requests merged, but half needed another round of correction.",
+      "authors": "Yagut Shakizada, Jonan Richards, Gianmario Voria et al. (NAIST; Radboud University; University of Salerno)",
+      "where": "arXiv preprint (cs.SE)",
+      "date": "2026-12-17",
+      "problem": "Teams now hand issues to cloud coding agents, but little data shows which requests work, what they cost, and how often people have to step in.",
+      "idea": "Link prompts, traces, token counts and pull requests for every Copilot cloud agent task in 40,565 public repositories, sort each request and follow-up by intent with a checked classifier, and relate intent to cost and outcome.",
+      "result": "Overall merge rate 77%: code-writing requests 78%, questions only 57%. Follow-ups produced 57% of a steered task's output tokens; 48% of tasks needed another corrective round, yet only 7% ended with the developer taking over. Writing code cost 17.4k output tokens on average, review 3.5k.",
+      "useIt": "Budget one correction round for every delegated task, write the first request as a draft you expect to refine, and keep questions in chat rather than handing them to a cloud agent.",
+      "maturity": "prototype",
+      "links": [
+        {
+          "label": "arXiv: Fix This, Please",
+          "url": "https://arxiv.org/abs/2612.28460"
+        }
+      ]
+    }
+  ],
+  "note": "A thin game dev window over the weekend: the Fab and Epic stories are from earlier in the week and were missed, not new. X, TikTok and Threads gave nothing verifiable, so sparks come from Bluesky, Mastodon and DEV with small but real counts."
+}
