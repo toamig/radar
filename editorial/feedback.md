@@ -8,6 +8,15 @@ entries under "Folded in".
 
 ## New
 
+- #16 More like: An agent skill that makes AI sprites stay on a true pixel grid (2026-12-20)
+  direction: more
+  issue: 2026-12-19
+  block: nb3-pixel
+  format: spark
+  lane: both
+  
+  Optional note (what exactly, and why):
+
 
 ## Folded in
 
