@@ -8,6 +8,15 @@ entries under "Folded in".
 
 ## New
 
+- #18 More like: Swing City: web-swinging through a Brooklyn built entirely in code (2026-12-20)
+  direction: more
+  issue: 2026-12-19
+  block: swing-city
+  format: spark
+  lane: gamedev
+  
+  Optional note (what exactly, and why):
+
 - #17 More like: Walking over 3D terrain with no physics engine at all (2026-12-20)
   direction: more
   issue: 2026-12-19
