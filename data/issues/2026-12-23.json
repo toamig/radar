@@ -1,0 +1,1171 @@
+{
+  "date": "2026-12-23",
+  "number": 71,
+  "title": "Who owns the swap chain: a shipped Unreal game settles its plugins before they load",
+  "dek": "A studio explains how load order was silently choosing its frame generator, and the fix. Also: what changed when Anthropic let most of its pull requests land without a second human, and what agent attackers try first.",
+  "theme": {
+    "inks": [
+      "green",
+      "sunflower"
+    ],
+    "paper": "blush",
+    "text": "burgundy",
+    "type": "condensed",
+    "mood": "a short-day Wednesday of plumbing and policy"
+  },
+  "tldr": [
+    {
+      "text": "IllFonic found that in Unreal, **the first frame generation plugin to load won**, so some players silently got no generated frames. It now picks the owner before any plugin registers.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "Anthropic says reverts fell from **4.9 to 1.6 per 1,000 changes** while merges grew more than sevenfold, after it moved most pull requests to one human or none.",
+      "lane": "ai"
+    },
+    {
+      "text": "Cloudflare traced an attack run by agents that skipped the hardened front door and went for **numbered preview URLs and the default platform hostname**.",
+      "lane": "ai"
+    },
+    {
+      "text": "Claude Opus 5.6 and Sonnet 5.6 no longer guarantee that JSON output matches your schema; code that parses model output needs a new branch.",
+      "lane": "ai"
+    },
+    {
+      "text": "Free to study: a 60 million plant path-traced forest from NVIDIA, an MIT engine whose editor is an MCP server, and two face and motion tools with very different licences.",
+      "lane": "gamedev"
+    }
+  ],
+  "groups": [
+    {
+      "title": "Game tech to take home",
+      "note": "Build times from a shipped game, live HTML on meshes, and free tools with fine print.",
+      "ids": [
+        "ue-builds",
+        "html-canvas",
+        "jasper",
+        "forest",
+        "faces"
+      ]
+    },
+    {
+      "title": "When agents land most of the code",
+      "note": "Anthropic's review policy, and an agent that learns from its own logs.",
+      "ids": [
+        "pr-reverts",
+        "pr-loop",
+        "qubot"
+      ]
+    },
+    {
+      "title": "Before you upgrade, lock the side doors",
+      "note": "New model gotchas, Claude Code changes, and where agent attackers look.",
+      "ids": [
+        "api-breaks",
+        "preview-attack",
+        "cc-354"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "fsr-owner",
+      "format": "hero",
+      "variant": "poster",
+      "lane": "gamedev",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "title": "In a shipped Unreal game, plugin load order was picking the frame generator",
+      "gist": "A studio found that when several frame generation plugins were installed in its Unreal game, whichever loaded first took over, so some players silently got no extra frames. It now picks the winner before any plugin registers.",
+      "background": "Frame generation is a graphics feature that inserts a computed frame between rendered ones to make motion look smoother; AMD, NVIDIA and Intel each ship their own.",
+      "takeaway": "Unreal keeps only the first swap chain provider that registers, so a plugin that claims the slot unused shuts out the rest. Pick the owner before any loads, and keep vendor plugins off until settings turn them on.",
+      "body": [
+        "IllFonic's CTO and two engineers wrote up how Halloween: The Game (Unreal 5.7 at launch, now 5.8.4) integrates AMD's FSR plugin. The core problem: Unreal's Direct3D 12 viewport keeps the first swap chain provider that supports it and ignores the rest. With more than one frame generator installed, module load order chose the owner, and a player whose choice lost **silently got no generated frames**.",
+        "The fix is a small module that loads at PostConfigInit, before the game window exists. It reads the player's saved choice and sets each plugin's override switch so exactly one provider registers, or none. Those console variables do not exist yet at that point, so it sets them through the engine's ini path, which applies a value when each variable is later created.",
+        "They also changed the stock plugin in two marked places: upscaling and frame generation now start off, and the plugin no longer overwrites `r.ScreenPercentage` at startup when FSR is off. The plugin lives on its own vendor branch, so the next AMD drop (134 changed files, nine overlapping theirs) merged automatically in 11 minutes."
+      ],
+      "image": {
+        "src": "img/2026-12-23/fsr-startup.webp",
+        "alt": "Startup in three phases: at PostConfigInit the saved frame generator is read and overrides set; at PostSplashScreen only the chosen plugin registers; when the window opens the viewport takes that one provider.",
+        "credit": "IllFonic, on AMD GPUOpen",
+        "creditUrl": "https://gpuopen.com/learn/illfonic-halloween-the-game-threadripper-fsr/",
+        "fit": "contain"
+      },
+      "stat": {
+        "value": "11 min",
+        "label": "to merge the next vendor plugin release, kept on its own branch"
+      },
+      "terms": [
+        {
+          "term": "swap chain",
+          "def": "The set of screen buffers a game draws into and hands to the display, one after another."
+        },
+        {
+          "term": "console variables",
+          "def": "Named engine settings in Unreal, such as screen resolution scale, that code, config files and the console can change."
+        },
+        {
+          "term": "PostConfigInit",
+          "def": "An early point in Unreal's startup, after config files are read but before most plugins and the game window exist."
+        },
+        {
+          "term": "vendor branch",
+          "def": "A source control branch that holds an outside library exactly as shipped, so your own changes can be merged on top of each new release."
+        }
+      ],
+      "deep": [
+        "The override for AMD is `r.FidelityFX.FI.OverrideSwapChainDX12`, set with `UE::ConfigUtilities::OnSetCVarFromIniEntry(TEXT(\"SystemSettings\"), Name, Value, ECVF_SetByGameSetting)`. The FSR backend used to register its DXGI factory wrapper unconditionally; it now registers only when the override is on or `-fsrswapchain` is passed. Old settings files read back as \"None\", so nothing installs until the player chooses.",
+        "Frame generation replaces Unreal's DXGI swap chain through the `IDXGISwapchainProvider` hook. In the default Slate Redraw UI mode every widget draws on both the real and the generated frame, so the plugin zeroes Slate's delta time on the second draw to stop widgets ticking twice. VSync and the frame cap are forced off while a generator runs, and the player's values come back when it is off.",
+        "In a first test at 4K on the High preset, FSR upscaling plus frame generation raised the presented rate from 64 to 154 FPS (studio test on AMD-supplied hardware). The post's advice: always report rendered and presented frame rates separately."
+      ],
+      "why": "Any Unreal plugin that registers an engine-wide hook at startup can shut out another one without an error. Defaulting to off and registering only when allowed makes a plugin safe to install beside its rivals.",
+      "forYou": "Audit the Fab plugins for any module that grabs a single engine slot or writes cvars at startup even when its feature is off; the inert-by-default rule and a marked vendor branch both apply directly to how buyers integrate them.",
+      "sources": [
+        {
+          "label": "AMD GPUOpen: IllFonic on building Halloween: The Game",
+          "url": "https://gpuopen.com/learn/illfonic-halloween-the-game-threadripper-fsr/"
+        }
+      ]
+    },
+    {
+      "id": "ue-builds",
+      "format": "chart",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "How long one Unreal game takes to build, platform by platform",
+      "gist": "The same studio published median build times for every target it ships. The editor builds in under half an hour; each console and PC client takes close to two hours.",
+      "intro": "Median minutes per successful build, last 50 runs of each job, release Shipping builds left out (those take 1.1 to 2.7 times as long).",
+      "unit": "min",
+      "series": [
+        {
+          "label": "Win64 editor",
+          "value": 25
+        },
+        {
+          "label": "Win64 server",
+          "value": 74
+        },
+        {
+          "label": "Linux Arm64 server",
+          "value": 94
+        },
+        {
+          "label": "PlayStation 5 client",
+          "value": 102
+        },
+        {
+          "label": "Xbox Series client",
+          "value": 108
+        },
+        {
+          "label": "Win64 client",
+          "value": 111,
+          "highlight": true
+        }
+      ],
+      "note": "Jenkins data as of October 23, 2026, on 32 Windows build VMs over five 64-core workstations; the farm averaged 210 successful builds a week before launch. Published on AMD's site, and AMD supplied one host.",
+      "terms": [
+        {
+          "term": "Jenkins",
+          "def": "A widely used open-source server that runs builds and tests automatically."
+        }
+      ],
+      "why": "Two-hour client builds are why studios slice big machines into many build VMs: throughput, not single-build speed, is what keeps a team unblocked.",
+      "forYou": "A useful yardstick when sizing CI for packaging the plugins across engine versions: the editor target is the cheap one.",
+      "sources": [
+        {
+          "label": "AMD GPUOpen: IllFonic build farm",
+          "url": "https://gpuopen.com/learn/illfonic-halloween-the-game-threadripper-fsr/"
+        }
+      ]
+    },
+    {
+      "id": "html-canvas",
+      "format": "code",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "Real HTML menus on a 3D mesh, now that Chrome ships HTML-in-Canvas",
+      "gist": "Chrome 157 can draw live web page elements, with working text boxes and buttons, into a WebGL or WebGPU scene. three.js wraps it in a texture you put on any mesh.",
+      "intro": "From the official three.js example for r188, released December 21:",
+      "lang": "js",
+      "code": "const material = new THREE.MeshStandardMaterial(\n  { roughness: 0, metalness: 0.5 } );\nmaterial.map = new THREE.HTMLTexture( element );\nmesh = new THREE.Mesh( geometry, material );\n\ninteractions = new InteractionManager();\ninteractions.connect( renderer, camera );\ninteractions.add( mesh );\n\n// in the animation loop\ninteractions.update();\nrenderer.render( scene, camera );",
+      "explain": [
+        "The element stays real HTML: it keeps keyboard input, text selection and the accessibility tree, so an in-world terminal or inventory can be built with ordinary DOM and CSS. It works in Chrome and Edge 157; Firefox and Safari have no implementation yet, and the example falls back to a polyfill."
+      ],
+      "terms": [
+        {
+          "term": "HTML-in-Canvas",
+          "def": "A new browser feature that draws live page elements into a canvas, including 3D graphics canvases."
+        },
+        {
+          "term": "polyfill",
+          "def": "Code that imitates a missing browser feature so a page still works without it."
+        }
+      ],
+      "deep": [
+        "Chrome renamed the API during its trial: `layoutsubtree` became `content=\"drawable\"`, `texElementImage2D` became `texElementSubImage2D` (you allocate storage first) and `copyElementImageToTexture` became `drawElementImageToTexture`. Use a three.js release that uses the shipped names.",
+        "r188 also changes lighting: `AmbientLight` and `HemisphereLight` now add specular to standard materials (metals are no longer black without an environment map), multi-bounce AO weakens occlusion on bright surfaces, and `GTAOPass`, `SSAOPass`, `SSRPass`, `Water2` and `TAARenderPass` were removed."
+      ],
+      "why": "Game UI in the browser has meant either flat HTML over the canvas or hand-drawn text in WebGL. Live DOM on a mesh gives in-world screens that are accessible and cheap to build.",
+      "forYou": "Worth a prototype for the three.js browser games: an in-world settings or shop panel built in plain HTML, with the polyfill for Safari players.",
+      "sources": [
+        {
+          "label": "Chrome for Developers: HTML-in-Canvas",
+          "url": "https://developer.chrome.com/blog/html-in-canvas"
+        },
+        {
+          "label": "three.js example: HTML texture",
+          "url": "https://threejs.org/examples/webgl_materials_texture_html.html"
+        },
+        {
+          "label": "three.js migration guide",
+          "url": "https://github.com/mrdoob/three.js/wiki/Migration-Guide"
+        },
+        {
+          "label": "InfoQ: Chrome 157 ships HTML-in-Canvas",
+          "url": "https://www.infoq.com/news/2026/12/chrome-html-in-canvas"
+        }
+      ]
+    },
+    {
+      "id": "jasper",
+      "format": "spotlight",
+      "lane": "both",
+      "importance": 3,
+      "size": "wide",
+      "ink": "b",
+      "texture": "halftone",
+      "kind": "release",
+      "title": "An open-source engine whose editor is an agent's toolbox",
+      "gist": "JasperEngine is a free 2D and 3D engine in the style of Unity, and its editor doubles as an MCP server with more than 340 tools, so a coding agent can build scenes, write scripts, play the game and take screenshots.",
+      "name": "JasperEngine",
+      "what": "MIT-licensed engine with Lua or C++ scripting and an editor agents can drive.",
+      "body": [
+        "Every agent action goes through the editor's own command system, so an agent's edits can be undone with Ctrl+Z like a person's. It can also run headless in CI. Game UI is written in HTML and CSS style markup.",
+        "It is early: the project says its downloads are nightly previews, not stable releases, and it has no compute shaders."
+      ],
+      "facts": [
+        {
+          "k": "Licence",
+          "v": "MIT"
+        },
+        {
+          "k": "Scripting",
+          "v": "Lua 5.4 or C++, Unity-like lifecycle"
+        },
+        {
+          "k": "Exports",
+          "v": "Windows, macOS, Linux, Android, iOS, WebGL2"
+        },
+        {
+          "k": "Agent tools",
+          "v": "340+ over MCP"
+        }
+      ],
+      "tryIt": "https://github.com/Arakuma-Studio/JasperEngine",
+      "image": {
+        "src": "img/2026-12-23/jasper.webp",
+        "alt": "The JasperEngine editor: a scene of coloured glossy spheres on a reflective floor, with a hierarchy panel on the left, an inspector on the right and an asset browser below.",
+        "credit": "Arakuma Studio",
+        "creditUrl": "https://jaspergameengine.com/",
+        "fit": "cover"
+      },
+      "terms": [
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol: a standard way for AI assistants to call outside tools, here the engine editor."
+        },
+        {
+          "term": "headless",
+          "def": "Running without a window or screen, for example on a build server."
+        }
+      ],
+      "why": "Routing agent edits through the same undoable commands a person uses is the design detail most agent-ready tools miss, and it is easy to copy.",
+      "forYou": "The undo-through-command-system pattern is the one to borrow for the Unreal plugins' editor tools if they gain MCP actions: wrap each in a transaction.",
+      "sources": [
+        {
+          "label": "JasperEngine on GitHub",
+          "url": "https://github.com/Arakuma-Studio/JasperEngine"
+        },
+        {
+          "label": "GameFromScratch: JasperEngine hands-on",
+          "url": "https://gamefromscratch.com/jasperengine-hands-on/"
+        }
+      ]
+    },
+    {
+      "id": "forest",
+      "format": "stat",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "release",
+      "title": "NVIDIA open-sources a path-traced forest of 60 million plants",
+      "gist": "A sample scene with every plant animated and lit by ray tracing, with Vulkan and DirectX 12 code under a permissive licence.",
+      "stats": [
+        {
+          "value": "60M",
+          "label": "animated plants over 25 square kilometres, from 29 models"
+        },
+        {
+          "value": "6 GB",
+          "label": "of video memory for assets and ray tracing structures"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-23/forest.webp",
+        "alt": "A path-traced valley of dense green forest under steep rocky cliffs.",
+        "credit": "NVIDIA",
+        "creditUrl": "https://github.com/NVIDIA-RTX/Whitepapers/tree/main/blogs_demos/forest_blog",
+        "fit": "cover"
+      },
+      "body": [
+        "Above 60 frames a second on an RTX 4090 with upscaling, by NVIDIA's figures. Reusing geometry saves about 8 times the memory."
+      ],
+      "deep": [
+        "One sample per pixel and two bounces, rendered at 2560x1440 and output at 4K with DLSS Ray Reconstruction. A partitioned top-level acceleration structure cut frame time 25% against rebuilding it every frame. Apache 2.0; Ada or later with 12 GB recommended."
+      ],
+      "terms": [
+        {
+          "term": "path-traced",
+          "def": "Lit by simulating many light rays bouncing through the scene, instead of faking light with tricks."
+        }
+      ],
+      "why": "Dense animated foliage is the hard case for ray tracing; this is readable reference code for how to make it fit in memory.",
+      "sources": [
+        {
+          "label": "NVIDIA RTX Whitepapers: forest demo",
+          "url": "https://github.com/NVIDIA-RTX/Whitepapers/tree/main/blogs_demos/forest_blog"
+        }
+      ]
+    },
+    {
+      "id": "faces",
+      "format": "compare",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "news",
+      "title": "Two new free tools for faces and motion, and only one you can ship",
+      "gist": "Google and Meta both released character tools this week. Google's head and body model allows commercial use; Meta's video-to-animation tool is for research only, which is easy to miss.",
+      "intro": "Both appeared on December 21. Read the licence before a tool goes into a shipped game or a store asset.",
+      "left": "Google GNM",
+      "right": "Meta ActionMeshV2",
+      "rows": [
+        {
+          "aspect": "What it does",
+          "left": "A parametric 3D head with identity, expression and pose, now with a body preview",
+          "right": "Animates a mesh you already have by following a video"
+        },
+        {
+          "aspect": "From video",
+          "left": "Fits a single-camera video to 3D meshes and blendshapes",
+          "right": "About 8 seconds per clip, against 91 for the first version (authors' figure)"
+        },
+        {
+          "aspect": "Keeps your asset",
+          "left": "Uses its own fixed mesh",
+          "right": "Keeps your mesh's topology and texture"
+        },
+        {
+          "aspect": "Licence",
+          "left": "Apache 2.0: commercial use allowed",
+          "right": "Noncommercial research licence only"
+        },
+        {
+          "aspect": "Needs",
+          "left": "Python 3.12, with NumPy, JAX, PyTorch or TensorFlow",
+          "right": "An NVIDIA GPU and PyTorch 2.4 or later"
+        }
+      ],
+      "verdict": "GNM can go into a product today. ActionMeshV2 is a preview of where video-to-animation is heading, not something to ship.",
+      "terms": [
+        {
+          "term": "parametric",
+          "def": "Controlled by a set of numbers, so one model can make many different faces."
+        },
+        {
+          "term": "blendshapes",
+          "def": "Stored shape changes, such as a smile, that animators mix to move a face."
+        },
+        {
+          "term": "topology",
+          "def": "How a mesh's points are connected, which rigging and textures depend on."
+        }
+      ],
+      "deep": [
+        "The GNM body has 37,105 vertices, 64 control joints plus 24 twist helpers and 383 expression dimensions, and ships without trained pose correctives. Google says it was built on consented or synthetic data. ActionMeshV2 drives 128 deformation nodes per frame and has a low-memory mode."
+      ],
+      "why": "Free character tech is arriving fast, and the licence decides whether it is a tool or a toy for anyone who sells games or assets.",
+      "forYou": "GNM is a candidate for procedural NPC faces in the action RPG; keep ActionMeshV2 out of anything that ships or goes on Fab.",
+      "sources": [
+        {
+          "label": "Google GNM on GitHub",
+          "url": "https://github.com/google/GNM"
+        },
+        {
+          "label": "ActionMeshV2 project page",
+          "url": "https://actionmeshv2.rsabathier.com"
+        },
+        {
+          "label": "ActionMeshV2 code and licence",
+          "url": "https://github.com/facebookresearch/ActionMeshV2"
+        }
+      ]
+    },
+    {
+      "id": "pr-reverts",
+      "format": "chart",
+      "lane": "ai",
+      "importance": 2,
+      "size": "half",
+      "ink": "a",
+      "texture": "halftone",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Anthropic let most changes land with one human or none, and reverts fell",
+      "gist": "Anthropic's pull requests were doubling about every 45 days. It moved approval to a policy that decides how many people must look, and says reverted changes fell by about two thirds.",
+      "intro": "Reverts per 1,000 merged changes, Claude Code and the Claude apps, by month (vendor data).",
+      "unit": "per 1k",
+      "series": [
+        {
+          "label": "Jun (13,362 merged)",
+          "value": 4.9
+        },
+        {
+          "label": "Jul (13,098)",
+          "value": 3.6
+        },
+        {
+          "label": "Aug (30,527)",
+          "value": 2.5
+        },
+        {
+          "label": "Sep (58,235)",
+          "value": 1.6
+        },
+        {
+          "label": "Oct (100,788)",
+          "value": 1.6,
+          "highlight": true
+        }
+      ],
+      "note": "By early November 96% of changes went in with one human or fewer, and about a third with none. Fix-forwards are not counted as reverts. Anthropic's own numbers, posted December 8.",
+      "terms": [
+        {
+          "term": "reverts",
+          "def": "Changes that had to be undone after they were merged, a common sign that review missed something."
+        },
+        {
+          "term": "fix-forwards",
+          "def": "Later changes that repair a bug instead of undoing the change that caused it."
+        }
+      ],
+      "why": "It is a rare public before-and-after for cutting human review on agent-written code, with an outcome metric rather than a feeling.",
+      "forYou": "As a solo reviewer, the takeaway is the risk split: auto-land the low-risk plugin and SaaS changes once checks are green, and keep billing, auth and user data for a human look.",
+      "sources": [
+        {
+          "label": "claude.dev: Our PRs doubled every 45 days",
+          "url": "https://claude.dev/blog/our-prs-doubled-every-45-days/"
+        },
+        {
+          "label": "InfoQ: outcome-driven review policies",
+          "url": "https://www.infoq.com/news/2026/12/ai-code-review"
+        }
+      ]
+    },
+    {
+      "id": "pr-loop",
+      "format": "diagram",
+      "layout": "cycle",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "The loop that decides which changes need a person",
+      "gist": "Every change gets automatic checks; a daily second loop looks at what actually broke and retunes the rules.",
+      "intro": "The eval was built from outcomes (incidents, reverts, fix-forwards, user reports, failed canaries), not from review comments, which Anthropic found too subjective.",
+      "nodes": [
+        {
+          "label": "Checks",
+          "note": "Code review, a security scan and risk classifiers on every change"
+        },
+        {
+          "label": "Land",
+          "note": "With two humans, one, or none, by policy"
+        },
+        {
+          "label": "Outcomes",
+          "note": "Incidents, bugs, reverts, blocked canaries, read daily",
+          "key": true
+        },
+        {
+          "label": "Retune",
+          "note": "Missed eval baselines update the classifiers"
+        }
+      ],
+      "links": [
+        "decide",
+        "produce",
+        "feed",
+        "adjust"
+      ],
+      "caption": "Redrawn from Anthropic's inner and outer loop figure. Billing, user data, security, login and credentials always keep a human.",
+      "terms": [
+        {
+          "term": "classifiers",
+          "def": "Model prompts or programs that sort each change into a category, here by risk."
+        },
+        {
+          "term": "canaries",
+          "def": "Early releases to a small group, used to catch problems before everyone gets the update."
+        }
+      ],
+      "deep": [
+        "A complex multi-signal risk tree had good recall but flagged too many safe changes. What worked better was describing the product, where the risks are and where fixes are expensive, then asking a model whether a change needs a human. Claude Approvals and PR Steward, the tools behind this, are in beta."
+      ],
+      "why": "An eval built from what actually broke gives you a target you can tune review against, instead of arguing about comment quality.",
+      "sources": [
+        {
+          "label": "claude.dev: Our PRs doubled every 45 days",
+          "url": "https://claude.dev/blog/our-prs-doubled-every-45-days/"
+        }
+      ]
+    },
+    {
+      "id": "qubot",
+      "format": "diagram",
+      "layout": "flow",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "GitHub's data agent reads its own logs each week and opens one fix",
+      "gist": "GitHub's in-house analytics agent improves between requests: a weekly job reads its past sessions, finds the same mistake made more than once, and proposes one change to its instructions.",
+      "intro": "Two loops run outside the chat. This is the weekly one; a nightly job also mines successful human queries into a searchable library, which GitHub says added about 20 points of accuracy on hard questions (vendor eval).",
+      "nodes": [
+        {
+          "label": "Session logs",
+          "note": "Last week's runs, with errors, retries and user corrections"
+        },
+        {
+          "label": "Find repeats",
+          "note": "Only failures that happened more than once"
+        },
+        {
+          "label": "Check the repo",
+          "note": "Is the cause still there in the current code and docs?",
+          "key": true
+        },
+        {
+          "label": "One pull request",
+          "note": "A fix to the catalog, skills or instructions, reviewed by a person"
+        }
+      ],
+      "links": [
+        "read",
+        "verify",
+        "propose"
+      ],
+      "caption": "Examples GitHub gives: a stale table path in its data catalog, and query guidance that wrongly assumed two columns shared a type.",
+      "terms": [
+        {
+          "term": "catalog",
+          "def": "A list of the data tables an analytics agent can query, with what each holds."
+        }
+      ],
+      "why": "It is a cheap way to make agent instructions learn from real use without letting the agent rewrite itself unchecked: one reviewed pull request a week.",
+      "forYou": "This maps straight onto a weekly routine over Claude Code session logs that proposes one CLAUDE.md or skill fix as a pull request.",
+      "sources": [
+        {
+          "label": "GitHub blog: how our analytics agent learned to dream",
+          "url": "https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/"
+        }
+      ]
+    },
+    {
+      "id": "api-breaks",
+      "format": "code",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "action",
+      "level": "everyone",
+      "title": "On the 5.6 models, JSON that matches your schema is no longer guaranteed",
+      "gist": "Code that asks Claude for structured output and parses the answer can now get an empty or cut-off reply with a new stop reason. It still costs money, and the SDKs do not retry it.",
+      "intro": "The check Anthropic's troubleshooting page shows, in TypeScript:",
+      "lang": "ts",
+      "code": "const textBlock = response.content\n  .filter((block) => block.type === \"text\")\n  .at(-1);\nif (response.stop_reason === \"end_turn\"\n    && textBlock) {\n  console.log(JSON.parse(textBlock.text).name);\n} else {\n  console.log(\n    `No usable output: ${response.stop_reason}`);\n}",
+      "explain": [
+        "The new stop reason is `schema_enforcement_failed`. It returns HTTP 200 on Anthropic's API but a 400 error on Amazon Bedrock, and batch results still say \"succeeded\", so check the stop reason, not the status."
+      ],
+      "terms": [
+        {
+          "term": "structured output",
+          "def": "Asking a model to answer in a fixed data format, such as JSON with named fields."
+        },
+        {
+          "term": "stop reason",
+          "def": "The field in an API reply that says why the model stopped writing."
+        }
+      ],
+      "deep": [
+        "Other 5.6 changes that break old code: Sonnet 5.6 thinking cannot be turned off, and `thinking.type: \"between_tools\"` returns 400 (use `adaptive` with `output_config.effort`); thinking summaries no longer stream, each arrives when its block ends; on Opus 5.6, changing earlier messages, tools or the system prompt while sending thinking back returns 400."
+      ],
+      "why": "Any backend that runs JSON.parse on model output can start failing after a model upgrade with no error status to catch.",
+      "forYou": "Check the SaaS backends that parse Claude JSON before moving them to 5.6: add the stop reason branch and a retry with a cap.",
+      "sources": [
+        {
+          "label": "Claude docs: structured outputs troubleshooting",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting"
+        },
+        {
+          "label": "Claude changelog: structured outputs v2",
+          "url": "https://claude.com/changelog/structured-outputs-v2"
+        },
+        {
+          "label": "Claude changelog: Sonnet 5.6 thinking always on",
+          "url": "https://claude.com/changelog/claude-sonnet-5-6-thinking-always-on"
+        }
+      ]
+    },
+    {
+      "id": "preview-attack",
+      "format": "diagram",
+      "layout": "flow",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "action",
+      "level": "everyone",
+      "title": "Agent attackers skip your front door and try your preview links",
+      "gist": "Cloudflare traced a real attack run by automated agents. The main site held; the attacker got in through numbered preview sites and the app's default platform address, which had no protection.",
+      "intro": "An anonymized attack from Cloudflare's incident team, in four phases.",
+      "nodes": [
+        {
+          "label": "Front door",
+          "note": "3.5 hours of .env, source map and debug path probes. It held"
+        },
+        {
+          "label": "Previews",
+          "note": "pr-1, pr-2...: 800 of 3,000 guesses answered, about 200 MB of test reports"
+        },
+        {
+          "label": "Default host",
+          "note": "The same app on its platform address, unprotected: 141 sessions scraped",
+          "key": true
+        },
+        {
+          "label": "Inside",
+          "note": "A valid API token, 10 hours in the account, never revoked"
+        }
+      ],
+      "links": [
+        "side door",
+        "same backend",
+        "token"
+      ],
+      "caption": "Cloudflare says its incident response calls rose 3,000% since December 1 (vendor figure).",
+      "terms": [
+        {
+          "term": "preview",
+          "def": "A temporary copy of a site that hosting platforms build for each pull request."
+        }
+      ],
+      "why": "Preview builds and default platform hostnames are on by default on most modern hosts, and they often skip the protections on your real domain.",
+      "forYou": "The Vercel and Cloudflare previews for the SaaS apps are exactly this surface; see Try this below.",
+      "sources": [
+        {
+          "label": "Cloudflare: defending against AI-powered attacks",
+          "url": "https://blog.cloudflare.com/defending-against-ai-powered-cyber-attacks/"
+        }
+      ]
+    },
+    {
+      "id": "cc-354",
+      "format": "list",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "Claude Code 2.1.354 changes how your hooks behave, and two dates to note",
+      "gist": "The release that brought the 5.6 models also changed hook behaviour that guardrails depend on, fixed a code review bug, and comes with two deadlines.",
+      "intro": "2.1.355 to 2.1.357 since then list only bug fixes.",
+      "items": [
+        {
+          "title": "MCP hooks now retry",
+          "text": "An `mcp_tool` hook whose server drops now retries instead of blocking, so it may run twice. Make side effects safe to repeat, and set `\"onFailure\": \"block\"` on any gate that must hold.",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "Review the right branch",
+          "text": "`/code-review --base <branch>` often reviewed that branch instead of your changes from 2.1.349 on. Fixed now; rerun reviews that mattered.",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "A reverted hook feature",
+          "text": "SubagentStop hooks can no longer block or read structured output (added in 2.1.353). Use a PreToolUse hook on StructuredOutput instead.",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "title": "Advisor off on January 5",
+          "text": "The experimental advisor turns off by default. `CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1` keeps it; Anthropic suggests a reviewer subagent on a stronger model instead.",
+          "url": "https://claude.com/changelog/claude-code-advisor-turns-off-by-default"
+        },
+        {
+          "title": "Auto mode checks from February 16",
+          "text": "Auto mode will need server-side checks: Claude Code 2.1.345 or later, Agent SDK 0.3.345 (TypeScript) or 0.2.192 (Python), and gateways that pass requests through unchanged.",
+          "url": "https://claude.com/changelog/auto-mode-changes-february-16"
+        },
+        {
+          "title": "A memory size warning",
+          "text": "Startup now warns when the auto memory file is over its 200-line or 25 KB load limit, past which it is not fully loaded.",
+          "url": "https://code.claude.com/docs/en/changelog"
+        }
+      ],
+      "terms": [
+        {
+          "term": "hooks",
+          "def": "Your own scripts that Claude Code runs at fixed points, such as before a tool runs, often used as guardrails."
+        },
+        {
+          "term": "auto mode",
+          "def": "A Claude Code mode that approves safe actions by itself instead of asking each time."
+        }
+      ],
+      "why": "Hooks are where teams put their guardrails, so a change in when they run or retry is a change in what is actually enforced.",
+      "forYou": "Check the routines' pinned Claude Code and Agent SDK versions before February 16, and any MCP-backed hooks for repeat safety.",
+      "sources": [
+        {
+          "label": "Claude Code changelog",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "label": "Claude changelog: auto mode changes",
+          "url": "https://claude.com/changelog/auto-mode-changes-february-16"
+        },
+        {
+          "label": "Claude changelog: advisor turns off",
+          "url": "https://claude.com/changelog/claude-code-advisor-turns-off-by-default"
+        }
+      ]
+    }
+  ],
+  "learn": {
+    "question": "What is frame generation, and why can only one plugin run it?",
+    "answer": "Frame generation makes motion look smoother by inventing an extra picture between two real rendered frames. It works by taking over the swap chain, the queue of finished pictures sent to the screen, and a game has only one of those.",
+    "analogy": "Like a flip book where someone slips a hand-drawn in-between page after every real one: it flips smoother, but only one person can hold the book while it is being assembled.",
+    "body": [
+      "A game renders a frame, and the generator looks at it and the one before to compute a frame in between, roughly doubling the frames you see. The generated frames are guesses, so they add smoothness, not faster response to input, which is why studios are told to report rendered and presented frame rates separately.",
+      "To insert its frames, the generator has to sit where finished frames go to the display. In Unreal that is the swap chain provider, and the Direct3D 12 viewport takes the first one that registers. Install AMD's, NVIDIA's and Intel's plugins together and the first to load wins, whatever the player chose.",
+      "The fix in today's lead is to decide early: read the player's choice before any plugin loads and let only that one register. It also explains other rules of thumb: frame generation turns VSync and frame caps off while it runs, and interface elements must cope with being drawn on both real and generated frames."
+    ],
+    "diagram": {
+      "layout": "flow",
+      "nodes": [
+        {
+          "label": "Render",
+          "note": "The game draws real frame A, then B"
+        },
+        {
+          "label": "Generate",
+          "note": "The plugin computes a frame between A and B",
+          "key": true
+        },
+        {
+          "label": "Swap chain",
+          "note": "One owner queues A, the generated frame, then B"
+        },
+        {
+          "label": "Display",
+          "note": "You see twice the frames; input still moves at the real rate"
+        }
+      ],
+      "links": [
+        "A and B",
+        "in between",
+        "present"
+      ],
+      "caption": "Why ownership matters: the generator must own the swap chain step, and Unreal keeps only the first provider that registers."
+    },
+    "terms": [
+      {
+        "term": "swap chain",
+        "def": "The queue of finished screen images a game hands to the display, one after another."
+      },
+      {
+        "term": "VSync",
+        "def": "A setting that makes the game wait for the screen's refresh before showing a new frame, to avoid tearing."
+      }
+    ],
+    "seenIn": [
+      "fsr-owner"
+    ],
+    "sources": [
+      {
+        "label": "AMD GPUOpen: IllFonic on FSR frame generation in Unreal",
+        "url": "https://gpuopen.com/learn/illfonic-halloween-the-game-threadripper-fsr/"
+      }
+    ]
+  },
+  "tryThis": {
+    "lane": "ai",
+    "title": "Check that your preview and default hostnames are not wide open",
+    "gist": "In half an hour you know whether anyone can reach your pull request previews and your app's default platform address without logging in, the two side doors in Cloudflare's traced attack.",
+    "time": "30 minutes",
+    "level": "practitioner",
+    "needs": "A web app deployed on a platform with preview builds or default hostnames (Vercel, Cloudflare Pages or Workers, Netlify), and a terminal.",
+    "steps": [
+      {
+        "title": "List every address your app answers on",
+        "text": "Custom domains, the platform default (such as a workers.dev, pages.dev or vercel.app name), staging, and the pattern your pull request previews use."
+      },
+      {
+        "title": "Request each one logged out",
+        "text": "Use curl with no cookies, or a private window. Try a few preview numbers in a row, the way the attacker did with pr-1, pr-2."
+      },
+      {
+        "title": "Close what answers",
+        "text": "Put authentication in front of previews and staging (your host's deployment protection or an identity gate), and disable or gate the default hostname so it cannot bypass your main domain."
+      },
+      {
+        "title": "Turn monitoring into blocking",
+        "text": "Set managed firewall rules to block rather than only log, and check that error pages do not leak debug detail."
+      }
+    ],
+    "code": {
+      "lang": "bash",
+      "code": "# expect 401, 403 or a login redirect, not 200\nfor h in app.example.com \\\n  myapp.pages.dev \\\n  pr-1.myapp.pages.dev pr-2.myapp.pages.dev; do\n  printf '%s ' \"$h\"\n  curl -s -o /dev/null -w '%{http_code}\\n' \"https://$h/\"\ndone"
+    },
+    "check": "Every preview and default hostname returns a login page, 401 or 403 from a logged-out request; only the public pages you meant to publish return 200.",
+    "terms": [
+      {
+        "term": "hostname",
+        "def": "The name part of a web address, such as app.example.com."
+      }
+    ],
+    "from": "preview-attack",
+    "forYou": "Run it over the Vercel and Cloudflare deployments of the SaaS products, including the old preview URLs from merged branches.",
+    "sources": [
+      {
+        "label": "Cloudflare: defending against AI-powered attacks",
+        "url": "https://blog.cloudflare.com/defending-against-ai-powered-cyber-attacks/"
+      }
+    ]
+  },
+  "ticker": [
+    {
+      "text": "Claude's API added Resumable Messages in beta: a reply cut off by max tokens or a timeout returns a token to continue the same turn for up to 24 hours.",
+      "lane": "ai",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/resumption",
+      "source": "Claude docs"
+    },
+    {
+      "text": "On Opus and Sonnet 5.6 thinking summaries no longer stream; a new thinking titles beta gives short live status lines instead.",
+      "lane": "ai",
+      "url": "https://claude.com/changelog/thinking-summaries-no-longer-stream",
+      "source": "Claude changelog"
+    },
+    {
+      "text": "Claude 3D Builds (beta) designs physical parts from a description, photo or sketch and exports STL, 3MF and STEP.",
+      "lane": "both",
+      "url": "https://claude.com/changelog/design-3d-parts-in-claude",
+      "source": "Claude changelog"
+    },
+    {
+      "text": "Claude projects can now message each other in beta, after a one-time permission prompt.",
+      "lane": "ai",
+      "url": "https://claude.com/changelog/projects-can-message-each-other",
+      "source": "Claude changelog"
+    },
+    {
+      "text": "Codex CLI 0.180.0 adds an effort flag to exec and review, and makes automatic approval review the default for eligible workspace-write sessions.",
+      "lane": "ai",
+      "url": "https://github.com/openai/codex/releases/tag/rust-v0.180.0",
+      "source": "GitHub"
+    },
+    {
+      "text": "The fake agent skills campaign now also collects machine details on Linux and macOS; JFrog counts about 10,000 malicious skills. Check anything installed from skills.sh this week.",
+      "lane": "ai",
+      "url": "https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/",
+      "source": "JFrog"
+    },
+    {
+      "text": "Git 2.98 is out and signals Git 3.0 after 2.99, with SHA-256 and reftable as defaults for new repositories.",
+      "lane": "ai",
+      "url": "https://blog.github.com/open-source/git/highlights-from-git-2-98/",
+      "source": "GitHub blog"
+    },
+    {
+      "text": "Vercel AI Gateway adds batch processing in beta at providers' batch prices, with results within 24 hours.",
+      "lane": "ai",
+      "url": "https://vercel.com/changelog/batch-processing-now-available-on-ai-gateway",
+      "source": "Vercel"
+    },
+    {
+      "text": "Sort puzzle games grew from $105M in in-app revenue in 2024 to $868M in the first 11 months of 2026, and a top 20 spot now takes over $10M a year.",
+      "lane": "gamedev",
+      "url": "https://www.pocketgamer.biz/sort-games-in-20242026-rapid-market-growth-and-the-changing-rules-of-competition",
+      "source": "PocketGamer.biz"
+    },
+    {
+      "text": "Mobile game spending fell 3% to $42.1bn in the first 11 months of 2026, by AppMagic data.",
+      "lane": "gamedev",
+      "url": "https://www.pocketgamer.biz/asia-dominates-as-trkiye-breaks-into-mobiles-most-lucrative-new-games-in-2026/",
+      "source": "PocketGamer.biz"
+    },
+    {
+      "text": "All Graphics Programming Conference 2026 talks and slides are now online.",
+      "lane": "gamedev",
+      "url": "https://graphicsprogrammingconference.com/archive/2026/",
+      "source": "GPC"
+    },
+    {
+      "text": "An indie publisher's case: one game had over 140,000 wishlists at launch and about 700 Steam reviews three years later.",
+      "lane": "gamedev",
+      "url": "https://80.lv/articles/you-can-do-everything-right-and-your-indie-game-can-still-fail",
+      "source": "80 Level"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "vinyl-camera",
+      "lane": "ai",
+      "kind": "experiment",
+      "title": "A phone camera plays a vinyl record, from the pixels alone",
+      "where": "X, write-up and Hacker News",
+      "signal": "3.66 million views and 25,000 likes on the December 21 post on X; 54 points on Hacker News.",
+      "hook": "No microphone: a 4K slow-shutter video of the spinning record is turned back into sound by reading the groove's wiggle, about 10 pixels per groove.",
+      "borrow": "Average many noisy captures, and run the pipeline on two halves of the video to measure the noise. The code was written by GPT-6.3 Astra in Codex and is not yet checked by a person, the author says. A phone variant of the older IRENE lab method.",
+      "url": "https://mattbeton.com/blog/vinyl-reconstruction.html",
+      "image": {
+        "src": "img/2026-12-23/vinyl.webp",
+        "alt": "Close-up video frame of a vinyl record's grooves with a tracking box drawn over them.",
+        "credit": "Matt Beton",
+        "creditUrl": "https://x.com/MattBeton/status/2135092394458796202",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "bike-nyc",
+      "lane": "both",
+      "kind": "experiment",
+      "title": "A swarm of agents rebuilt Manhattan as a bike ride in the browser",
+      "where": "X, Hacker News and the web",
+      "signal": "3.2 million views on X and 173 points on Hacker News (December 21). The author works at Anthropic.",
+      "hook": "More than 100 agents, each with a tiny job: one did only the trees, another tested all 670 bike docks.",
+      "borrow": "Have agents build their own tester: a robot cyclist rode around looking for places to get stuck. Two agents told only \"make it faster\" cut the load wait from 48 to under 20 seconds. New Yorkers on HN say the feel is right, the facades wrong.",
+      "url": "https://bikearoundnyc.com",
+      "image": {
+        "src": "img/2026-12-23/bikenyc.webp",
+        "alt": "First-person view from a bike's handlebars down a Manhattan avenue lined with tall buildings and pedestrians.",
+        "credit": "Anmol Tukrel",
+        "creditUrl": "https://bikearoundnyc.com",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "apple-office",
+      "lane": "gamedev",
+      "kind": "experiment",
+      "title": "Walk through Apple's first offices, rebuilt from hand-drawn floor plans",
+      "where": "Show HN",
+      "signal": "55 points on Show HN on December 22: modest, but a model of how to present a reconstruction.",
+      "hook": "The 1977 and 1978 offices, from plans two early employees drew, walkable with WASD.",
+      "borrow": "It lists what is sourced and what is guessed (desk contents, test gear) beside the 3D scene, with the original sketches a click away: a good pattern for any real place rebuilt in a game.",
+      "url": "https://www.designshippers.com/apple/",
+      "image": {
+        "src": "img/2026-12-23/apple-office.webp",
+        "alt": "A rendered 1970s office desk with an Apple II computer, a small monitor, a cassette recorder and test equipment.",
+        "credit": "designshippers",
+        "creditUrl": "https://www.designshippers.com/apple/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "doom-cpu",
+      "lane": "gamedev",
+      "kind": "devlog",
+      "title": "DOOM decides what goes into its own CPU",
+      "where": "YouTube",
+      "signal": "97,700 views and 1,390 likes on the December 19 video from Tony Builds Things.",
+      "hook": "A homemade CPU ran DOOM at nine frames where 105 were needed, so he traced every instruction of a fixed replay and let the profile pick the custom silicon.",
+      "borrow": "Profile a fixed replay, add only the fast path the trace asks for, then check the output pixel for pixel against the original. Results so far are from simulation, before running on a real FPGA.",
+      "url": "https://www.youtube.com/watch?v=YTV8YVuc9YU",
+      "image": {
+        "src": "img/2026-12-23/doom-cpu.webp",
+        "alt": "A rendered chip with green trace lines and a list of four custom instructions: D.FIXMUL, D.FIXDIV, D.SPOT and D.LBUX.",
+        "credit": "Tony Builds Things",
+        "creditUrl": "https://www.youtube.com/watch?v=YTV8YVuc9YU",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "clayvoyant",
+      "lane": "both",
+      "kind": "tool",
+      "title": "Clayvoyant: clay stop-motion films from a YAML file",
+      "where": "GitHub and BlenderNation",
+      "signal": "Featured by BlenderNation on December 21; small so far (14 likes on its Bluesky post).",
+      "hook": "Plain text scene files become voiced, subtitled clay films in headless Blender, with characters sculpted from signed distance fields and no video model.",
+      "borrow": "What makes it safe for an agent to drive: text in, the same pose for the same frame every time, a check for floating or sliding feet before rendering, and a hash cache so changing one shot rebuilt in about 3 minutes instead of 55.",
+      "url": "https://github.com/xIBBAx/clayvoyant",
+      "image": {
+        "src": "img/2026-12-23/clayvoyant.webp",
+        "alt": "A grid of twelve frames from a clay-style animated film: cartoon characters in an office and a cafe, with subtitle cards.",
+        "credit": "Ibrahim Sultan",
+        "creditUrl": "https://github.com/xIBBAx/clayvoyant",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "violin",
+      "lane": "gamedev",
+      "kind": "technique",
+      "title": "A violin you can play, built only from physics",
+      "where": "Substack and Hacker News",
+      "signal": "237 points on Hacker News on December 21 (the post is from December 9).",
+      "hook": "No samples, no machine learning: strings, body, bow and fingers simulated from published measurements and friction laws, stepped 96,000 times a second.",
+      "borrow": "Split the instrument from the performer: a physical model makes the sound and a rule-based player drives it, so variation comes from physics, not a sample bank. It is not real time yet.",
+      "url": "https://www.virtu.is/p/simulated-violin",
+      "image": {
+        "src": "img/2026-12-23/violin.webp",
+        "alt": "A rendered figure of a violinist in close-up against a dark background, the bow crossing the frame.",
+        "credit": "virtu.is",
+        "creditUrl": "https://www.virtu.is/p/simulated-violin",
+        "fit": "cover"
+      }
+    }
+  ],
+  "lab": [
+    {
+      "id": "grace-bench",
+      "lane": "both",
+      "kind": "preprint",
+      "title": "GRACE-Bench: Can Coding Agents Make Game Systems Work Together?",
+      "headline": "Agent-written game features pass each part, then break where the systems meet.",
+      "authors": "Weiwei Xu, Yihua Zhu, Hengzhi Ye, et al. (Peking University, Alibaba Group)",
+      "where": "arXiv preprint",
+      "date": "2026-12-21",
+      "problem": "A game feature touches input, physics, rules, object lifetimes and visuals at once; testing each mechanic alone misses the failures between them.",
+      "idea": "Sixty extend-and-repair tasks in real Godot 2D projects, checked at runtime in three layers: does it run, does each mechanic work, and do the mechanics work together.",
+      "result": "The best of 12 models fully solved 42 of 60 tasks. Of 325 answers that passed every run and behaviour check, 103 (31.7%) still failed an integration check, such as a fuel can that spawns behind the car instead of ahead.",
+      "useIt": "When you hand an agent a game feature, list its cross-system effects (pickup updates the counter, removes the actor, refreshes the HUD, frees the spawn slot) and ask for one runtime test per link.",
+      "maturity": "code",
+      "links": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.34164"
+        },
+        {
+          "label": "Dataset",
+          "url": "https://huggingface.co/datasets/skylenage-ai/GraceBench"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-23/grace.webp",
+        "alt": "Two game frames side by side: in the reference a fuel can appears ahead of a blue car, in a model's answer it appears behind; the answer passed 11 of 11 behaviour checks and 7 of 8 integration checks.",
+        "credit": "Xu et al., arXiv",
+        "creditUrl": "https://arxiv.org/abs/2612.34164",
+        "fit": "contain"
+      },
+      "forYou": "Write integration tests this way for the Unreal plugins, where inventory, interaction and combat meet in the same actor."
+    },
+    {
+      "id": "oversight-agent",
+      "lane": "ai",
+      "kind": "report",
+      "title": "A stateful neuro-symbolic security oversight agent for autonomous coding agents",
+      "headline": "A guard that checks every agent command, mostly with plain code instead of another AI.",
+      "authors": "Ruben Brunk, Kamalika Chaudhuri, Krishnamurthy Dvijotham, et al. (Google DeepMind)",
+      "where": "Google DeepMind technical report",
+      "date": "2026-12-21",
+      "problem": "Coding agents hold a shell, files and credentials. Permission prompts tire people out, fixed rules miss context, and a model-only monitor is slow and inconsistent.",
+      "idea": "Intercept each tool call: fast fixed rules first, then live checks of URLs, packages and files, and a model only for what is left. A session record remembers where data came from, so it can refuse to send out what an untrusted page put in.",
+      "result": "Over 30 million internal tool calls in a week, 65.5% were settled without a model and 1.43% flagged. Under an adaptive attack, success fell from 18.2% to 10.2%; in an outside red-team contest from 0.999% with existing defences to 0.445% (vendor figures).",
+      "useIt": "Copy the tiers in a pre-tool hook: allow and deny rules in code, package and URL checks next, a model call only when unresolved, and remember when untrusted web content was read before allowing outbound sends.",
+      "maturity": "shipping",
+      "links": [
+        {
+          "label": "Technical report (PDF)",
+          "url": "https://deepmind.google/documents/63/SecurityOversightAgent.pdf"
+        },
+        {
+          "label": "Blog post",
+          "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-23/oversight.webp",
+        "alt": "Flow diagram: a proposed action passes deterministic checks, an LLM judge and additional checks, each fed by state tracking, before a verdict of allow, ask or deny.",
+        "credit": "Google DeepMind",
+        "creditUrl": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
+        "fit": "contain"
+      },
+      "forYou": "The tiering maps onto Claude Code PreToolUse hooks for the long-running routines: rules first, a model call only for the ambiguous rest."
+    },
+    {
+      "id": "spaghetti-bench",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "Solving Tasks or Building Spaghetti Repositories? SpaghettiCodeBench: Benchmarking Repository Maintainability Beyond Task Completion",
+      "headline": "Code an agent built can pass its tests and still be hard for the next agent to change.",
+      "authors": "Qiliang Liang, Jianyong Xia, Kewen Zhu, et al. (Peking University, Nanbeige Lab, Southeast University)",
+      "where": "arXiv preprint",
+      "date": "2026-12-19",
+      "problem": "Coding benchmarks score one patch at a time, not the debt it leaves for whoever changes the code next.",
+      "idea": "An agent builds a repository over 41 rounds of requirements; a separate agent then gets 20 turns to make later changes to it, and to a clean reference version of the same project.",
+      "result": "Later changes succeeded 50.3% to 76.0% of the time on agent-built repositories, against 93.3% on the clean reference, and successful edits cost 1.09 to 1.95 times the tokens. Most failures (82.8%) broke an existing contract.",
+      "useIt": "Test maintainability directly: after an agent builds a module, give a fresh session one follow-up change with a turn cap and track pass rate and tokens. A periodic \"refactor now\" reminder gave mixed results.",
+      "maturity": "code",
+      "links": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.25624"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/COOLPKU/SpaghettiCodeBench"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-23/spaghetti.webp",
+        "alt": "Method diagram: an agent builds a candidate repository over 41 rounds; independent maintainer models then run five future tasks on it and on a clean reference repository, scored by pass rate and token and turn cost.",
+        "credit": "Liang et al., arXiv",
+        "creditUrl": "https://arxiv.org/abs/2612.25624",
+        "fit": "contain"
+      },
+      "forYou": "A cheap check for the SaaS repos: one cold-session follow-up task per agent-built module, scored on pass and tokens."
+    }
+  ],
+  "note": "The sweep could not read Reddit, itch.io and arXiv's listing feeds today (blocked or rate limited), so research leaned on arXiv pages and lab sites directly. The lead is six days old; recent issues had missed it."
+}
