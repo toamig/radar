@@ -8,6 +8,15 @@ entries under "Folded in".
 
 ## New
 
+- #19 More like: Train the animation generator and the physics body together, and it stops inventing moves no body could do (2026-12-24)
+  direction: more
+  issue: 2026-12-19
+  block: pmm-motion
+  format: lab
+  lane: gamedev
+  
+  Optional note (what exactly, and why):
+
 
 ## Folded in
 
