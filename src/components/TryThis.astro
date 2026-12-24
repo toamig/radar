@@ -3,6 +3,7 @@
 import Inline from './Inline.astro';
 import Lane from './Lane.astro';
 import Tune from './Tune.astro';
+import SaveButton from './SaveButton.astro';
 interface Props { tryThis: any; refs: { id: string; title: string }[]; date: string }
 const { tryThis: t, refs, date } = Astro.props;
 const from = t.from ? refs.find((r) => r.id === t.from) : undefined;
@@ -14,6 +15,7 @@ const from = t.from ? refs.find((r) => r.id === t.from) : undefined;
       <Lane lane={t.lane} label={false} />
       <span class="try-time">{t.time}</span>
       {t.level === 'practitioner' && <span class="level-tag">For practitioners</span>}
+      <SaveButton date={date} section="try" id="try" />
     </p>
   </header>
   <div class="try-body">

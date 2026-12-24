@@ -4,6 +4,7 @@ import Inline from './Inline.astro';
 import Lane from './Lane.astro';
 import Media from './Media.astro';
 import Tune from './Tune.astro';
+import SaveButton from './SaveButton.astro';
 const { sparks, date } = Astro.props;
 const KIND = { game: 'Game', concept: 'Concept', devlog: 'Devlog', technique: 'Technique', tool: 'Tool', experiment: 'Experiment' };
 ---
@@ -17,7 +18,7 @@ const KIND = { game: 'Game', concept: 'Concept', devlog: 'Devlog', technique: 'T
       {sparks.map((s, i) => (
         <li id={s.id} class="spark" data-ink={i % 2 ? 'b' : 'a'} data-lane={s.lane}>
           {s.image && <Media image={s.image} ink={i % 2 ? 'b' : 'a'} class="spark-img" />}
-          <p class="spark-meta"><Lane lane={s.lane} label={false} /><span class="kind">{KIND[s.kind]}</span><span>{s.where}</span></p>
+          <p class="spark-meta"><Lane lane={s.lane} label={false} /><span class="kind">{KIND[s.kind]}</span><span>{s.where}</span><SaveButton date={date} section="spark" id={s.id} /></p>
           <h3 class="spark-title display"><a href={s.url} rel="noopener" target="_blank">{s.title}</a></h3>
           <p class="spark-signal"><Inline text={s.signal} /></p>
           <p class="spark-hook"><Inline text={s.hook} /></p>

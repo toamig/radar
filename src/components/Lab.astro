@@ -5,6 +5,7 @@ import Inline from './Inline.astro';
 import Lane from './Lane.astro';
 import Media from './Media.astro';
 import Tune from './Tune.astro';
+import SaveButton from './SaveButton.astro';
 import { formatDate } from '../kit/data';
 const { papers, date } = Astro.props;
 const STAGES = [
@@ -26,7 +27,7 @@ const KIND = { paper: 'Paper', preprint: 'Preprint', thesis: 'Thesis', report: '
         const level = STAGES.findIndex((s) => s.id === p.maturity);
         return (
           <article id={p.id} class:list={['paper', { lead: i === 0 && papers.length !== 2 }]} data-ink={i % 2 ? 'b' : 'a'} data-lane={p.lane}>
-            <p class="paper-meta"><Lane lane={p.lane} label={false} /><span class="kind">{KIND[p.kind]}</span><span class="where">{p.where}</span><time datetime={p.date}>{formatDate(p.date, { day: 'numeric', month: 'short', year: 'numeric' })}</time></p>
+            <p class="paper-meta"><Lane lane={p.lane} label={false} /><span class="kind">{KIND[p.kind]}</span><span class="where">{p.where}</span><time datetime={p.date}>{formatDate(p.date, { day: 'numeric', month: 'short', year: 'numeric' })}</time><SaveButton date={date} section="lab" id={p.id} /></p>
             <h3 class="paper-headline display"><Inline text={p.headline} /></h3>
             <p class="paper-title"><cite>{p.title}</cite><span>{p.authors}</span></p>
             <div class:list={["paper-body", { "has-fig": !!p.image }]}>

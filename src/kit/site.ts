@@ -21,3 +21,15 @@ export function tuneUrl(dir: 'more' | 'less', date: string, block: { id: string;
   const q = new URLSearchParams({ title, body, labels: 'feedback' });
   return `${REPO_URL}/issues/new?${q}`;
 }
+
+/** GitHub's form for a new access token, filled in except for the one repository it may touch. */
+export function newTokenUrl(repo: string) {
+  const q = new URLSearchParams({
+    name: 'Toa Radar saved',
+    description: `Lets toamig.com/radar keep saved stories in ${repo}`,
+    target_name: repo.split('/')[0],
+    expires_in: '365',
+    contents: 'write',
+  });
+  return `https://github.com/settings/personal-access-tokens/new?${q}`;
+}

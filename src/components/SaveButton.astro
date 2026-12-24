@@ -1,0 +1,8 @@
+---
+// Keeps one item in the owner's saved collection. Shown only in tune mode; src/kit/saved-client.ts
+// makes it work and fills in its state.
+import { keyOf } from '../kit/saved.mjs';
+interface Props { date: string; section: 'story' | 'spark' | 'lab' | 'learn' | 'try' | 'also'; id: string }
+const { date, section, id } = Astro.props;
+---
+<button type="button" class="save-btn" data-save={keyOf(date, section, id)} aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" /></svg><span>Save</span></button>

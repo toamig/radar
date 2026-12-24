@@ -1,0 +1,58 @@
+---
+// The owner's saved collection. The page itself is empty and public; everything on
+// it comes from this browser (and the private sync repo), filled in by saved-page.ts.
+import Base from '../layouts/Base.astro';
+import Masthead from '../components/Masthead.astro';
+import { BASE, latest } from '../kit/data';
+import { SAFE_THEME } from '../kit/catalog.mjs';
+import { SHELVES } from '../kit/saved.mjs';
+import { SYNC_REPO } from '../kit/saved-store.mjs';
+import { newTokenUrl } from '../kit/site';
+const shelves = [{ id: 'all', name: 'Everything' }, ...SHELVES, { id: 'done', name: 'Done' }];
+const topics = [{ id: '', name: 'All topics' }, { id: 'gamedev', name: 'Game dev' }, { id: 'ai', name: 'Software and AI' }];
+---
+<Base title="Saved | Toa Radar by Toamig" description="Stories kept from Toa Radar." theme={latest?.theme ?? SAFE_THEME} path="saved/" noindex>
+  <Masthead sub="Your collection" />
+  <main class="saved">
+    <p class="saved-closed">This page holds the stories Radar's owner has kept. <a href={BASE}>Read today's issue instead.</a></p>
+    <div class="saved-app" hidden>
+      <h1 class="saved-h display">Saved</h1>
+      <p class="saved-lead" id="sv-lead"></p>
+      <form class="sv-tools" role="search" id="sv-tools">
+        <input type="search" id="sv-q" placeholder="Search your saves and notes" aria-label="Search your saves and notes" autocomplete="off" />
+        <fieldset class="sv-tabs">
+          <legend class="sr-only">Shelf</legend>
+          {shelves.map((s, i) => (
+            <label><input type="radio" name="shelf" value={s.id} checked={i === 0} /><span>{s.name} <b data-count={s.id}></b></span></label>
+          ))}
+        </fieldset>
+        <fieldset class="sv-tabs">
+          <legend class="sr-only">Topic</legend>
+          {topics.map((t, i) => (
+            <label><input type="radio" name="lane" value={t.id} checked={i === 0} /><span>{t.name}</span></label>
+          ))}
+        </fieldset>
+      </form>
+      <p class="sv-status" id="sv-status" role="status"></p>
+      <div id="sv-list"></div>
+      <section class="sv-sync" aria-labelledby="sv-sync-h">
+        <h2 id="sv-sync-h">Sync between your devices</h2>
+        <p id="sv-sync-state" role="status"></p>
+        <form id="sv-connect">
+          <ol>
+            <li><a href={newTokenUrl(SYNC_REPO)} target="_blank" rel="noopener">Create a token on GitHub</a>. Under "Repository access" choose "Only select repositories" and pick <b>{SYNC_REPO.split('/')[1]}</b>. The rest is filled in.</li>
+            <li>Paste it here, once in each browser you read Radar in.</li>
+          </ol>
+          <div class="sv-token">
+            <input type="password" id="sv-token" aria-label="GitHub token" placeholder="github_pat_..." autocomplete="off" spellcheck="false" />
+            <button type="submit">Connect</button>
+          </div>
+        </form>
+        <button type="button" id="sv-disconnect" hidden>Disconnect this browser</button>
+      </section>
+    </div>
+  </main>
+</Base>
+<script>
+  if (document.documentElement.classList.contains('tuning')) import('../kit/saved-page');
+</script>

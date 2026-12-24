@@ -7,6 +7,7 @@
     "build": "node scripts/og.mjs && astro build",
     "preview": "astro preview",
     "validate": "node scripts/validate.mjs",
+    "test": "node --test tests/*.test.mjs",
     "sweep": "node scripts/sweep.mjs",
     "triage": "node scripts/triage.mjs",
     "prune": "node scripts/prune.mjs",
@@ -40,6 +41,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "jsdom": "^29.1.1",
     "puppeteer": "^25.14.0"
   },
   "private": true

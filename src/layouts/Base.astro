@@ -7,6 +7,7 @@ import '../styles/sparks.css';
 import '../styles/nav.css';
 import '../styles/readability.css';
 import '../styles/future.css';
+import '../styles/saved.css';
 import { resolveTheme, onInk } from '../kit/catalog.mjs';
 import { BASE } from '../kit/data';
 import { toaSvg } from '../kit/toa-mark.mjs';
@@ -21,8 +22,10 @@ interface Props {
   /** Share card under public/, made by scripts/og.mjs. */
   ogImage?: string;
   ogImageAlt?: string;
+  /** Keep the page out of search engines. */
+  noindex?: boolean;
 }
-const { title, description, theme, path = '', shareTitle = title, ogImage, ogImageAlt } = Astro.props;
+const { title, description, theme, path = '', shareTitle = title, ogImage, ogImageAlt, noindex = false } = Astro.props;
 const t = resolveTheme(theme);
 const vars = (s: typeof t.day) => `
   --paper:${s.paper};--text:${s.text};--muted:${s.muted};--rule:${s.rule};
@@ -49,6 +52,7 @@ const ogImageUrl = ogImage ? new URL(`${BASE}${ogImage}`, Astro.site).href : und
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:site_name" content="Toa Radar by Toamig" />
     <meta property="og:title" content={shareTitle} />
     <meta property="og:description" content={description} />
@@ -91,6 +95,8 @@ const ogImageUrl = ogImage ? new URL(`${BASE}${ogImage}`, Astro.site).href : und
     <script>
       import '../kit/terms-client';
       import '../kit/lightbox-client';
+      // The saved collection is the owner's: nobody else downloads it.
+      if (document.documentElement.classList.contains('tuning')) import('../kit/saved-client');
       // Charts draw their bars when they scroll into view.
       const charts = document.querySelectorAll('.chart');
       if ('IntersectionObserver' in window) {

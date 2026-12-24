@@ -21,3 +21,8 @@ Astro static site on GitHub Pages; a Claude Code routine writes one issue a day.
   masthead toggle). Lanes carry fixed colors (game dev coral, software and AI blue, both teal) on every card; the day's two
   inks drive the hero glow, the headline bar and the section frames. It is loaded last and re-skins the older stylesheets.
   `src/kit/catalog.mjs` lifts or sinks each ink until it reads (4.5:1).
+- The saved collection (tune mode only): `src/kit/saved.mjs` holds the rules (record shape, shelves, merging, how an item
+  reads back), `src/kit/saved-store.mjs` the storage (this browser, plus the private repo `toamig/radar-saved` when a token
+  is set at /radar/saved/), `saved-client.ts` the Save buttons and `saved-page.ts` the page. A record is a full copy of its
+  item, taken from `/radar/issues/<date>.json`, because issues are pruned. A new field or format in `src/kit/schema.mjs` also
+  needs a line in `sections()`; `npm run build && npm test` fails when an item would lose text.

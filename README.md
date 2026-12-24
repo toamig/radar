@@ -27,7 +27,7 @@ data/weeks/<id>.json       Sunday's weekly summary (kept 4 weeks)
 public/art/<date>/         SVG art drawn for that issue
 public/bespoke/<date>/     sandboxed interactive pieces
 public/og/                 share cards, generated at build by scripts/og.mjs (not committed)
-inbox/<date>.json          sweep and triage output
+inbox/<date>.json          sweep output
 editorial/taste.md         the reader profile: what earns a place
 editorial/feedback.md      "more/less like this" feedback, folded in daily
 editorial/notebook.md      the run's design memory
@@ -45,6 +45,7 @@ npm ci
 npm run dev        # http://localhost:4321/radar/
 npm run validate   # schema, art safety, layout rows, contrast catalog
 npm run build
+npm test           # the saved collection, after a build
 npm run shoot      # screenshots of the newest issue into .cache/shots/
 npm run sweep      # today's inbox, locally
 ```
@@ -58,6 +59,12 @@ npm run sweep      # today's inbox, locally
 - **Where it looks**: edit `config/sources.json`.
 - **How it looks**: the kit lives in `src/components/blocks/` and `src/styles/radar.css`.
   New formats need a schema entry, a component and a line in `routine/FORMATS.md`.
+
+## Saved stories
+
+In tune mode (`?tune=1`) every item also has a Save button, and the masthead links to
+[/radar/saved/](https://toamig.com/radar/saved/). A save is a full copy, so it outlives its issue. It is kept in that
+browser, and in a private repository shared by the owner's devices once a token is pasted on that page.
 
 ## Safety
 
