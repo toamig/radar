@@ -8,6 +8,9 @@ entries under "Folded in".
 
 ## New
 
+
+## Folded in
+
 - #19 More like: Train the animation generator and the physics body together, and it stops inventing moves no body could do (2026-12-24)
   direction: more
   issue: 2026-12-19
@@ -16,9 +19,7 @@ entries under "Folded in".
   lane: gamedev
   
   Optional note (what exactly, and why):
-
-
-## Folded in
+  Lesson (2026-12-24): lab research that keeps generated motion physically possible (generator trained with a simulated body) is a liked lab kind. Added to taste.md.
 
 - #18 More like: Swing City: web-swinging through a Brooklyn built entirely in code (2026-12-20)
   direction: more

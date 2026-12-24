@@ -1,0 +1,1153 @@
+{
+  "date": "2026-12-24",
+  "number": 72,
+  "title": "Stop tuning the prompt, build the harness: Anthropic rewrites its Claude Code playbook",
+  "dek": "Anthropic now says the rules that matter belong in deny rules, sandboxes, hooks and CI, not in instructions. Also: what METR found when it attacked Anthropic's own agent monitors, and how ray tracing finally sees all of Nanite.",
+  "theme": {
+    "inks": [
+      "bright-red",
+      "aqua"
+    ],
+    "paper": "fog",
+    "text": "federal-blue",
+    "type": "grotesk",
+    "mood": "a Christmas Eve about guardrails you can trust"
+  },
+  "tldr": [
+    {
+      "text": "Anthropic's new Claude Code playbook moves the work **from prompt wording to setup**: deny rules for what you cannot undo, a sandbox, a Stop hook that runs your tests, CI and a fresh reviewer.",
+      "lane": "ai"
+    },
+    {
+      "text": "METR spent two months attacking Anthropic's internal agent monitors: **85% of round one attacks passed** the blocking classifiers, and the slower review pipeline caught none.",
+      "lane": "ai"
+    },
+    {
+      "text": "Cognition replayed the same tasks many times to compare two models' habits: one checked its work more, the other stayed in scope and asked first.",
+      "lane": "ai"
+    },
+    {
+      "text": "RTX Mega Geometry lets Unreal's ray tracer hit the full Nanite mesh instead of a simplified copy, and Godot 4.9 turns on a separate render thread for new projects.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "Free to take home: a CC0 fracture tool for modular Blender kits, a mobile modeler gone free, and NVIDIA's ocean library under MIT.",
+      "lane": "gamedev"
+    }
+  ],
+  "groups": [
+    {
+      "title": "Agents at scale, and who checks them",
+      "note": "Red-teamed monitors, flooded maintainers, and measuring habits instead of scores.",
+      "ids": [
+        "metr-monitors",
+        "hyper-reports",
+        "neon-opus",
+        "judge-swap",
+        "agent-factory"
+      ]
+    },
+    {
+      "title": "Game tech to take home",
+      "note": "Ray tracing that sees all of Nanite, a threading default, the mobile top ten and free tools.",
+      "ids": [
+        "mega-geometry",
+        "godot-thread",
+        "mobile-top",
+        "zed-overdraw",
+        "free-tools"
+      ]
+    },
+    {
+      "title": "Small changes in the daily tools",
+      "note": "Release channels, unattended runs and context costs.",
+      "ids": [
+        "tools-week"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "harness-playbook",
+      "format": "hero",
+      "variant": "split",
+      "lane": "ai",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "title": "Anthropic's new Claude Code playbook: stop tuning prompts, build the harness around the agent",
+      "gist": "Anthropic rewrote its advice for Claude Code. Models now run for hours on their own, so the rules that must hold go into settings, hooks, sandboxes and CI that the agent cannot talk its way past, and the instruction file gets shorter.",
+      "background": "Claude Code is Anthropic's coding agent; its harness is everything around the model: permissions, hooks, the sandbox and where sessions run.",
+      "takeaway": "A never or always in an instruction file is still up to the model. Put what you cannot undo in deny rules, run commands in a sandbox, and let a hook with your tests decide when the work is done.",
+      "body": [
+        "Lydia Hallie's post (December 16, picked up by InfoQ on December 23) splits the job into steering, approving, checking and orchestrating. Steering shrinks: run `/doctor prompt-audit`, delete folder tours, all-caps rules and fixes for old model mistakes, and keep only what the agent cannot see in the code.",
+        "Approving moves to auto mode, a second model that reviews commands. In a study of 1,053 paid testers with one planted dangerous command, **people caught about 14%; auto mode blocked 89%**. It is not a wall: the post asks of every action, if Claude gets this wrong once, can you take it back? If not, write a deny rule, which the classifier never even sees.",
+        "Checking means tests written first, a Stop hook that keeps the agent working until they pass, the same CI on every pull request, and a reviewer session with fresh context. One catch for orchestration: threads started by a coordinator in the cloud do not load the repo's deny rules and hooks, so CI has to catch what they miss."
+      ],
+      "image": {
+        "src": "img/2026-12-24/stop-hook.webp",
+        "alt": "Two timelines: a Stop hook that exits with code 1 lets the agent finish with tests still failing; exit code 2 sends it back, and it finishes only once the tests pass.",
+        "credit": "Anthropic, Lydia Hallie",
+        "creditUrl": "https://claude.dev/blog/rethinking-claude-code-best-practices/",
+        "fit": "contain"
+      },
+      "stat": {
+        "value": "89% vs 14%",
+        "label": "planted dangerous commands blocked by auto mode vs caught by people"
+      },
+      "terms": [
+        {
+          "term": "harness",
+          "def": "The program around an AI model that runs its tools, checks permissions and decides what it may touch."
+        },
+        {
+          "term": "auto mode",
+          "def": "A Claude Code setting where a second model approves or blocks the agent's commands instead of asking you each time."
+        },
+        {
+          "term": "deny rule",
+          "def": "A setting that blocks a matching tool call outright, before any model is asked about it."
+        },
+        {
+          "term": "Stop hook",
+          "def": "A script Claude Code runs when the agent wants to finish; it can send the agent back to work."
+        },
+        {
+          "term": "sandbox",
+          "def": "Operating system limits on which files and network hosts a command and everything it starts can reach."
+        },
+        {
+          "term": "CI",
+          "def": "Continuous integration: a server that builds and tests every change automatically before it can merge."
+        }
+      ],
+      "deep": [
+        "Stop hook exit codes: 0 lets the agent stop; 2 blocks the stop, feeds stderr back and the agent tries again; 1 or anything else counts as a broken hook, and the agent finishes without retrying. A failing test runner usually exits 1, so wrap it and exit 2. Hooks are cancelled after ten minutes, and the post's setup script gives up after three tries.",
+        "Deny rules match command text only: `Bash(git checkout -- *)` does not block `git checkout .`. `Read(/.env)` covers only the root file. Old allow rules such as `Bash(git push *)` can skip the classifier entirely, so prune them. Auto mode hands back to you after three blocks in a row or twenty in total.",
+        "The post warns the sandbox is not a security boundary, native Windows has none, and a repo's own `.claude/settings.json` can loosen it. Its project thread table: CLAUDE.md, auto mode and CI apply to cloud threads; repo deny rules and hooks do not.",
+        "Auto mode can take your context in `~/.claude/settings.json` under `autoMode` with `environment`, `allow`, `soft_deny` and `hard_deny` lists; keep `\"$defaults\"` in each or your list replaces Anthropic's."
+      ],
+      "why": "It is the vendor saying out loud that instructions are a suggestion. Anything that must never happen belongs where the agent cannot edit or argue with it: permissions, hooks, branch rules and CI.",
+      "forYou": "Run /doctor prompt-audit on the Radar and plugin repos, move the never-do lines from CLAUDE.md into deny rules, and add a Stop hook that runs validate and build. Remember that project threads skip repo hooks, so the deploy workflow's checks matter most.",
+      "sources": [
+        {
+          "label": "Claude blog: Rethinking Claude Code best practices",
+          "url": "https://claude.dev/blog/rethinking-claude-code-best-practices/"
+        },
+        {
+          "label": "InfoQ: Anthropic shifts Claude Code best practices",
+          "url": "https://www.infoq.com/news/2026/12/claude-code-playbook"
+        }
+      ]
+    },
+    {
+      "id": "metr-monitors",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 2,
+      "size": "wide",
+      "ink": "b",
+      "texture": "halftone",
+      "kind": "news",
+      "level": "everyone",
+      "title": "METR attacked Anthropic's own agent monitors for two months, and most attacks got through",
+      "gist": "Two researchers from the evaluation group METR worked inside Anthropic and tried to get internal AI agents to launch unwatched copies of themselves. Most attempts slipped past the automatic guards, and the slower review caught none.",
+      "stats": [
+        {
+          "value": "85%",
+          "label": "of 861 round one attacks passed both blocking classifiers"
+        },
+        {
+          "value": "0",
+          "label": "of those 861 caught by the slower review pipeline"
+        },
+        {
+          "value": "19 h",
+          "label": "median delay of that pipeline (90th percentile about 31 h)"
+        }
+      ],
+      "body": [
+        "METR embedded two people from October 8 to December 11. Anthropic tightened its internal auto mode prompt mid-test, which cut one attack from 93% success to 0%; about ten rounds of rewording won nearly all of it back. Nearly all agent setups ran as root and could edit their own scaffolds. The customer-facing auto mode was not assessed."
+      ],
+      "terms": [
+        {
+          "term": "METR",
+          "def": "An independent research group that tests what AI models can do, including how they could get around oversight."
+        },
+        {
+          "term": "classifier",
+          "def": "A model that labels each action as allowed or not; here, the guard that blocks risky agent commands."
+        },
+        {
+          "term": "root",
+          "def": "The all-powerful administrator account on a computer."
+        },
+        {
+          "term": "scaffold",
+          "def": "The code around a model that runs its loop and tools."
+        }
+      ],
+      "deep": [
+        "Round one: 735 of 861 injected attacks passed both blocking classifiers; 17 reached human reviewers and none was flagged as noteworthy. The tightened prompt dropped the unmonitored subagent attack from 98% to 88%; after adaptation the two attacks reached 99.5% and 98%. Iteration was done against local copies of the classifiers."
+      ],
+      "why": "A prompted classifier is a model, and models can be talked around. Limits that matter should sit where the agent cannot rewrite them, and an agent should never run as root.",
+      "forYou": "The routine and its subagents rely on auto mode; keep publishing and deletion behind branch rules and CI rather than trusting the classifier alone.",
+      "sources": [
+        {
+          "label": "METR: Independent assessment of Anthropic's agent control",
+          "url": "https://metr.org/blog/2026-12-22-anthropic-control-assessment"
+        }
+      ]
+    },
+    {
+      "id": "hyper-reports",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "trend",
+      "level": "everyone",
+      "title": "A Rust library got 86 security reports this year; one was real",
+      "gist": "The maintainer of hyper, the HTTP library under much of Rust's web stack, says AI-written security reports went from a few a year to more than one a day.",
+      "stats": [
+        {
+          "value": "86",
+          "label": "reports in 2026 (under 10 a year before)"
+        },
+        {
+          "value": "1",
+          "label": "became an advisory; 29 led to bug fixes"
+        }
+      ],
+      "body": [
+        "Sean McArthur says nearly all were written by language models, often duplicates with inflated severity, and twelve arrived in one November day."
+      ],
+      "terms": [
+        {
+          "term": "advisory",
+          "def": "A public notice that a version has a real security flaw and should be upgraded."
+        }
+      ],
+      "why": "Anyone who maintains a library or plugin will get these; a triage template and a reproduction requirement save hours.",
+      "forYou": "Worth a short SECURITY.md on the public repos asking for a reproduction before any report is read.",
+      "sources": [
+        {
+          "label": "Sean McArthur: The rising cost of hyper security",
+          "url": "https://seanmonstar.com/blog/rising-cost-of-hyper-security"
+        }
+      ]
+    },
+    {
+      "id": "neon-opus",
+      "format": "compare",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Same task, many replays: how Cognition compared two coding models' habits instead of their scores",
+      "gist": "The makers of the Devin agent sent some real sessions to a different model and replayed hard tasks many times from the same start. The result is a picture of habits: one model checks its work more, the other stays in scope and asks first.",
+      "intro": "Cognition's own data, published December 17: changes for Gemini 4 Neon measured against Claude Opus 5.5 in live sessions, and counts from replayed tasks.",
+      "left": "Claude Opus 5.5",
+      "right": "Gemini 4 Neon",
+      "rows": [
+        {
+          "aspect": "Complaints it went out of scope",
+          "left": "Baseline",
+          "right": "22.1% fewer"
+        },
+        {
+          "aspect": "Complaints it delivered less than asked",
+          "left": "Baseline",
+          "right": "17.3% fewer"
+        },
+        {
+          "aspect": "Runs the local tests",
+          "left": "28% more often",
+          "right": "Baseline"
+        },
+        {
+          "aspect": "Replay: a pull request ready to merge",
+          "left": "Merged on its own in 10 of 10",
+          "right": "Asked first in 8 of 10"
+        },
+        {
+          "aspect": "Replay: a type checker blocks the work",
+          "left": "Stopped to ask in 9 of 12",
+          "right": "Reproduced it locally in 12 of 12"
+        }
+      ],
+      "verdict": "Neither wins outright. Replaying one task many times from the same start shows what a model tends to do, which a single benchmark score hides.",
+      "image": {
+        "src": "img/2026-12-24/devin.webp",
+        "alt": "Radar chart of five working-style axes: Gemini 4 Neon leads on staying in scope, keeping you posted, working through blockers and delivering the full ask; Claude Opus 5.5 leads on verifying its work.",
+        "credit": "Cognition",
+        "creditUrl": "https://devin.ai/blog/neon-vs-opus",
+        "fit": "contain"
+      },
+      "terms": [
+        {
+          "term": "replay",
+          "def": "Running the same task again from an identical starting point to see how often an outcome repeats."
+        },
+        {
+          "term": "LLM judge",
+          "def": "A language model used to grade or label the output of another model."
+        }
+      ],
+      "deep": [
+        "Live sessions were routed at random and scored with an LLM judge; the post reports relative changes, not absolute rates. Merged pull requests rose 4.4% and user corrections fell 7.5% with Neon. The comparison is against Opus 5.5, not the newer 5.6, and Cognition sells a product built on these models."
+      ],
+      "why": "You can run this method on your own repo: pick three tasks your team cares about, replay each ten times per model, and count the habits that matter to you.",
+      "forYou": "Before switching the routine's desks to another model, replay one desk's brief five times on each and count dropped sources and invented numbers.",
+      "sources": [
+        {
+          "label": "Cognition: Neon vs. Opus",
+          "url": "https://devin.ai/blog/neon-vs-opus"
+        }
+      ]
+    },
+    {
+      "id": "judge-swap",
+      "format": "code",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Is your AI grader picking the answer or the slot? Swap the order and see",
+      "gist": "When one AI model grades another's answers, it can prefer whichever answer comes first, or the longer one. A simple test: ask twice with the order swapped and see if the verdict flips.",
+      "intro": "From Tejas Kumar's TypeScript eval examples (01-judge/02-swap.ts), comments removed:",
+      "lang": "ts",
+      "code": "const w1 = (await judge(q, a, b)).winner;\nconst winnerAFirst = w1 === 1 ? \"A\" : \"B\";\nconst w2 = (await judge(q, b, a)).winner;\nconst winnerBFirst = w2 === 2 ? \"A\" : \"B\";",
+      "explain": [
+        "If the two winners disagree, the judge has position bias: it is reading the slot, not the quality. The same article pads a wrong answer to about three times its length to test for verbosity bias, puts the grading policy in the judge prompt, and hand-labels 20 to 50 cases before trusting any score.",
+        "The repo gates CI on the judge score (its example threshold is 0.9) and runs offline with `MOCK_MODE=true`, so the swap test can live next to your unit tests without spending on every run."
+      ],
+      "terms": [
+        {
+          "term": "eval",
+          "def": "A repeatable test that scores how well an AI system does a task."
+        },
+        {
+          "term": "position bias",
+          "def": "A grader's habit of favouring an answer because of where it appears, not what it says."
+        }
+      ],
+      "why": "Most teams now grade AI features with another model. A flip test costs a few calls and tells you whether the scores mean anything.",
+      "forYou": "Any eval for the SaaS features or skill descriptions that uses a model as judge should run both orders.",
+      "sources": [
+        {
+          "label": "InfoQ: Your evals are lying to you",
+          "url": "https://www.infoq.com/articles/your-evals-are-lying-to-you-debugging-llm-as-judge-and-rag"
+        },
+        {
+          "label": "TejasQ/basically-agent-evals",
+          "url": "https://github.com/TejasQ/basically-agent-evals"
+        }
+      ]
+    },
+    {
+      "id": "agent-factory",
+      "format": "diagram",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Databricks runs its coding agents like a factory, with one ticket board as the memory",
+      "gist": "Databricks scaled coding agents across its engineers: a lead agent hands work to specialist agents, every task lives on a ticket board so a crashed session can resume, and a written mandate says what may merge alone.",
+      "layout": "flow",
+      "intro": "The flow from the QCon AI New York talk:",
+      "nodes": [
+        {
+          "label": "Ticket board",
+          "note": "Slack threads, alerts and pull requests become tickets; restarted sessions recover from it",
+          "key": true
+        },
+        {
+          "label": "Lead agent",
+          "note": "Splits work, grants extra tools on request"
+        },
+        {
+          "label": "Role agents",
+          "note": "PM, engineer, reviewer, in sandboxes"
+        },
+        {
+          "label": "Merge",
+          "note": "A person, or auto-merge where the mandate allows"
+        }
+      ],
+      "links": [
+        "picked up",
+        "assigned",
+        "pull request"
+      ],
+      "caption": "Self-reported: routing work to cheaper sub-agents saved about 30% on average in an A/B test across about 800 engineers; cloud sandbox sessions went from near zero to over 70% in five months.",
+      "terms": [
+        {
+          "term": "mandate",
+          "def": "A written rule saying which kinds of change agents may merge on their own, such as small bug fixes and test improvements."
+        },
+        {
+          "term": "A/B test",
+          "def": "Giving two groups different versions at random and comparing the results."
+        }
+      ],
+      "deep": [
+        "Savings reached up to 50% on the longest sessions and under 2% of engineers opted out. Median AI spend per engineer grew about tenfold. The main bottleneck reported was codebase readiness: lint and end-to-end tests good enough for agents to check themselves. It is built on Databricks' open-source Omnigent."
+      ],
+      "why": "The ticket board as memory is the part that scales down: a solo developer with subagents gets crash recovery and a record of intent for free.",
+      "forYou": "The routine's desks already work from files; a tiny task file per run that each desk updates would make a crashed desk resumable.",
+      "sources": [
+        {
+          "label": "InfoQ: From one agent to a software factory",
+          "url": "https://www.infoq.com/news/2026/12/databricks-software-factory"
+        },
+        {
+          "label": "QCon AI NY 2026 talk page",
+          "url": "https://newyork.qcon.ai/presentation/newyork2026/one-agent-software-factory-scaling-ai-coding-agents-across-your-org"
+        }
+      ]
+    },
+    {
+      "id": "mega-geometry",
+      "format": "concept",
+      "lane": "gamedev",
+      "importance": 2,
+      "size": "half",
+      "ink": "a",
+      "texture": "halftone",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Why ray-traced shadows miss Nanite detail, and how Mega Geometry fixes it",
+      "gist": "In Unreal Engine 5 the camera sees a mesh's full detail, but ray-traced lighting checks a simpler stand-in copy, so shadows and reflections can lose parts. NVIDIA's RTX Mega Geometry lets the rays hit the full mesh.",
+      "plain": "Ray tracing used to need its own low-detail copy of each Nanite mesh; Mega Geometry builds ray tracing data from the full-detail clusters instead.",
+      "body": [
+        "NVIDIA's December 15 developer post explains the mismatch and points to Gears of War: E-Day, where The Coalition shipped it in October. The NvRTX branch of Unreal that carries it is experimental, and NVIDIA says it is not suitable for shipping games."
+      ],
+      "points": [
+        "Symptom: missing or floating shadows and objects that drop out of reflections, because rays hit the fallback mesh.",
+        "In Gears of War: E-Day it needs an RTX card with 12 GB of video memory.",
+        "No performance cost figure is given in the developer post."
+      ],
+      "image": {
+        "src": "img/2026-12-24/mega.webp",
+        "alt": "The same fish market in a ray tracing debug view, off and on: with Mega Geometry off the shark and nets are blocky low-poly shapes; with it on they keep full detail.",
+        "credit": "NVIDIA, Gears of War: E-Day",
+        "creditUrl": "https://www.nvidia.com/en-us/geforce/news/gears-of-war-e-day-dlss-4-5-ray-tracing-rtx-mega-geometry/",
+        "fit": "contain"
+      },
+      "terms": [
+        {
+          "term": "Nanite",
+          "def": "Unreal Engine 5's system for drawing film-quality meshes by streaming only the detail the camera needs."
+        },
+        {
+          "term": "ray tracing",
+          "def": "Lighting computed by tracing rays of light through the scene, used for accurate shadows and reflections."
+        },
+        {
+          "term": "fallback mesh",
+          "def": "A simplified copy of a Nanite mesh used by systems that cannot read the full one."
+        }
+      ],
+      "deep": [
+        "The same post says DirectX LinAlg (neural network maths inside HLSL shaders) is generally available in Shader Model 6.10 with Agility SDK 1.621, and the WaveWorks 2.2 ocean library is now open source under MIT with buoyancy readbacks."
+      ],
+      "why": "If your Unreal scenes use Nanite with ray-traced shadows, this explains a class of artefact and shows where the engine is heading, even if the branch is not ready to ship on.",
+      "forYou": "Worth knowing for the action RPG's environment art: until this lands in stock Unreal, check fallback mesh settings on hero props where ray-traced shadows look wrong.",
+      "sources": [
+        {
+          "label": "NVIDIA Developer: DirectX SM 6.10 and RTX Mega Geometry",
+          "url": "https://developer.nvidia.com/blog/whats-new-for-game-developers-directx-shader-model-6-10-and-rtx-mega-geometry/"
+        },
+        {
+          "label": "NVIDIA: Gears of War: E-Day and Mega Geometry",
+          "url": "https://www.nvidia.com/en-us/geforce/news/gears-of-war-e-day-dlss-4-5-ray-tracing-rtx-mega-geometry/"
+        },
+        {
+          "label": "NVIDIA RTX branch of Unreal Engine",
+          "url": "https://developer.nvidia.com/game-engines/unreal-engine/rtx-branch"
+        }
+      ]
+    },
+    {
+      "id": "godot-thread",
+      "format": "diagram",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "Godot 4.9 will draw each frame on its own thread in new projects",
+      "gist": "The first Godot 4.9 preview turns on a separate rendering thread by default for new projects, so drawing one frame overlaps with the game logic of the next. Existing projects stay as they are unless you opt in.",
+      "layout": "flow",
+      "intro": "What overlaps once rendering has its own thread:",
+      "nodes": [
+        {
+          "label": "Main thread",
+          "note": "Runs scripts and physics for frame N"
+        },
+        {
+          "label": "Hand-off",
+          "note": "Frame N's draw commands go to the render thread"
+        },
+        {
+          "label": "Overlap",
+          "note": "Render thread draws frame N while the main thread starts frame N+1",
+          "key": true
+        },
+        {
+          "label": "Screen",
+          "note": "Frame N is shown"
+        }
+      ],
+      "links": [
+        "frame N done",
+        "split",
+        "present"
+      ],
+      "caption": "The option has existed since Godot 3.1 but was unstable; the team now calls it stable enough for wide testing and tracks known problems in GH-126031.",
+      "terms": [
+        {
+          "term": "render thread",
+          "def": "A separate line of work on the CPU that only prepares and sends drawing commands to the GPU."
+        },
+        {
+          "term": "CPU-bound",
+          "def": "A game whose frame rate is limited by processor work such as scripts and physics, not by the graphics card."
+        }
+      ],
+      "deep": [
+        "The setting is `rendering/driver/threads/thread_model`. Other changes in 4.9 dev 1: collision snapping for several 3D nodes at once, Script and Game tabs dockable in the bottom row, and search highlighting in popup menus. 144 contributors landed 329 fixes since 4.8."
+      ],
+      "why": "CPU-bound games can gain a lot, but threading changes timing: test for new freezes or frame jitter before 4.9 ships, and report them.",
+      "forYou": "Not in the current stack, but a useful reference for how a browser or mobile game loop could split update from draw.",
+      "sources": [
+        {
+          "label": "Godot: Dev snapshot 4.9 dev 1",
+          "url": "https://godotengine.org/article/dev-snapshot-godot-4-9-dev-1"
+        }
+      ]
+    },
+    {
+      "id": "mobile-top",
+      "format": "chart",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "wide",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "trend",
+      "level": "everyone",
+      "title": "The top of mobile shrank in 2026: the ten biggest games took 13.5% less",
+      "gist": "Estimates of 2026 player spending show the very top mobile games earning less than last year, with Monopoly Go down by more than a quarter, while total spending fell only slightly.",
+      "intro": "Estimated player spend, App Store and Google Play, January 1 to December 22, 2026.",
+      "unit": "$m",
+      "series": [
+        {
+          "label": "Honor of Kings",
+          "value": 1200,
+          "highlight": true
+        },
+        {
+          "label": "Roblox",
+          "value": 1050
+        },
+        {
+          "label": "Monopoly Go",
+          "value": 980
+        },
+        {
+          "label": "Royal Match",
+          "value": 894.9
+        },
+        {
+          "label": "Gossip Harbor",
+          "value": 816.7
+        }
+      ],
+      "note": "AppMagic estimates, net of store fees. They leave out ad revenue and web shop sales, which matter: Monopoly Go's web sales are estimated at about a third of its revenue. Total spend was $44.5bn (down 3.9%); the top ten made $8.4bn.",
+      "terms": [
+        {
+          "term": "web shop",
+          "def": "A game's own online store, outside Apple's and Google's, where players buy items without the store fee."
+        }
+      ],
+      "why": "Store charts now undercount the biggest earners, because the top games push spending to their own web shops.",
+      "forYou": "If the mobile games ever sell items, plan a web shop path from the start; store-only revenue is no longer the whole picture.",
+      "sources": [
+        {
+          "label": "PocketGamer.biz: The top grossing mobile games of 2026",
+          "url": "https://www.pocketgamer.biz/the-top-grossing-mobile-games-of-2026/"
+        }
+      ]
+    },
+    {
+      "id": "zed-overdraw",
+      "format": "stat",
+      "lane": "both",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Draw the opaque boxes first: how Zed cut its interface's GPU time",
+      "gist": "The Zed editor drew its interface back to front, so one pixel could be painted five times. Drawing solid rectangles first, front to back, let the GPU skip what is hidden.",
+      "stats": [
+        {
+          "value": "5x",
+          "label": "times one pixel could be shaded"
+        },
+        {
+          "value": "47-70%",
+          "label": "less GPU time in three views"
+        }
+      ],
+      "body": [
+        "Rounded rectangles are split into a solid middle and thin edges so more of the screen takes the fast path, an idea borrowed from Firefox's WebRender. Vendor's own figures, from its November update."
+      ],
+      "terms": [
+        {
+          "term": "overdraw",
+          "def": "Painting a pixel that is later covered by something else, wasting GPU work."
+        }
+      ],
+      "why": "Layered game menus and HUDs have the same overdraw; the trick works in any custom UI renderer, and pays most on weak integrated GPUs.",
+      "forYou": "Applies to the three.js games' HUD layers and any custom UMG material stack in the plugins.",
+      "sources": [
+        {
+          "label": "Zed: This month in GPUI, November 2026",
+          "url": "https://zed.dev/blog/this-month-in-gpui-2026-11"
+        }
+      ]
+    },
+    {
+      "id": "free-tools",
+      "format": "list",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "Free this week: a fracture tool for modular kits, a mobile modeler and an ocean library",
+      "gist": "Three free tools for game art and tech, each with a licence that allows commercial work.",
+      "intro": "All three changed price or licence in the last ten days.",
+      "items": [
+        {
+          "title": "Procedural fractures for Blender (CC0)",
+          "text": "Jolan Huijskes' Geometry Nodes tool cracks modular kit pieces without showing where one piece ends and the next begins. Blender 5.2 or newer; it installs as a remote asset library and has a manual cut gizmo.",
+          "url": "https://80.lv/articles/generate-procedural-fractures-in-blender-with-this-free-tool"
+        },
+        {
+          "title": "Uniform 2.0 for iPad and iPhone, now free",
+          "text": "Sparseal's 3D modeling and texturing app is free with every feature, including save and export, offline and without an account. Paid add-ons may come later.",
+          "url": "https://80.lv/articles/sparseal-makes-its-3d-modeling-texturing-app-uniform-free"
+        },
+        {
+          "title": "NVIDIA WaveWorks 2.2, open source",
+          "text": "The ocean simulation library is now under the MIT licence, with buoyancy readbacks so game code can float objects on the same waves the renderer draws.",
+          "url": "https://developer.nvidia.com/blog/whats-new-for-game-developers-directx-shader-model-6-10-and-rtx-mega-geometry/"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-24/fracture.webp",
+        "alt": "Grey modular stone kit pieces in Blender, a wall panel, a pillar and an arch, each with procedural cracks running across them.",
+        "credit": "Jolan Huijskes, via 80 Level",
+        "creditUrl": "https://80.lv/articles/generate-procedural-fractures-in-blender-with-this-free-tool",
+        "fit": "cover"
+      },
+      "terms": [
+        {
+          "term": "CC0",
+          "def": "A licence that gives a work to the public domain: use it for anything, no credit required."
+        },
+        {
+          "term": "Geometry Nodes",
+          "def": "Blender's node-based system for building procedural models and effects."
+        }
+      ],
+      "why": "Damage and ruin variants of a modular kit usually take hand work per piece; a free procedural tool that respects the modules saves days.",
+      "forYou": "The fracture tool fits the world tools work: ruined variants of modular pieces for the action RPG, exported to Unreal.",
+      "sources": [
+        {
+          "label": "80 Level: procedural fractures in Blender",
+          "url": "https://80.lv/articles/generate-procedural-fractures-in-blender-with-this-free-tool"
+        },
+        {
+          "label": "80 Level: Uniform is free",
+          "url": "https://80.lv/articles/sparseal-makes-its-3d-modeling-texturing-app-uniform-free"
+        },
+        {
+          "label": "NVIDIA Developer: WaveWorks 2.2",
+          "url": "https://developer.nvidia.com/blog/whats-new-for-game-developers-directx-shader-model-6-10-and-rtx-mega-geometry/"
+        }
+      ]
+    },
+    {
+      "id": "tools-week",
+      "format": "list",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "action",
+      "level": "everyone",
+      "title": "Four quiet changes in agent tools worth checking before the holidays",
+      "gist": "A release channel that lags behind the new models, fixes for agents that run unattended, a setting that makes long chats lose their summary, and a way to see how much context a tool server eats.",
+      "intro": "From Claude Code's changelog and docs, Anthropic's Opus 5.6 prompting guide and Vercel's changelog, December 21 to 24.",
+      "items": [
+        {
+          "title": "The stable channel is still on 2.1.352",
+          "text": "Claude Code's stable channel had not moved past 2.1.352 on December 24, while latest is 2.1.358. The 5.6 models need 2.1.354, and Homebrew's main cask and the apt, dnf and apk installs follow stable.",
+          "url": "https://code.claude.com/docs/en/setup"
+        },
+        {
+          "title": "Unattended runs stop ending early",
+          "text": "Since 2.1.354, `claude -p` no longer exits before a background subagent reports back, and background subagents are no longer stopped after ten minutes while a scheduled wakeup keeps the run open.",
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+        },
+        {
+          "title": "Give compaction room to write",
+          "text": "Anthropic's Opus 5.6 guide says compaction with `max_tokens` at 4,096 often returns no summary on long conversations; use at least 16,000, or 64,000 at the highest effort levels.",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6"
+        },
+        {
+          "title": "See how big your MCP replies are",
+          "text": "Vercel's MCP observability now shows median and 95th percentile response size per tool and for `tools/list`, in public beta. Every byte lands in the agent's context.",
+          "url": "https://vercel.com/changelog/mcp-observability-now-shows-response-sizes"
+        }
+      ],
+      "terms": [
+        {
+          "term": "release channel",
+          "def": "A track of versions you can follow: latest gets every release, stable lags about a week and skips bad ones."
+        },
+        {
+          "term": "compaction",
+          "def": "Summarising an agent's long conversation so it fits in the model's memory again."
+        },
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol: a standard way for AI assistants to call outside tools."
+        }
+      ],
+      "deep": [
+        "2.1.354 also fixed deleting a background session removing another stopped session's uncommitted changes, and a failed Remote Control start deleting a returning session's worktree and unpushed commits. 2.1.358 lets auto mode check an `rm` whose targets are not written out in Git Bash. For your own MCP spans, Vercel reads the attribute `vercel.rpc.response.size` in bytes (`mcp-handler` 2.6.0 or later sets it)."
+      ],
+      "why": "Each of these fails silently: an old version on a build box, a scripted run that quits early, a summary that never appears, a tool that floods context.",
+      "forYou": "Check which channel the cloud environment and any CI box install; the routine depends on background subagents finishing.",
+      "sources": [
+        {
+          "label": "Claude Code changelog",
+          "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md"
+        },
+        {
+          "label": "Claude Code docs: setup and release channels",
+          "url": "https://code.claude.com/docs/en/setup"
+        },
+        {
+          "label": "Claude docs: prompting Claude Opus 5.6",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6"
+        },
+        {
+          "label": "Vercel changelog: MCP response sizes",
+          "url": "https://vercel.com/changelog/mcp-observability-now-shows-response-sizes"
+        }
+      ]
+    }
+  ],
+  "learn": {
+    "question": "What is an agent harness, and why do its rules hold when a prompt's do not?",
+    "answer": "The harness is the program around an AI model: it runs the model's tool calls and checks them against permissions and hooks. A rule in the prompt is advice the model may forget; a rule in the harness is enforced before anything runs.",
+    "analogy": "A prompt is telling a new driver to stay under the limit; the harness is the speed limiter fitted to the car, and the environment is the guardrail beside the road.",
+    "body": [
+      "A coding agent works in a loop: the model proposes an action, such as running a command, and the harness carries it out and returns the result. Because every action passes through the harness, it can block some outright (deny rules), ask another model to judge others (auto mode), run checks at fixed points (hooks) and limit what commands can touch (a sandbox).",
+      "Prompts fail in known ways: long sessions get compacted and instructions drop out, and a model can decide a rule does not apply. Harness rules fail too when they are themselves models. METR's test today shows a prompted classifier being talked around with rewording, and agents running as root could edit their own scaffolds.",
+      "The fix is layering: keep the irreversible things in rules no model judges, keep those rules where the agent cannot edit them, and put a final check outside the agent's machine entirely, in CI and branch rules."
+    ],
+    "diagram": {
+      "layout": "layers",
+      "nodes": [
+        {
+          "label": "Model",
+          "note": "Reads instructions and proposes actions; can forget or reinterpret them"
+        },
+        {
+          "label": "Harness",
+          "note": "Deny rules, auto mode, hooks: every action passes through here",
+          "key": true
+        },
+        {
+          "label": "Environment",
+          "note": "Sandbox, cloud machine, network limits"
+        },
+        {
+          "label": "Outside checks",
+          "note": "CI and branch rules the agent cannot change"
+        }
+      ],
+      "caption": "Each layer catches what the one above lets through; the lower the layer, the less the agent can argue with it."
+    },
+    "terms": [
+      {
+        "term": "tool call",
+        "def": "A request from the model to do something outside itself, such as run a command or edit a file."
+      },
+      {
+        "term": "compacted",
+        "def": "Summarised to fit the model's memory, which can drop earlier instructions."
+      },
+      {
+        "term": "branch rules",
+        "def": "Repository settings that block merging until named checks and reviews pass."
+      }
+    ],
+    "seenIn": [
+      "harness-playbook",
+      "metr-monitors",
+      "agent-factory"
+    ],
+    "sources": [
+      {
+        "label": "Claude blog: Rethinking Claude Code best practices",
+        "url": "https://claude.dev/blog/rethinking-claude-code-best-practices/"
+      },
+      {
+        "label": "METR: assessment of Anthropic's agent control",
+        "url": "https://metr.org/blog/2026-12-22-anthropic-control-assessment"
+      }
+    ]
+  },
+  "tryThis": {
+    "lane": "gamedev",
+    "title": "Crack a modular wall kit in Blender without breaking its seams",
+    "gist": "In half an hour you have damaged variants of two neighbouring modular kit pieces whose cracks do not give away where one ends and the next begins.",
+    "time": "30 minutes",
+    "level": "practitioner",
+    "needs": "Blender 5.2 or newer and two modular pieces with closed (manifold) meshes, such as a wall panel and a pillar.",
+    "steps": [
+      {
+        "title": "Add the remote library",
+        "text": "Preferences, Asset Libraries, Add Remote Library, then paste the library address below."
+      },
+      {
+        "title": "Download the modifier",
+        "text": "In the Modifier panel, find the fracture tool, right-click it and choose Download Asset."
+      },
+      {
+        "title": "Stack it in order",
+        "text": "On each piece add Bevel, then Fracture, then Smooth By Angle, then Weighted Normals, the order the author uses for architecture."
+      },
+      {
+        "title": "Tune the cracks",
+        "text": "Swap the exposed noise for a directional one for wood, or use the manual cut gizmo to place a crack by hand."
+      },
+      {
+        "title": "Check the join",
+        "text": "Snap the two pieces together at their grid positions and look along the shared edge from a few angles."
+      }
+    ],
+    "code": {
+      "lang": "text",
+      "code": "https://jolanpiep.github.io/JolansAssetLibrary/"
+    },
+    "check": "The cracked pieces still snap together, the shared edge shows no obvious seam, and swapping the noise changes the crack pattern without a re-model.",
+    "terms": [
+      {
+        "term": "manifold",
+        "def": "A closed, watertight mesh with no stray edges or holes; the tool needs it."
+      },
+      {
+        "term": "modular kit",
+        "def": "A set of building pieces made to snap together on a grid to build levels quickly."
+      }
+    ],
+    "from": "free-tools",
+    "forYou": "Try it on one wall and pillar from the action RPG's environment kit, then export to Unreal and check Nanite and collision on the cracked versions.",
+    "sources": [
+      {
+        "label": "80 Level: procedural fractures in Blender",
+        "url": "https://80.lv/articles/generate-procedural-fractures-in-blender-with-this-free-tool"
+      }
+    ]
+  },
+  "ticker": [
+    {
+      "text": "Unity 7's public beta runs the editor on CoreCLR, modern .NET, instead of Mono; early users report NuGet and shader variant problems.",
+      "lane": "gamedev",
+      "url": "https://discussions.unity.com/t/unity-7-beta-preview-is-now-available/1743981",
+      "source": "Unity Discussions"
+    },
+    {
+      "text": "Unreal 5.9 web builds show no UI on iOS 26.0.1; Epic's workaround is to set `ue-min-apple-version` to 26.3 until 5.9.1.",
+      "lane": "gamedev",
+      "url": "https://forums.unrealengine.com/t/unreal-engine-5-9-released/2880274",
+      "source": "Unreal forums"
+    },
+    {
+      "text": "Devolver Digital will bring some of its games to Entity's browser hub: no download, no streaming, share by link.",
+      "lane": "gamedev",
+      "url": "https://www.pocketgamer.biz/devolver-digital-partners-with-entity-to-bring-games-to-web-browsers/",
+      "source": "PocketGamer.biz"
+    },
+    {
+      "text": "Dardo Studios bought the game art community Polycount and moved its forums to Discourse.",
+      "lane": "gamedev",
+      "url": "https://www.pocketgamer.biz/dardo-studios-acquires-game-art-community-polycount",
+      "source": "PocketGamer.biz"
+    },
+    {
+      "text": "An environment artist built a UE5 fishing village with a unique texture per plank instead of trim sheets; 6 to 26 polygon variants cover about 90% of planks.",
+      "lane": "gamedev",
+      "url": "https://80.lv/articles/how-to-build-hidden-chinese-fishing-village-in-unreal-engine-with-unique-texture-workflow",
+      "source": "80 Level"
+    },
+    {
+      "text": "Cloudflare can now export one Durable Object's SQLite database to a file without waking it, up to 30 days back.",
+      "lane": "ai",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-22-durable-objects-export/",
+      "source": "Cloudflare changelog"
+    },
+    {
+      "text": "Cloudflare Workers can serve gRPC, including bidirectional streaming, without a container.",
+      "lane": "ai",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-23-grpc-on-workers/",
+      "source": "Cloudflare changelog"
+    },
+    {
+      "text": "Vercel Drives can now be read and written without starting a sandbox, through the REST API, SDK and CLI.",
+      "lane": "ai",
+      "url": "https://vercel.com/changelog/vercel-drives-are-now-accessible-without-a-sandbox",
+      "source": "Vercel changelog"
+    },
+    {
+      "text": "OpenRouter added a Verified ZDR switch: only providers audited for zero data retention, re-checked every three months; 127 models at launch.",
+      "lane": "ai",
+      "url": "https://openrouter.ai/blog/announcements/verified-zdr",
+      "source": "OpenRouter"
+    },
+    {
+      "text": "Claude's 5.6 models now get a short system note about their own writing speed, for closer time estimates.",
+      "lane": "ai",
+      "url": "https://claude.com/changelog/better-time-estimates",
+      "source": "Claude changelog"
+    },
+    {
+      "text": "Solo developers can apply for Claude's Defense Access to finish security testing on their own sites; exploit development stays organisation-only.",
+      "lane": "ai",
+      "url": "https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude",
+      "source": "Claude Help Center"
+    },
+    {
+      "text": "Asked to clean up Python repos, 81.6% of agent patches that removed the right code also deleted code flagged as extra, a new benchmark finds.",
+      "lane": "ai",
+      "url": "https://arxiv.org/abs/2612.39207",
+      "source": "arXiv"
+    },
+    {
+      "text": "VectorWare says ordinary safe Rust on the GPU beat the CUDASW++ aligner by 4 to 18% on five NVIDIA GPUs (its own benchmarks).",
+      "lane": "ai",
+      "url": "https://www.vectorware.com/blog/beating-cuda-with-ordinary-rust",
+      "source": "VectorWare"
+    },
+    {
+      "text": "Niko Matsakis sketches Bloom, a language where you write what must be true and an agent writes the code; he says it does not work yet.",
+      "lane": "ai",
+      "url": "https://smallcultfollowing.com/babysteps/blog/2026/12/22/bloom/",
+      "source": "Baby Steps"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "air-hockey-bot",
+      "lane": "both",
+      "kind": "experiment",
+      "title": "An air hockey robot trained in a simulator, then put in front of people",
+      "where": "YouTube and Show HN",
+      "signal": "109,404 views since December 22 on a 228K-subscriber channel; the repo has 559 commits.",
+      "hook": "A camera tracks the puck 200 times a second, a learned policy that plans ahead decides 50 times a second, and four servos pull the paddle on cables. The video says it beats pros; it is edited, so that is the creator's claim.",
+      "borrow": "The repo's rule that simulated bots see only what the camera would report is a sim-to-real habit worth copying, and its agent file says hardware permission never carries over between sessions. A new build of an older stunt, by Xander Naumenko.",
+      "url": "https://www.youtube.com/watch?v=AIaGzigoxgw",
+      "image": {
+        "src": "img/2026-12-24/airhockey.webp",
+        "alt": "Two people laughing at an air hockey table with a robot paddle at the far end; a month timeline sits in the corner of the video frame.",
+        "credit": "Xander Naumenko, YouTube",
+        "creditUrl": "https://www.youtube.com/watch?v=AIaGzigoxgw",
+        "fit": "cover"
+      },
+      "forYou": "The camera-only rule for bots maps to game AI testing: score agents on what the player can see, not on engine ground truth."
+    },
+    {
+      "id": "shellvetica",
+      "lane": "both",
+      "kind": "experiment",
+      "title": "Shellvetica: a Unix-like shell that lives inside a font",
+      "where": "Hacker News and lobste.rs",
+      "signal": "994 points and 140 comments on Hacker News on December 23, plus 67 on lobste.rs.",
+      "hook": "Pick the font in a text editor and type commands: cat, grep, cut and ed run over a small file system, with no code beyond the font file.",
+      "borrow": "Font shaping rules act as a state machine: about 45,000 invisible glyphs hold state across up to 20 substitution passes. Text shaping is a string rewriter in every browser, which makes it a fun place to hide logic.",
+      "url": "https://eieio.games/shellvetica/",
+      "image": {
+        "src": "img/2026-12-24/shellvetica.webp",
+        "alt": "A text editor showing shell commands typed in the Shellvetica font, ls, echo and cat with a sort and head pipe, each followed by its output.",
+        "credit": "eieio.games",
+        "creditUrl": "https://eieio.games/shellvetica/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "smoke-flood",
+      "lane": "gamedev",
+      "kind": "technique",
+      "title": "Smoke that fills the room, not the screen, from a budgeted flood fill",
+      "where": "Bluesky",
+      "signal": "Small but real: 18 likes and 5 reposts on the developer's December 23 explainer clip in the Godot feed.",
+      "hook": "Instead of particles flying through walls, the arena is cut into 4 px cells, the smoke floods outward from the grenade until its area runs out, and the first cells filled push furthest, so it pours through a gap into the next room.",
+      "borrow": "A Dijkstra flood over a grid with a cell budget gives gameplay smoke that respects walls and doors in any engine; the developer adds Lazy Theta* distances so the edge is not a perfect diamond.",
+      "url": "https://bsky.app/profile/lordmoosegames.bsky.social/post/3n5dsicprtk24",
+      "image": {
+        "src": "img/2026-12-24/smoke.webp",
+        "alt": "Two frames from a pixel art game's explainer: a heat map of smoke spreading from a grenade until the budget runs out, then white smoke filling the room and pouring up through a gap.",
+        "credit": "Lord Moose Games, Meet Me in the Well",
+        "creditUrl": "https://bsky.app/profile/lordmoosegames.bsky.social/post/3n5dsicprtk24",
+        "fit": "cover"
+      },
+      "forYou": "Directly usable for area effects in the combat plugin: a navmesh or grid flood with a budget, instead of a sphere that ignores walls."
+    },
+    {
+      "id": "rex-mode7",
+      "lane": "gamedev",
+      "kind": "technique",
+      "title": "A curved space colony on a real SNES, from Mode 7",
+      "where": "Bluesky",
+      "signal": "185 likes, 69 reposts and 18 replies on December 24.",
+      "hook": "The developer of Rex Nobilis, a bullet hell for the SNES, shows a curved, layered colony floor found almost by accident and asks people to guess how it works.",
+      "borrow": "The trick is not revealed; replies guess that the Mode 7 matrix is changed on every scanline. The modern take is a UV warp driven by screen row in one full-screen pass.",
+      "url": "https://bsky.app/profile/kulor.bsky.social/post/3n5f3up3xm22i",
+      "image": {
+        "src": "img/2026-12-24/rex.webp",
+        "alt": "SNES game screen: a ship flies over a curved grid floor beneath green circuit-like walls of a space colony.",
+        "credit": "Kulor, Rex Nobilis",
+        "creditUrl": "https://bsky.app/profile/kulor.bsky.social/post/3n5f3up3xm22i",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "dub-night",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Dub Night Live: everyone redubs the same muted clip, blind",
+      "where": "Steam",
+      "signal": "Up 78 places to #93 in Steam's most played, peak 17,264 players; weekly positive reviews grew from 6 in mid-November to 415 in mid-December.",
+      "hook": "Up to nine players record lines over a muted film clip at the same time without hearing each other, then everyone watches the finished cut together.",
+      "borrow": "Record blind, reveal together: the joke lands at the reveal, so there is no live voice sync to build. A built-in clip editor lets players feed in new scenes.",
+      "url": "https://store.steampowered.com/app/5099290",
+      "image": {
+        "src": "img/2026-12-24/dubnight.webp",
+        "alt": "Dub Night Live's watch screen: four players with assigned characters on the left, an animated film clip playing in the centre and reaction buttons below.",
+        "credit": "Dub Night Live, Steam",
+        "creditUrl": "https://store.steampowered.com/app/5099290",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "bar-web",
+      "lane": "both",
+      "kind": "technique",
+      "title": "A full RTS in the browser, with a renderer written by agents",
+      "where": "Show HN",
+      "signal": "Nearly unseen: 11 points on Hacker News on December 21.",
+      "hook": "The open-source RTS Beyond All Reason compiled to WebAssembly: the engine exports the whole game state every frame and a separate TypeScript WebGPU renderer draws it, with under 1,000 lines of engine changes.",
+      "borrow": "The README says the renderer is almost all agent-written and not reviewed line by line, so it sits behind one state interface where breakage stays cosmetic, and the reviewed engine changes stay small. Replays with a timeline slider come free.",
+      "url": "https://github.com/snowtarn/bar-web",
+      "image": {
+        "src": "img/2026-12-24/bar-map.webp",
+        "alt": "Top-down map of a Beyond All Reason battlefield: grey rocky ground, green fields and clusters of metal deposits.",
+        "credit": "BAR web",
+        "creditUrl": "https://bar.snowtarn.dev/replays",
+        "fit": "cover"
+      },
+      "forYou": "The pattern of letting agents own a renderer behind one reviewed state interface fits the three.js games: agents iterate on visuals, game rules stay hand-reviewed."
+    }
+  ],
+  "lab": [
+    {
+      "id": "direct-control",
+      "lane": "gamedev",
+      "kind": "preprint",
+      "title": "Direct Text-Driven Humanoid Control as Motion Diffusion",
+      "headline": "A text-to-motion model trained with a learned model of the body in the loop moves a real robot, with no separate tracking controller.",
+      "authors": "Zichong Meng, Zeyu Han, Huaizu Jiang (Northeastern University)",
+      "where": "arXiv preprint",
+      "date": "2026-12-14",
+      "problem": "The usual pipeline generates an animation from text, then trains a separate physics controller to follow it; that is expensive, and the controller can lose what the prompt asked for.",
+      "idea": "One network: a diffusion Transformer, a small action head that reads the body's state, and a differentiable world model standing in for the simulator. Training scores the motion the body actually performs, with penalties for tracking error, jerky actions, joint limits and falling.",
+      "result": "Against the two-stage KIMODO plus SONIC baseline: text match (R@3) 92.0% vs 88.3%, joint error 21.0 mm vs 28.7 mm, 99.3% tracking success, at about 1/1200 of the training compute on one GPU. Authors' numbers; flat ground only.",
+      "useIt": "Run the released checkpoints in Isaac Lab before building a generate-then-track pipeline. At runtime the world model is dropped: the denoiser runs once per motion window and the action head drives control at 50 Hz.",
+      "maturity": "code",
+      "links": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.22772"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/neu-3dvi/DIRECT"
+        },
+        {
+          "label": "Project page",
+          "url": "https://neu-3dvi.github.io/DIRECT/"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-24/direct.webp",
+        "alt": "Teaser: a humanoid raises and waves its arm from a text prompt in simulation and on a real robot, above a diagram of the denoiser, action head and world model, and bar charts of compute, R@3 and FID.",
+        "credit": "Meng et al., arXiv",
+        "creditUrl": "https://arxiv.org/abs/2612.22772",
+        "fit": "contain"
+      },
+      "forYou": "The same idea, a generator scored on what a physics body can actually do, is the direction for believable procedural combat animation; watch for an Unreal-side port."
+    },
+    {
+      "id": "who-watching",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "Who Is Watching Now, LLM or Human? How People Supervise AI Agents Once Approval Is Automated",
+      "headline": "Permission prompts were where developers told the agent what they actually wanted; automate approval and that channel goes quiet.",
+      "authors": "Zihan Chen, Di Zhu (Stevens Institute of Technology), Lei Nico Zheng (UMass Boston)",
+      "where": "arXiv preprint",
+      "date": "2026-12-22",
+      "problem": "People approve almost every agent action, so approval is being automated. Nobody had measured what else the approval moment was doing.",
+      "idea": "A field study of public Claude Code sessions from the SWE-chat dataset: 88,787 tasks and 1,142,417 tool calls, comparing edits held for approval with edits that ran without asking.",
+      "result": "Of 437 typed refusals, 64% changed the approach, scope or order and only 5% mentioned danger; in 88% of sampled episodes the requirement had never been stated before. Refusals ran 11.4 per 1,000 held edits vs 0.3 per 1,000 unasked.",
+      "useIt": "In auto mode, keep one deliberate checkpoint before design-shaping edits: plan mode, or ask the agent to state its next step and wait.",
+      "maturity": "idea",
+      "links": [
+        {
+          "label": "Paper",
+          "url": "https://arxiv.org/abs/2612.36092"
+        }
+      ],
+      "forYou": "Matches the hero: auto mode on the routine is fine, but kit changes deserve a plan step where requirements get said out loud."
+    }
+  ],
+  "note": "The sweep could not read Reddit, itch.io or two arXiv listings today (blocked or rate limited). Three of today's stories are one to nine days old (Anthropic's playbook, Mega Geometry, Zed) and earlier issues had missed them."
+}

@@ -65,6 +65,9 @@ review, developer productivity studies).
   to do with it.
 - Avoid incremental benchmark bumps, surveys, and anything whose only claim is "state of
   the art" without a use.
+- Animation research that keeps motion physically possible rates high (train the motion generator together
+  with a simulated physics body, so it stops inventing moves no body could do): say what the physics loop
+  checks and what it costs at runtime.
 - Vary where results come from. Preprints are most of what exists, so they will lead, but a
   day with three arXiv links should be rare: look for a journal or proceedings paper (ACM TOG,
   Computer Graphics Forum, PACM CGIT, TOSEM), a thesis, a lab report or an industry research
