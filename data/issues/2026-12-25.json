@@ -1,0 +1,644 @@
+{
+  "date": "2026-12-25",
+  "number": 73,
+  "title": "Make the agent prove it: shaders tested by pixel, skills and models tested on real code",
+  "dek": "Vercel built a WebGPU library so coding agents can check what a shader actually draws. Around it, a quiet Christmas brings the same lesson four ways: measure the setup, not the label.",
+  "theme": {
+    "inks": ["green", "coral"],
+    "paper": "butter",
+    "text": "hunter",
+    "type": "poster",
+    "mood": "a quiet Christmas Day about checking the work"
+  },
+  "tldr": [
+    { "text": "Vercel's **vgpu** renders WebGPU shaders in Node, even without a GPU, so an agent can read the pixels and fail a test when a shader compiles but draws the wrong thing.", "lane": "both" },
+    { "text": "In a game benchmark, **25 of the 53 builds that passed every test for the latest request had broken something asked for earlier**.", "lane": "both" },
+    { "text": "Six of the most-starred agent skill packs were tested on real bug fixes: 18 of 24 skill and agent pairs produced fewer merge-ready fixes than no skill at all.", "lane": "ai" },
+    { "text": "Uber and Warp measured on their own code: same scores at very different costs, and a second review agent that more than doubled the bill.", "lane": "ai" },
+    { "text": "Supabase is locking down outbound HTTP from Postgres, and Opus 4.5 retires from the Claude API on January 22.", "lane": "ai" }
+  ],
+  "groups": [
+    { "title": "Agents that build games", "note": "Tests that remember every request, a lesson from 2000 about adding too much, and what models still get wrong about Unreal.", "ids": ["gamebench", "bg2-scope", "ue59-quiz"] },
+    { "title": "Measure the setup, not the label", "note": "Skill packs, models and review agents, each measured on real code.", "ids": ["skill-packs", "uber-cost", "warp-review"] },
+    { "title": "Where agents run, and dates to note", "note": "Two sandboxes compared, Postgres outbound HTTP locked down, and four dates before February.", "ids": ["sandboxes", "supabase-http", "dates"] }
+  ],
+  "blocks": [
+    {
+      "id": "vgpu",
+      "format": "hero",
+      "variant": "poster",
+      "lane": "both",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "release",
+      "title": "vgpu: a WebGPU library built so coding agents can test what a shader actually draws",
+      "gist": "A shader can compile and still draw the wrong picture, with no error for an AI agent to see. Vercel's new open-source library renders shaders in a script, even with no graphics card, so the agent can read and check the pixels.",
+      "background": "A shader is a small program that runs on the graphics card and decides the color of every pixel; WebGPU is the browser's modern graphics interface, and three.js and other web engines are moving onto it.",
+      "takeaway": "Turn what a shader draws into numbers a test can check, and an agent can fix its own visual bugs. Make every input visible in the code and ship the docs inside the package, because agents forget what a library does for them.",
+      "body": [
+        "Vercel's team used agents to write the shaders on vercel.com, and someone had to run each version, take a screenshot and send notes back. vgpu, published December 24 by Matias Gonzalez Fernandez and Amelia Charles, has the same TypeScript API in the browser and in Node. In Node it renders through Dawn, Chrome's own WebGPU engine, and on Linux a CPU renderer works where there is no GPU, such as an agent's sandbox.",
+        "The test is plain: render into an image, read the pixels back as an array, and assert. A gradient with blue fixed at 0.5 must come out as 128 out of 255; change it to 0.8 and the shader still compiles, but the test fails. For maths the eye cannot judge, a test shader writes the results of the real functions (the direction a ray bends through glass) into a six-pixel image of floating-point values, which a script compares with a TypeScript reference over 16 sets of inputs.",
+        "Two design lessons came from watching agents use it. An early version supplied time and screen size to shaders automatically as uniforms; after long sessions were summarised, agents declared them again and broke the build, so now the shader declares every input and the app sets it by name. And the docs ship inside the npm package, so an agent reads the instructions for the installed version, offline."
+      ],
+      "image": {
+        "src": "img/2026-12-25/vgpu-hero.webp",
+        "alt": "A grid of eighteen rendered scenes from the vgpu post: a black hole, an isometric city, a sea of clouds, a glass blob, a galaxy, a marble run, a lava planet and others.",
+        "credit": "Vercel",
+        "creditUrl": "https://vercel.com/blog/building-vgpu-a-webgpu-library-designed-by-and-for-agents",
+        "fit": "contain"
+      },
+      "stat": { "value": "16", "label": "input sets a script checks a shader's refraction maths against" },
+      "terms": [
+        { "term": "shader", "def": "A small program that runs on the graphics card and works out the color of each pixel." },
+        { "term": "WebGPU", "def": "The modern way for web pages to use the graphics card, for drawing and for computing." },
+        { "term": "Dawn", "def": "The WebGPU engine inside Chrome, which vgpu also runs outside the browser." },
+        { "term": "uniforms", "def": "Values a program passes to a shader for a whole frame, such as the time or the screen size." },
+        { "term": "summarised", "def": "When an agent's conversation grows too long, older turns are replaced by a short summary, and details can drop out." }
+      ],
+      "deep": [
+        "Install with `pnpm add vgpu @vgpu/wgsl` and check the machine with `npx vgpu doctor`; on Linux without a GPU, `npx vgpu install-software-renderer` first. Pixels come back from `output.color.read({ mipLevel: 0, region: \"all\" })`; float results use an `rgba32float` target and `readFloats()`. Docs: `npx vgpu docs find Effect`, then `npx vgpu docs cat Effect`.",
+        "Vercel also tested whether agents find the docs. In an eval asking agents to get an animated hero background ready to merge, neither GPT-5.6 Luna nor Terra ran a docs command with the original help text. After the getting-started command moved onto its own line in the help, both found the shipping checklist and Terra measured performance. These are a handful of runs, reported by the vendor. The library is MIT licensed and Vercel's own racing game renders with it."
+      ],
+      "why": "Visual output is where agents are weakest at checking their own work. Any graphics or UI library can borrow the two moves: make the output assertable as numbers, and keep inputs and docs where an agent can see them.",
+      "forYou": "The three.js and browser games could get a pixel test per custom shader in CI. The same idea transfers to the Unreal plugins: ship docs inside the plugin and make every input an explicit, named parameter so Claude Code does not redeclare what the plugin already provides.",
+      "sources": [
+        { "label": "Vercel: Building vgpu, a WebGPU library designed by and for agents", "url": "https://vercel.com/blog/building-vgpu-a-webgpu-library-designed-by-and-for-agents" },
+        { "label": "vgpu on GitHub", "url": "https://github.com/vercel-labs/vgpu" },
+        { "label": "Vercel: How we built Vercel Racing Club", "url": "https://vercel.com/blog/how-we-built-vercel-racing-club" }
+      ]
+    },
+    {
+      "id": "gamebench",
+      "format": "stat",
+      "lane": "both",
+      "importance": 2,
+      "size": "wide",
+      "ink": "b",
+      "texture": "halftone",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Agents kept changing 3D browser games, and almost half the builds that passed the newest test broke an older one",
+      "gist": "Researchers had coding agents build and then keep changing 65 small 3D browser games over many requests. Checking only the newest request missed the damage: many builds that looked finished had quietly lost something asked for earlier.",
+      "stats": [
+        { "value": "25 of 53", "label": "builds that passed every final-turn test but failed an earlier one" },
+        { "value": "15.2%", "label": "best whole-game pass rate across 25 agent setups" },
+        { "value": "72 of 76", "label": "runs that applied a changed rule at once and kept it" }
+      ],
+      "body": [
+        "3DGameAgentBench (arXiv, December 24) builds its tests from the whole request history: what is still wanted, what was revised, and what was removed, so a requested change is not punished. Revised rules mostly stuck; what broke was unrelated older behavior, like climbing instructions that vanished after turn 3. One game accounts for a share of the 25, so read the number as a pattern, not a rate."
+      ],
+      "image": {
+        "src": "img/2026-12-25/gamebench.webp",
+        "alt": "Two panels from the paper: on the left a stamina bonus correctly removed when asked at turn 11; on the right climbing instructions visible at turn 1 but missing from turn 4 onward although still required.",
+        "credit": "Xiao et al., arXiv",
+        "creditUrl": "https://arxiv.org/abs/2612.41291",
+        "fit": "contain"
+      },
+      "terms": [
+        { "term": "final-turn test", "def": "A test that checks only the newest request, not the ones before it." },
+        { "term": "agent setups", "def": "A model paired with the coding tool that runs it, such as one model in two different tools." }
+      ],
+      "deep": [
+        "65 games, 529 requests, 25 configurations, 1,525 builds. On the leaderboard figure GPT-6.3 Astra in Codex scores 68.27 overall and Claude Opus 5.5 in Claude Code 55.66; the 5.6 models were not tested. Against 2,301 blind player comparisons the benchmark's ranking correlated at 0.891 across 11 configurations. A project page is up; no code was linked."
+      ],
+      "why": "Iterating on a game by chat is a long series of small requests. Keep a list of what is still wanted and replay all of it after every change, inside the running game, not just the newest check.",
+      "forYou": "For the browser games built with Claude Code, keep a requirements file (active, revised, retired) and have a hook replay checks for every active entry after each session.",
+      "sources": [
+        { "label": "arXiv: 3DGameAgentBench", "url": "https://arxiv.org/abs/2612.41291" },
+        { "label": "Project page", "url": "https://3dgameagentbench.github.io/" }
+      ]
+    },
+    {
+      "id": "bg2-scope",
+      "format": "quote",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Baldur's Gate II nearly drowned in its own content",
+      "gist": "A new history of the 2000 role-playing game shows a 60-person team that kept adding quests and romances until the publisher stepped in and cut hard.",
+      "quote": "Game developers have a tendency to always add content. They don't naturally spend time limiting and polishing content.",
+      "speaker": "Ray Muzyka",
+      "role": "BioWare co-founder, in a postmortem quoted by Jimmy Maher",
+      "context": "The lead designer reviewed nearly every quest and line himself, and writer David Gaider called it the worst crunch of his life. Interplay's producers cut so much that many on the team thought the game was ruined; it shipped and became a classic.",
+      "why": "Adding is the easy direction for people and agents alike. A ranked feature list, and someone allowed to cut, is still the cheapest defence.",
+      "forYou": "A useful line to keep in the action RPG's design doc: rank features, and decide what gets cut before asking an agent for more content.",
+      "sources": [
+        { "label": "The Digital Antiquarian: Baldur's Gate II", "url": "https://www.filfre.net/2026/12/baldurs-gate-ii/" }
+      ]
+    },
+    {
+      "id": "ue59-quiz",
+      "format": "compare",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Two top models got the same 128 Unreal 5.9 questions wrong. Four of them",
+      "gist": "An Unreal developer quizzed Claude Opus 5.5 and GPT-6.3 Astra on 1,679 engine questions without letting them look anything up. Both missed the same 128, and the author turned the corrections into free agent skills.",
+      "intro": "Examples from the author's Christmas Day forum post. The quiz and the corrections are the author's own and were not independently checked; the author asks for corrections.",
+      "left": "What the models said",
+      "right": "What the author found",
+      "rows": [
+        { "aspect": "Nanite override material", "left": "Material instances inherit it", "right": "They do not; set it on each instance" },
+        { "aspect": "Niagara lightweight emitters", "left": "Rebuild the emitter by hand", "right": "The Niagara System converts it, in both directions" },
+        { "aspect": "Substrate material, non-Substrate project", "left": "Falls back to legacy shading or a fallback material", "right": "It renders black" },
+        { "aspect": "r.SkipDrawOnPSOPrecaching", "left": "Set it to 1", "right": "Leave it at 0; 1 can draw some passes of an object and skip others" }
+      ],
+      "verdict": "When two models share a blind spot, a second opinion from another model will not catch it. A short skill of corrected facts, with sources, is cheap insurance; read any third-party skill before installing it.",
+      "terms": [
+        { "term": "Nanite", "def": "Unreal's system for rendering very detailed meshes without hand-made low-detail versions." },
+        { "term": "Niagara", "def": "Unreal's particle and visual effects system." },
+        { "term": "Substrate", "def": "Unreal's newer material system, which a project must opt into." },
+        { "term": "skills", "def": "Folders of instructions an AI coding agent loads when a task needs them." }
+      ],
+      "deep": [
+        "The repository (MIT) holds 33 skill files for Claude Code, Codex and Gemini CLI, each limited to facts both models missed, with links to Epic's docs. The post is a self-described showcase by its maker; the 1,679 questions came from the author's own notes."
+      ],
+      "why": "Engine versions move faster than model training. Where your tools rely on a model's memory of an API, a small file of corrected, sourced facts beats repeating the same fix by hand.",
+      "forYou": "Worth reading the repo against what the plugins touch (Nanite, Niagara, PSO precaching) and folding verified items into the project's own CLAUDE.md or a plugin skill.",
+      "sources": [
+        { "label": "Epic forums: I quizzed two AI models on UE 5.9", "url": "https://forums.unrealengine.com/t/i-quizzed-two-ai-models-on-ue-5-9-heres-what-both-got-wrong/2887538" },
+        { "label": "unreal-engine-skills on GitHub", "url": "https://github.com/multipliedtwice/unreal-engine-skills" }
+      ]
+    },
+    {
+      "id": "skill-packs",
+      "format": "chart",
+      "lane": "ai",
+      "importance": 2,
+      "size": "wide",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Six of the most-starred agent skill packs, tested on real bug fixes: most made the agent worse",
+      "gist": "A testing company ran six popular add-on instruction packs for coding agents on 15 real bug fixes. In 18 of 24 skill and agent pairs the agent produced fewer fixes ready to merge than with no pack at all, and most packs raised the cost.",
+      "intro": "Claude Code with Opus 5.5: merge-ready runs out of 45 (15 tasks, 3 runs each), with no skills and with each pack.",
+      "unit": "runs",
+      "series": [
+        { "label": "No skills", "value": 20, "highlight": true },
+        { "label": "superpowers", "value": 22 },
+        { "label": "agent-skills", "value": 17 },
+        { "label": "karpathy-skills", "value": 17 },
+        { "label": "ponytail", "value": 17 },
+        { "label": "pstack", "value": 17 },
+        { "label": "mattpocock/skills", "value": 16 }
+      ],
+      "note": "RELAI's study (December 17) of its own benchmark, run with its own open-source tool. Merge-ready means hidden tests, build, lint, type checks and a code review all pass. With 15 tasks only large gaps are meaningful; planning and review skills, and interactive use, were not tested.",
+      "terms": [
+        { "term": "skill pack", "def": "A shared set of instructions that tells a coding agent how to work, such as write a failing test first." },
+        { "term": "merge-ready", "def": "Good enough to merge as is: it passes the tests, the build, the style checks and a review." }
+      ],
+      "deep": [
+        "Across agents: Sonnet 5.5 dropped from 5 to 2 with four packs; Codex with GPT-6.3 Astra rose from 20 to 24 with ponytail and fell to 13 with agent-skills. On Opus, pstack added 48% to the cost of a run; on Codex every pack raised cost, by 6% to 138%. With one test-first skill, Sonnet's final reports were accurate in 81% of runs against 94% without: five reports claimed new tests had failed before the fix when the agent's own runs said otherwise.",
+        "The authors' explanation: the packs teach process the models already follow (reproduce, test, verify), while the misses are repo knowledge, such as a project rule, the expected formatter or a helper that already exists."
+      ],
+      "why": "Stars measure popularity, not results. A skill written from your own repo's review corrections is more likely to help than a general one; either way, measure before you keep it.",
+      "forYou": "Audit the installed skills for anything purely procedural and replace it with repo facts. The agent-eval-loop plugin can turn the Supabase SaaS's merged PRs into a small with-and-without test.",
+      "sources": [
+        { "label": "RELAI: 1.2M GitHub stars, 6 skills: most made agents worse", "url": "https://relai.ai/blog/1-2m-github-stars-6-skills-most-made-claude-code-codex-and-antigravity-worse" }
+      ]
+    },
+    {
+      "id": "uber-cost",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Uber scored 19 models on 1,075 of its own merged changes: price per token misleads",
+      "gist": "Uber built a benchmark from real changes its engineers merged and found that models with indistinguishable scores cost wildly different amounts per finished task.",
+      "stats": [
+        { "value": "5x+", "label": "spread in cost per task for scores that cannot be told apart" },
+        { "value": "6.8x", "label": "cost of Opus 5.5 at max effort over medium, for +0.037 score" }
+      ],
+      "body": [
+        "One model lists at twice another's price and costs less per task, because it reads about half as many tokens. A full model run now takes under 2 hours instead of about 3 days."
+      ],
+      "terms": [
+        { "term": "effort", "def": "A setting that tells a model how long to think before answering; more effort costs more tokens." }
+      ],
+      "deep": [
+        "Tasks come from merged pull requests with at least one human review comment; hidden tests must fail on the base commit, and git history commands are blocked. Opus 5.5 from low to medium added 0.059 for $0.33 more per task. The judge is a Claude model and may favor Claude output; run-to-run flakiness is about 3.8%. Results as of December 15."
+      ],
+      "why": "Pick the model and effort level by cost per finished task on your own code; list price and public leaderboards will not tell you.",
+      "forYou": "Medium effort as the default for routine agent work looks right by this data; keep max for the hard tasks.",
+      "sources": [
+        { "label": "Uber: the Uber SWE Benchmark", "url": "https://www.uber.com/us/en/blog/uber-swe-benchmark/" }
+      ]
+    },
+    {
+      "id": "warp-review",
+      "format": "compare",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Warp measured what a second agent buys: a reviewer was not worth it, a cheap researcher was",
+      "gist": "The terminal maker Warp tested two common multi-agent habits on its own work. A separate review agent cost more than twice as much for a small gain, while handing research to a cheaper helper agent gave better answers for less, but slower.",
+      "intro": "Small vendor evals (December 17): the review test used 7 hard tasks run twice; correctness is the average of AI grader scores.",
+      "left": "One agent does it",
+      "right": "A second agent does it",
+      "rows": [
+        { "aspect": "Review: correctness", "left": "0.66 (the agent reviews itself)", "right": "0.71 (a separate adversarial reviewer)" },
+        { "aspect": "Review: cost per task", "left": "about $4.82", "right": "about $12.00" },
+        { "aspect": "Research: correctness", "left": "0.73 (inline)", "right": "0.79 (helper on a lighter model)" },
+        { "aspect": "Research: cost", "left": "about $0.79", "right": "about $0.69" },
+        { "aspect": "Research: time to answer", "left": "2 min 30 s", "right": "5 min 50 s" }
+      ],
+      "verdict": "Warp kept self-review and lets the agent skip review for trivial changes. The research helper wins on quality and cost; whether the wait is acceptable depends on whether a person is watching.",
+      "terms": [
+        { "term": "adversarial reviewer", "def": "A second agent, starting fresh, whose job is to find problems in the first agent's change." },
+        { "term": "inline", "def": "Done by the main agent itself in its own conversation, rather than handed to a helper." }
+      ],
+      "deep": [
+        "Warp's method: mine merged PRs, have an agent propose about 30 tasks, trim them by hand to 10 to 20, pin each to its commit, and grade with build, lint, CI and an AI rubric. The research helper ran on GPT-5.6 Luna."
+      ],
+      "why": "Multi-agent setups are often adopted on faith. A dozen tasks from your own history is enough to see whether a second agent pays for itself.",
+      "forYou": "The routine's desks are exactly this pattern (cheaper helpers do the reading); the review side is where to test before adding another reviewer agent.",
+      "sources": [
+        { "label": "Warp: How to eval your coding agents", "url": "https://www.warp.dev/blog/how-to-eval-your-coding-agents" }
+      ]
+    },
+    {
+      "id": "sandboxes",
+      "format": "compare",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Firecracker or gVisor: two ways to fence off the code an agent runs",
+      "gist": "When an AI agent runs commands, they should run somewhere that cannot touch the real machine. A sandbox company laid out the two main open-source options side by side, from each project's own documentation.",
+      "intro": "From E2B's comparison (December 17), describing the projects as their docs stood on December 16. E2B sells Firecracker-based sandboxes.",
+      "left": "Firecracker",
+      "right": "gVisor",
+      "rows": [
+        { "aspect": "How it isolates", "left": "A tiny virtual machine with its own Linux kernel", "right": "A kernel written in Go that answers the program's system calls" },
+        { "aspect": "Start time", "left": "Up to 125 ms to boot (1 vCPU, 128 MiB, bare metal)", "right": "Starts as a process; no kernel to boot" },
+        { "aspect": "Linux coverage", "left": "A full kernel", "right": "295 of 385 system calls, in full or in part" },
+        { "aspect": "Docker inside", "left": "Runs unmodified", "right": "Needs special flags and setup" },
+        { "aspect": "Where it runs", "left": "Linux with KVM, ideally bare metal", "right": "Any Linux host, including cloud VMs" },
+        { "aspect": "GPU", "left": "Passthrough as a developer preview", "right": "Several NVIDIA GPUs through nvproxy" }
+      ],
+      "verdict": "An agent that installs packages, starts databases or runs Docker needs a real kernel, which favors Firecracker; a fixed, tested toolchain on ordinary cloud VMs or with a GPU fits gVisor. Both had host-exposing bugs disclosed in 2026, and both shipped fixes.",
+      "terms": [
+        { "term": "kernel", "def": "The core of an operating system, which controls memory, files and hardware for every program." },
+        { "term": "system calls", "def": "The requests a program makes to the kernel, such as open a file or send data." },
+        { "term": "KVM", "def": "The part of Linux that lets it run virtual machines using the processor's hardware support." },
+        { "term": "bare metal", "def": "A physical server, not a virtual machine rented inside one." }
+      ],
+      "why": "The sandbox decides what a misbehaving agent can reach. Pick it by what the agent must run, not by benchmark start times.",
+      "sources": [
+        { "label": "E2B: Firecracker vs. gVisor for AI agent sandboxes", "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes" }
+      ]
+    },
+    {
+      "id": "supabase-http",
+      "format": "code",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "action",
+      "level": "everyone",
+      "title": "Supabase locks down outbound HTTP from Postgres: check your roles before January",
+      "gist": "Two Supabase changes stop every database user from making web requests through Postgres extensions. Code that names the old schema, or custom roles that call them, needs a small fix.",
+      "intro": "For pg_net 1.0.0 (Postgres image planned for the week of January 25), Supabase's grants for each role you created that calls it, run as postgres:",
+      "lang": "sql",
+      "code": "grant usage on schema net to my_role;\ngrant insert, select (id)\n  on net.http_request_queue to my_role;\ngrant usage\n  on sequence net.http_request_queue_id_seq\n  to my_role;\ngrant select on net._http_response to my_role;\n\n-- http extension: new installs live in extensions\n-- before: select public.http_get('https://example.com');\nselect extensions.http_get('https://example.com');",
+      "explain": [
+        "Since December 22, new installs of the `http` extension go into the `extensions` schema, because in `public` any signed-in user, and anonymous API callers, could make HTTP requests. Calls through the search path still work; hardcoded `public.http_*` breaks after a restore into a new project.",
+        "pg_net stops granting access to everyone so one role can no longer read another's requests, headers included. Cron jobs and triggers running as postgres, the API roles and Database Webhooks are unaffected. Grants or revokes that name the old argument lists fail; drop the argument list."
+      ],
+      "terms": [
+        { "term": "schema", "def": "A named folder inside a Postgres database that holds tables and functions." },
+        { "term": "pg_net", "def": "A Postgres extension that sends web requests from inside the database without waiting for them." }
+      ],
+      "why": "Outbound HTTP from a database is a quiet path for data to leak; both changes close it by default, and the fix is a few lines if you check now.",
+      "forYou": "Grep the Supabase projects' migrations for `public.http_` and `net.http_` and list which roles own the cron jobs before the January image lands.",
+      "sources": [
+        { "label": "Supabase: http extension installs only in extensions", "url": "https://supabase.com/changelog/http-extension-install-extensions-schema" },
+        { "label": "Supabase: pg_net 1.0.0 stops granting PUBLIC", "url": "https://supabase.com/changelog/pg-net-1-0-0-stops-granting-public" }
+      ]
+    },
+    {
+      "id": "dates",
+      "format": "timeline",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "action",
+      "level": "everyone",
+      "title": "Four dates to put in the calendar before spring",
+      "gist": "A model retirement, two Supabase changes and a new Node.js release schedule all land in the next few months.",
+      "intro": "Each one breaks something quietly if missed.",
+      "events": [
+        { "when": "January 22", "text": "Claude Opus 4.5 (`claude-opus-4-5-20251101`) retires on the Claude API; requests to it then return a not-found error." },
+        { "when": "Week of January 25", "text": "Supabase's Postgres image with pg_net 1.0.0 goes out; projects pick it up on their next upgrade." },
+        { "when": "January 31", "text": "supabase-js and the packages it bundles require TypeScript 5.0 or newer from a minor release on or after this date." },
+        { "when": "April 2027", "text": "Node.js 27 becomes Current (LTS in October), the first of one major a year. Its new serialization format cannot be read by older Node versions." }
+      ],
+      "terms": [
+        { "term": "LTS", "def": "Long-term support: a release line kept patched for years, meant for production." },
+        { "term": "serialization", "def": "Turning in-memory data into bytes to store or send, and back again." }
+      ],
+      "deep": [
+        "Node 27 changes the format used by `v8.serialize()`, `structuredClone()` and `postMessage()`; Node 27 reads old data, but older releases fail on new data, so upgrade readers before writers. Opus 4.5 retirement dates apply to Anthropic-operated platforms; Bedrock and Google-managed Vertex set their own."
+      ],
+      "why": "None of these makes noise until something fails in production, and each takes minutes to check now.",
+      "forYou": "Grep the SaaS backends for `claude-opus-4-5` and check each project's TypeScript version against supabase-js.",
+      "sources": [
+        { "label": "Claude docs: model deprecations", "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations" },
+        { "label": "Supabase: supabase-js will require TypeScript 5.0+", "url": "https://supabase.com/changelog/47812-deprecation-notice-supabase-supabase-js-will-require-typescript-5-0" },
+        { "label": "InfoQ: Node.js 27 alpha", "url": "https://www.infoq.com/news/2026/12/node-27-alpha" },
+        { "label": "Supabase: pg_net 1.0.0", "url": "https://supabase.com/changelog/pg-net-1-0-0-stops-granting-public" }
+      ]
+    }
+  ],
+  "learn": {
+    "question": "What is scope creep, and why does adding more make a game worse?",
+    "answer": "Scope creep is a project growing past its plan one reasonable addition at a time. Each addition must be built, tested and kept working, so the time for polish shrinks and older parts break.",
+    "analogy": "A suitcase you keep adding to: every item fits on its own, until the zip will not close and the first things you packed are crushed at the bottom.",
+    "body": [
+      "Every feature has a cost after it is built: it has to keep working while everything around it changes. A team that adds an area, then side quests to fill it, then romances for the characters, pays that cost many times over. Baldur's Gate II grew this way until its publisher stepped in and cut so much that some of the team thought the game was ruined.",
+      "Agents make adding cheap, which makes the old problem faster. Today's game benchmark shows the cost directly: builds that did the newest request often broke an older one. The fixes are old and boring: a ranked feature list, a person allowed to say no, and tests that remember every promise still in force."
+    ],
+    "diagram": {
+      "layout": "cycle",
+      "nodes": [
+        { "label": "Add", "note": "One more quest, mechanic or request; each looks small" },
+        { "label": "Keep it working", "note": "Every addition needs testing and fixing as the rest changes", "key": true },
+        { "label": "Polish shrinks", "note": "Time goes to upkeep; older parts quietly break" },
+        { "label": "Cut or crunch", "note": "Someone removes work, or the team works longer" }
+      ],
+      "links": ["grows", "costs", "forces"],
+      "caption": "The loop breaks where someone ranks the list and cuts before adding, not after."
+    },
+    "terms": [
+      { "term": "polish", "def": "The late work of tuning feel, fixing small bugs and smoothing rough edges." },
+      { "term": "crunch", "def": "Long stretches of forced overtime to finish a game on time." }
+    ],
+    "seenIn": ["bg2-scope", "gamebench", "skill-packs"],
+    "sources": [
+      { "label": "The Digital Antiquarian: Baldur's Gate II", "url": "https://www.filfre.net/2026/12/baldurs-gate-ii/" },
+      { "label": "arXiv: 3DGameAgentBench", "url": "https://arxiv.org/abs/2612.41291" }
+    ]
+  },
+  "tryThis": {
+    "lane": "both",
+    "title": "Give one shader a pixel test an agent can run",
+    "gist": "In half an hour you have a script that renders a shader without a browser and fails when the picture is wrong, which an agent can run after every edit.",
+    "time": "30 minutes",
+    "level": "practitioner",
+    "needs": "Node.js with pnpm, and a WebGPU shader written in WGSL (or the gradient below).",
+    "steps": [
+      { "title": "Install and check", "text": "Add vgpu and its WGSL tools, then run the doctor command. On Linux without a GPU, install the software renderer first and run the doctor again." },
+      { "title": "Save a known shader", "text": "Save a gradient fragment shader that returns red and green from position and blue fixed at 0.5." },
+      { "title": "Render and assert", "text": "Render it into a 160 by 90 rgba8unorm target, read the pixels and assert that the first pixel's blue value is within 1 of 128 (the post's script)." },
+      { "title": "Break it on purpose", "text": "Change blue to 0.8. The shader still compiles, but the test must now fail." },
+      { "title": "Hand it to the agent", "text": "Start the agent's task with the line Vercel used in its evals, Use npx vgpu, and ask it to add a test like this for one of your real shaders." }
+    ],
+    "code": {
+      "lang": "ts",
+      "code": "// pnpm add vgpu @vgpu/wgsl && npx vgpu doctor\nimport { readFileSync } from \"node:fs\";\nimport { init, effect, target } from \"vgpu/node\";\nimport { prepareShader } from \"@vgpu/wgsl/prepare\";\nimport assert from \"node:assert/strict\";\n\nconst shader = prepareShader(\n  readFileSync(\"./gradient.wgsl\", \"utf8\"),\n);\nconst gpu = await init();\nconst output = target(gpu, {\n  size: [160, 90],\n  format: \"rgba8unorm\",\n});\neffect(gpu, shader).draw(output);\nconst pixels = await output.color.read({\n  mipLevel: 0,\n  region: \"all\",\n});\ngpu.dispose();\nconst blue = pixels[2];\nassert.ok(Math.abs((blue ?? 0) - 128) <= 1);"
+    },
+    "check": "The first run passes; with blue at 0.8 the script fails with an assertion error while the shader still compiles. Then the agent's own test for a real shader fails when you nudge a value it depends on.",
+    "terms": [
+      { "term": "WGSL", "def": "WebGPU's shading language, the code a WebGPU shader is written in." },
+      { "term": "rgba8unorm", "def": "A pixel format that stores red, green, blue and opacity as whole numbers from 0 to 255." }
+    ],
+    "from": "vgpu",
+    "forYou": "Start with the browser game's most fragile post-processing shader and wire the test into the repo's existing CI.",
+    "sources": [
+      { "label": "Vercel: Building vgpu", "url": "https://vercel.com/blog/building-vgpu-a-webgpu-library-designed-by-and-for-agents" },
+      { "label": "vgpu on GitHub", "url": "https://github.com/vercel-labs/vgpu" }
+    ]
+  },
+  "ticker": [
+    { "text": "A backdoor in Debian's anacron (2.3-46 to 2.3-53) ran a hidden file from /tmp as root; Debian reverted it. Check dev boxes and CI images with `dpkg -s anacron`.", "lane": "ai", "url": "https://www.openwall.com/lists/oss-security/2026/12/24/12", "source": "oss-security" },
+    { "text": "HashiCorp: a workflow pushed on an unreviewed branch read eight CI secrets, including release keys; HCP Terraform was suspended for six days.", "lane": "ai", "url": "https://www.infoq.com/news/2026/12/hashicorp-ci-credential-theft", "source": "InfoQ" },
+    { "text": "Rust 1.101 adds per-function `#[optimize(size)]`, a `trim-paths` profile setting that strips absolute paths from builds, and git dependencies fetched with the git CLI.", "lane": "ai", "url": "https://blog.rust-lang.org/2026/12/24/Rust-1.101.0/", "source": "Rust blog" },
+    { "text": "Flutter 3.50.4 fixes Android GPU memory growing every frame over platform views, hanging `flutter pub` prompts and unchecked headers in local debug tools.", "lane": "ai", "url": "https://raw.githubusercontent.com/flutter/flutter/stable/CHANGELOG.md", "source": "Flutter changelog" },
+    { "text": "Copilot for JetBrains automations get a cron trigger for scheduled agent runs, and tool calls can be declined with feedback.", "lane": "ai", "url": "https://blog.github.com/changelog/2026-12-24-automations-cron-trigger-and-more-in-copilot-for-jetbrains/", "source": "GitHub changelog" },
+    { "text": "Rumba 3.0 adds node-based character rigging and a beta live link that streams its animation into Unreal Engine; rental from 200 euros a year.", "lane": "gamedev", "url": "https://www.cgchannel.com/2026/12/mercenaries-engineering-adds-character-rigging-to-rumba-3-0/", "source": "CG Channel" },
+    { "text": "Decal Control for Blender 4.5+ lets decals follow curved surfaces without UVs or modifiers; its author made his older tools free for the holidays.", "lane": "gamedev", "url": "https://80.lv/articles/handy-blender-tool-for-better-surface-decals", "source": "80 Level" },
+    { "text": "AMD adds anisotropic filtering to neural texture compression (SIGGRAPH Asia), but half-resolution BC7 at the same size still wins on its test surfaces.", "lane": "gamedev", "url": "https://gpuopen.com/learn/af-ntc-anisotropic-filtering-research/", "source": "AMD GPUOpen" },
+    { "text": "Zhipu published GLM-5.4's weights: 754B parameters, a custom licence, and no benchmarks on the model card yet.", "lane": "ai", "url": "https://huggingface.co/zai-org/GLM-5.4", "source": "Hugging Face" },
+    { "text": "Moonshot's Kimi K3.2 Flash docs list a 1M-token context at $0.30 in and $1.20 out per million tokens; the page says it is not yet live.", "lane": "ai", "url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart", "source": "Kimi docs" },
+    { "text": "Cloudflare split image and text stages of multimodal inference onto separate machines and cut p95 time to first token from 10.31 s to 4.96 s.", "lane": "ai", "url": "https://blog.cloudflare.com/tepd-disaggregation/", "source": "Cloudflare blog" },
+    { "text": "OpenAI's advice for persistent mode, single agent runs lasting hours: define good output, bad output and the exact metric before you start.", "lane": "ai", "url": "https://latent.space/p/openai-agentic-modes", "source": "Latent Space" },
+    { "text": "Boris Cherny says Claude now writes nearly all of Anthropic's merged code, up from a low single-digit share in early 2025 (a vendor claim).", "lane": "ai", "url": "https://simonwillison.net/2026/Dec/23/boris-cherny/", "source": "Simon Willison" }
+  ],
+  "sparks": [
+    {
+      "id": "tinyrink",
+      "lane": "both",
+      "kind": "experiment",
+      "title": "A phone under the kitchen lamp commentates a table hockey game live",
+      "where": "Hacker News",
+      "signal": "129 points on Hacker News on December 24 for Simon Edwardsson's write-up.",
+      "hook": "The phone sees the rink by matching the ice adverts, a 4,761-parameter network picks the real puck among dark blobs, timing rules decide what to say, and 197 pre-recorded AI voice clips speak. No live model call.",
+      "borrow": "His bark rules are game feel you can copy: wait 2.25 s after an urgent call and 3.25 s otherwise, do not repeat a boards line for 12 s (others 6 s), and a goal cuts the commentator off mid-sentence. An original build; he warns it was tuned mostly on one game.",
+      "url": "https://simedw.com/2026/12/23/tinyrink-ice-hockey",
+      "image": {
+        "src": "img/2026-12-25/tinyrink.webp",
+        "alt": "An iPhone hanging from a mesh lamp over a table hockey rink, its screen showing the aligned overhead view of the rink.",
+        "credit": "Simon Edwardsson",
+        "creditUrl": "https://simedw.com/2026/12/23/tinyrink-ice-hockey",
+        "fit": "cover"
+      },
+      "forYou": "The bark cooldown table maps directly onto combat callouts in the action RPG: urgency, per-line repeat timers and interrupts."
+    },
+    {
+      "id": "berlin-wall",
+      "lane": "gamedev",
+      "kind": "experiment",
+      "title": "5.3 km of the 1984 Berlin Wall in the browser, its graffiti redrawn in code",
+      "where": "Hacker News",
+      "signal": "238 points for the Show HN on December 24; the write-up went up December 20.",
+      "hook": "Mack Grenfell found 1,165 archive photos taken along the West Berlin side in June 1984, used a model to find the overlaps in 906 of them, and checked each join against concrete panel seams about 1.2 m apart.",
+      "borrow": "The viewer ships no photos: a worker repaints every line of writing stroke by stroke in its place, from descriptions, to avoid image rights. AI aligns the reference, code draws the asset, and the doubtful joins are published (2.95 km without them).",
+      "url": "https://mackgrenfell.com/berlin-wall",
+      "image": {
+        "src": "img/2026-12-25/berlin-wall.webp",
+        "alt": "A grey street-level render of the Berlin Wall with hand-drawn graffiti such as TRASH? and Children of the world, apartment blocks behind it.",
+        "credit": "Mack Grenfell",
+        "creditUrl": "https://mackgrenfell.com/writing/berlin-wall",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "catomino",
+      "lane": "gamedev",
+      "kind": "devlog",
+      "title": "One silly skit, 35,000 Steam wishlists in under 35 hours",
+      "where": "Mastodon and Steam",
+      "signal": "The solo developer reports 17 million views across platforms and nearly 35,000 new wishlists; their Steamworks chart peaks at 18,056 adds in a day.",
+      "hook": "Catomino is a cozy puzzle where squishy cats fill a box like pieces. The skit answered fans of a cruel rival puzzle by bringing out scissors for a long cat, then throwing them away and adding a second box.",
+      "borrow": "Answer the joke your audience is already making, inside your own game's art. The thank-you clip is a cursor playing with cats that react, not a trailer. The skit being the viral video is our inference; the counts are the developer's own.",
+      "url": "https://mastodon.social/@driko/117843528496604381",
+      "image": {
+        "src": "img/2026-12-25/catomino.webp",
+        "alt": "Top-down view of cartoon cats on a pink rug grid, a calico cat placed in the grid and a long black cat waiting beside it.",
+        "credit": "Catomino, Steam",
+        "creditUrl": "https://store.steampowered.com/app/4303380/Catomino/",
+        "fit": "cover"
+      },
+      "forYou": "A reminder for the Fab and Steam pages: a short in-engine skit reacting to a running joke can outperform a trailer."
+    },
+    {
+      "id": "santasfactory",
+      "lane": "both",
+      "kind": "game",
+      "title": "Notch's studio ships a free Christmas factory game, its code mostly vibe coded",
+      "where": "Browser and X",
+      "signal": "Free since December 22; Notch's September post admitting he enjoys vibe coding drew about 2.86 million views (NeonGameWall's count).",
+      "hook": "A hex-tile factory parody: miners, furnaces and candy-striped belts make toy parts while raids arrive on a timer, taught by a 41-step tutorial. Notch says the art, music and design are human and the programming mostly vibe coded.",
+      "borrow": "A design snag he posted: selecting regions to copy and paste gets awkward on hexagons. A game jam scope with a long tutorial is a good testbed for agent-written code.",
+      "url": "https://play.bitshiftentertainment.com/santasfactory",
+      "image": {
+        "src": "img/2026-12-25/santa.webp",
+        "alt": "Snowy hex-tile island with a miner, furnace and inserter, a candy-striped belt, a tutorial panel at step 14 of 41 and a minimap.",
+        "credit": "Bitshift Entertainment, via NeonGameWall",
+        "creditUrl": "https://neongamewall.com/news/notch-santasfactory-vibe-coded-christmas-game",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "human-shader",
+      "lane": "ai",
+      "kind": "experiment",
+      "title": "64 cheap language models each worked out pixels of a 3D scene by hand",
+      "where": "Hacker News and Paged Out!",
+      "signal": "Paged Out! issue 10 reached 328 points on Hacker News on December 23.",
+      "hook": "After Inigo Quilez's Human Shader, where volunteers computed pixels on paper, Gynvael Coldwind gave each model a 16 by 16 tile, one fresh session per pixel, one tool to return the color and no calculator, for under $24.",
+      "borrow": "A picture as an eval: wrong maths shows up as noisy tiles at a glance. Ten models, Claude Haiku 5.5 among them, got all 256 pixels right with no retries.",
+      "url": "https://pagedout.institute/download/PagedOut_010.pdf",
+      "image": {
+        "src": "img/2026-12-25/human-shader.webp",
+        "alt": "Two renders of a white sphere on yellow ground: the clean target on the left, and on the right the models' result with several tiles of random colored noise.",
+        "credit": "Gynvael Coldwind, Paged Out! #10 (SAA-ALL 0.0.7)",
+        "creditUrl": "https://pagedout.institute/download/PagedOut_010.pdf",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "wikimile",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Wikimile turns every Wikipedia article with coordinates into a card you walk to",
+      "where": "Hacker News",
+      "signal": "66 points for the Show HN on December 24; the site lists 640,000 cards in 250 countries and territories.",
+      "hook": "Walk 2,000 steps to earn a mile, a mile opens a card, and you can only catch a place by going there. Rarity comes from fame: the better known the place, the rarer its card.",
+      "borrow": "Rarity derived from public data (how famous a place is) needs no hand tuning. The iPhone onboarding opens your first card in an App Clip before any download.",
+      "url": "https://wikimile.com",
+      "image": {
+        "src": "img/2026-12-25/wikimile.webp",
+        "alt": "Three Wikimile cards: the Eiffel Tower as a gold Legendary, a Godzilla head on a Shinjuku rooftop as a Common, and the Catacombs of Paris as a purple Epic.",
+        "credit": "Wikimile",
+        "creditUrl": "https://wikimile.com",
+        "fit": "contain"
+      }
+    }
+  ],
+  "lab": [
+    {
+      "id": "tetcage",
+      "lane": "gamedev",
+      "kind": "paper",
+      "title": "Ray Tracing Massive Amounts of Animated Geometry",
+      "headline": "Ray trace thousands of individually animated characters and plants by animating a small cage around each one, not its triangles.",
+      "authors": "Holger Gruen, Carsten Benthin, Michael Kern et al. (AMD)",
+      "where": "High-Performance Graphics 2026 (PACM CGIT); code from AMD GPUOpen",
+      "date": "2026-12-09",
+      "problem": "Every uniquely animated mesh needs its own ray tracing acceleration structure, rebuilt or refit every frame, which costs huge memory and time for crowds and foliage.",
+      "idea": "Split the still mesh into fragments inside a coarse cage of tetrahedra, animate only the cage, and bend each ray back into the mesh's rest pose instead of moving the triangles.",
+      "result": "AMD reports about 25,000 independently animated plants with about 1.7 GB of acceleration structures and 3.3 ms of updates per frame on a Radeon RX 9070 XT; per-object structures would need up to 80 GB and over 300 ms. Vendor numbers; the cage only approximates skinning.",
+      "useIt": "Build the header-only C++ library (DXR and Vulkan samples, glTF skinning) and run your own crowd or foliage mesh through the skinned cage builder to see its quality report. Experimental research code, not an engine plugin; Windows only.",
+      "maturity": "code",
+      "links": [
+        { "label": "Paper (authors' version)", "url": "https://gpuopen.com/download/TetrahedralMeshes_AuthorsVersion.pdf" },
+        { "label": "Code", "url": "https://github.com/GPUOpen-LibrariesAndSDKs/AMDWorldMotionResearch-SDK" },
+        { "label": "AMD: TetCageAPI release", "url": "https://gpuopen.com/learn/amd-worldmotion-tetcageapi/" },
+        { "label": "AMD: memory and update numbers", "url": "https://gpuopen.com/learn/how-tetrahedral-cages-significantly-reduce-bvh-memory-usage/" }
+      ],
+      "image": {
+        "src": "img/2026-12-25/tetcage.webp",
+        "alt": "A stadium stand packed with thousands of brightly colored animated spectators, each moving independently, ray traced.",
+        "credit": "AMD GPUOpen",
+        "creditUrl": "https://gpuopen.com/learn/amd-worldmotion-tetcageapi/",
+        "fit": "contain"
+      },
+      "forYou": "Crowds and dense animated foliage are where Unreal's ray tracing gets expensive; worth watching for an engine-side version before designing large animated crowds."
+    },
+    {
+      "id": "review-cost",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "What does it cost an AI reviewer to find a bug?",
+      "headline": "Cap an AI code reviewer at two comments and run a cheap model at low effort: more thinking mostly bought more comments, not more bugs.",
+      "authors": "Tuhin Kanti Sharma (Salesforce)",
+      "where": "arXiv preprint",
+      "date": "2026-12-16",
+      "problem": "Code review benchmarks count a bug as found even in a reviewer's fifth comment, so models that post more comments look better, though developers read only the first few.",
+      "idea": "Compare low and high reasoning effort at equal comment counts and price each known bug matched: seven models on 150 benchmark pull requests plus historical and new open-source ones.",
+      "result": "Under a two-comment cap, high effort raised cost per matched bug for all five models tested; only GPT-6.2 Sol found significantly more. Claude Haiku 5.5 at low effort matched 68 bugs at $0.0034 each, near Sonnet 5.5's 73 at $0.042. Known-bug recall stays low overall.",
+      "useIt": "In a review step, tell the reviewer to report at most two findings per pull request, try a small model at low effort, and log cost against findings you actually fix. Prompts and outputs are released.",
+      "maturity": "code",
+      "links": [
+        { "label": "Paper", "url": "https://arxiv.org/abs/2612.25690" },
+        { "label": "Code and data", "url": "https://github.com/tuhinkanti/papers/tree/main/cost-of-a-bug" }
+      ],
+      "forYou": "A cheap two-finding reviewer on Haiku at low effort is worth trying as the routine's and the SaaS repos' pre-merge check."
+    },
+    {
+      "id": "strandlift",
+      "lane": "gamedev",
+      "kind": "preprint",
+      "title": "StrandLift: Real-Time Hair Simulation with Sparse Neural Prediction and Contact Correction",
+      "headline": "A tiny network moves 120,000 hair strands in real time; fixing contact on the state fed to the next step keeps hair out of the face.",
+      "authors": "Mohamad Mohebifar",
+      "where": "arXiv preprint",
+      "date": "2026-12-19",
+      "problem": "Predicting only a few points per strand is cheap, but the curve rebuilt between them can pass straight through the head and body.",
+      "idea": "An 18,608-parameter recurrent network predicts eight points per strand; contact with a face surface is corrected on those points, so the fix carries into the next step, and again on the output.",
+      "result": "On two fast motions, crossings deeper than 4 mm in front of the head fell from 116,443 to zero. The combined version had 2 such crossings and 26.80 mm mean error against a rod simulation, at 1,252 updates a second on an RTX 4090. Single author, few test clips.",
+      "useIt": "The idea transfers beyond hair: fix collisions on the state a learned or cheap simulation feeds forward, not only on what you render. CUDA and PyTorch code is out; the released checkpoint is not the paper's model.",
+      "maturity": "code",
+      "links": [
+        { "label": "Paper", "url": "https://arxiv.org/abs/2612.31944" },
+        { "label": "Code", "url": "https://github.com/mohebifar/strand-lift" }
+      ],
+      "image": {
+        "src": "img/2026-12-25/strandlift.webp",
+        "alt": "Four renders of simulated hair: long hair in a rapid reversal, a bob tilted forward, waves recovering from a turn and curls during captured motion.",
+        "credit": "Mohebifar, arXiv",
+        "creditUrl": "https://arxiv.org/abs/2612.31944",
+        "fit": "contain"
+      },
+      "forYou": "The correct-the-fed-forward-state rule applies to cheap cloth and cape simulation on characters in the action RPG."
+    }
+  ],
+  "note": "A thin Christmas Day: Claude Code, the Claude API, Cursor and Codex shipped nothing new since yesterday. Four stories are 8 or 9 days old (RELAI, Uber, Warp, E2B) and earlier issues had missed them; itch.io, Reddit and Bluesky search refused reads."
+}
