@@ -8,6 +8,15 @@ entries under "Folded in".
 
 ## New
 
+- #21 More like: vgpu: a WebGPU library built so coding agents can test what a shader actually draws (2026-12-27)
+  direction: more
+  issue: 2026-12-25
+  block: vgpu
+  format: hero
+  lane: both
+  
+  Optional note (what exactly, and why):
+
 - #20 More like: Sandcastle: one sand and water simulation is the whole game (2026-12-27)
   direction: more
   issue: 2026-12-26
