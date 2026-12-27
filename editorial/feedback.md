@@ -8,6 +8,15 @@ entries under "Folded in".
 
 ## New
 
+- #20 More like: Sandcastle: one sand and water simulation is the whole game (2026-12-27)
+  direction: more
+  issue: 2026-12-26
+  block: sandcastle
+  format: spark
+  lane: gamedev
+  
+  Optional note (what exactly, and why):
+
 
 ## Folded in
 
