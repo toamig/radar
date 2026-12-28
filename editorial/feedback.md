@@ -8,6 +8,8 @@ entries under "Folded in".
 
 ## New
 
+## Folded in
+
 - #21 More like: vgpu: a WebGPU library built so coding agents can test what a shader actually draws (2026-12-27)
   direction: more
   issue: 2026-12-25
@@ -16,6 +18,7 @@ entries under "Folded in".
   lane: both
   
   Optional note (what exactly, and why):
+  Lesson (2026-12-28): a tool that lets coding agents test the pixels a shader draws (headless render plus pixel comparison) is a liked lead kind. Added to taste.md.
 
 - #20 More like: Sandcastle: one sand and water simulation is the whole game (2026-12-27)
   direction: more
@@ -25,9 +28,7 @@ entries under "Folded in".
   lane: gamedev
   
   Optional note (what exactly, and why):
-
-
-## Folded in
+  Lesson (2026-12-28): one simulation as the whole game liked a second time (sand and water). Reinforced in taste.md.
 
 - #19 More like: Train the animation generator and the physics body together, and it stops inventing moves no body could do (2026-12-24)
   direction: more

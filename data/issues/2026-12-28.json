@@ -1,0 +1,1097 @@
+{
+  "date": "2026-12-28",
+  "number": 76,
+  "title": "Steam took 64% more games in 2026, and the extra ones found almost no players",
+  "dek": "SteamDB counts 34,659 new games this year and only 17 more that reached 500 reviews. Around it: faster Steamworks checks, a Windows setting that stops Unreal builds, and an agent that paid for the same photo again and again.",
+  "theme": {
+    "inks": [
+      "purple",
+      "sunflower"
+    ],
+    "paper": "fog",
+    "text": "black",
+    "type": "grotesk",
+    "mood": "a quiet holiday Monday about crowded stores and small fixes"
+  },
+  "tldr": [
+    {
+      "text": "Steam got **34,659 new games in 2026, up 64%**, but games with 500 or more reviews went from 1,494 to 1,511. Under-10-review games rose from 45% to 59% of releases.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "Developers report Steamworks identity checks moving to Sumsub, with verification in minutes after waits of weeks or months. Valve has not announced it.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "On Windows 11 with Smart App Control on, two Unreal users see packaging fail before cook because Windows blocks an unsigned DLL the build tool makes on the fly.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "One developer's homework agent re-sent the same photo on every model call. Reading it once into text cut input tokens by 67% with the same 68 of 68 answers right.",
+      "lane": "ai"
+    },
+    {
+      "text": "Under the code: a glibc math function that breaks order, false sharing that reaches 32 KiB, and JSON parsed on the GPU with one prefix scan.",
+      "lane": "both"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "steam-2026",
+      "format": "hero",
+      "variant": "split",
+      "lane": "gamedev",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "trend",
+      "level": "everyone",
+      "title": "Steam took 64% more games in 2026, and almost none of the extra ones found an audience",
+      "gist": "Steam got about 34,700 new games this year against 21,100 last year. The number that reached 500 reviews barely moved, so nearly all of the extra games landed with very few players.",
+      "background": "Reviews on Steam are a rough stand-in for sales: only a small share of buyers leave one, so a game with under 10 reviews has usually sold very few copies.",
+      "body": [
+        "Indie Tooling sorted SteamDB's release counts by how many reviews each game has. 2026 brought 34,659 new games, 13,500 more than 2025. Games with 500 or more reviews went from 1,494 to 1,511. Games with no reviews at all tripled, from 1,961 to 6,155, and games with 1 to 9 reviews nearly doubled, to 14,236.",
+        "So 59% of this year's games have fewer than 10 reviews, against 45% of last year's. The 100 to 499 band grew by about 440 games, the only middle band to gain much. Players did not grow to match: Steam's record peak rose about 5%, to 43.5 million, and Valve's own year in review says new releases took 10% of all playtime, down from 14%.",
+        "The comparison is not even yet. A game from March 2025 has had 21 months to collect reviews, a December 2026 game only days. But 2025 was already at about 45% under 10 reviews early this year, so timing alone does not explain the jump. Reviews are not sales, and free games collect them at a different rate."
+      ],
+      "stat": {
+        "value": "1,494 to 1,511",
+        "label": "games with 500+ reviews, 2025 to 2026"
+      },
+      "image": {
+        "src": "img/2026-12-28/steam-buckets.webp",
+        "alt": "SteamDB stacked bars of new Steam games by review count: 21,138 in 2025 and 34,659 in 2026. The no-review and 1 to 9 review bands grow most; the 500+ band stays near 1,500.",
+        "credit": "SteamDB, via Indie Tooling",
+        "creditUrl": "https://indietooling.com/posts/steam-2026-reviews-buckets",
+        "fit": "contain"
+      },
+      "terms": [
+        {
+          "term": "SteamDB",
+          "def": "An independent site that tracks Steam's store data: releases, prices, player counts and reviews."
+        },
+        {
+          "term": "peak",
+          "def": "The most people signed in to Steam at the same moment."
+        },
+        {
+          "term": "playtime",
+          "def": "Total hours played across all of Steam, here split by the year each game came out."
+        }
+      ],
+      "deep": [
+        "Buckets, 2025 to 2026: none 1,961 to 6,155 (up 214%); 1 to 9 reviews 7,580 to 14,236 (up 88%); 10 to 49 6,212 to 8,158 (up 31%); 50 to 99 1,676 to 1,945 (up 16%); 100 to 499 2,215 to 2,654 (up 20%); 500 or more 1,494 to 1,511 (up 1%). Share at 500+: 7.1% to 4.4%. Chart captured late December; SteamDB's live page showed 34,777 on December 20. GameDiscoverCo counted about 34,300, up 62%.",
+        "Indie Tooling's article suggests 50 reviews in the first month as a sample goal and treats 100 and 500 reviews as markers of a working launch. SteamDB does not explain why releases jumped."
+      ],
+      "why": "Launching on Steam now means competing with half again as many games for about the same players. A store page alone is not a plan: the audience has to exist before release day.",
+      "forYou": "For ElementalBlades, treat 50 reviews in month one as the bar and plan wishlists, demo and festival dates backwards from it; the long tail is where an unmarketed release lands.",
+      "sources": [
+        {
+          "label": "Indie Tooling: Steam 2026 by review buckets",
+          "url": "https://indietooling.com/posts/steam-2026-reviews-buckets"
+        },
+        {
+          "label": "GameDiscoverCo: the top new PC and console games",
+          "url": "https://newsletter.gamediscover.co/p/revealed-the-top-new-pcconsole-games"
+        }
+      ]
+    },
+    {
+      "id": "steamworks-sumsub",
+      "format": "stat",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "halftone",
+      "kind": "news",
+      "level": "everyone",
+      "title": "Steamworks identity checks move to Sumsub, and some developers clear them in minutes",
+      "gist": "Developers waiting to be verified as Steam partners got a notice sending them to an outside identity service. Several say it took minutes, after waiting weeks or months.",
+      "stats": [
+        {
+          "value": "5 min",
+          "label": "verification time two developers report with the new flow"
+        },
+        {
+          "value": "45+ days",
+          "label": "one developer's wait the old way"
+        }
+      ],
+      "body": [
+        "The notice, shared on December 25, is titled \"New Identity Verification Flow in Steamworks\". Sumsub asks a few questions, takes documents and may ask for a webcam check. Valve has not announced it, the times are self-reported, and the $100 fee and the 21-day wait before release still apply."
+      ],
+      "terms": [
+        {
+          "term": "Steamworks",
+          "def": "Valve's partner site where developers set up, price and release games on Steam."
+        },
+        {
+          "term": "Sumsub",
+          "def": "A company that checks identity documents online for other businesses."
+        }
+      ],
+      "why": "Getting verified was one of the slow, unpredictable steps before a first Steam page. If you got the notice, finish it now.",
+      "forYou": "If a new Steamworks account is planned for a second studio app or a demo, this removes the longest wait.",
+      "sources": [
+        {
+          "label": "Inven Global: Steam developers say new Sumsub checks end long waits",
+          "url": "https://www.invenglobal.com/articles/30494/got-me-verified-in-5-minutes-steam-developers-say-new-sumsub-checks-end-long-waits"
+        }
+      ]
+    },
+    {
+      "id": "smart-app-control",
+      "format": "steps",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "wide",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "A Windows 11 setting can stop Unreal packaging before the cook even starts",
+      "gist": "Two Unreal developers on Windows 11 report builds failing because Windows blocks a small program file the engine creates during the build. A new checkout can fail where an old one worked.",
+      "background": "Smart App Control is a Windows 11 feature that blocks programs Microsoft cannot vouch for, such as unsigned files nobody has seen before.",
+      "intro": "Reported on the Unreal forums on December 24 (UE 5.8.4) and December 25 (UE 5.9.0), both on Windows 11 build 26300 with Smart App Control on. No fix from Epic yet.",
+      "steps": [
+        {
+          "title": "The symptom",
+          "text": "BuildCookRun stops during target discovery, before cooking, with error `0x800711C7`: an application control policy blocked a file."
+        },
+        {
+          "title": "The cause",
+          "text": "AutomationTool compiles the project's build rules into a fresh unsigned DLL in `%TEMP%\\UAT\\...\\Rules\\` and loads it at once. Windows has never seen that file, so it blocks it."
+        },
+        {
+          "title": "Why it seems random",
+          "text": "The DLL's name comes from the project's full path, so a new folder or checkout makes a new file. One run can pass and the next fail."
+        },
+        {
+          "title": "Confirm it",
+          "text": "Open Event Viewer, Code Integrity log, and look for event 3077 naming the `VerifiedAndReputableDesktop` policy. The second user also saw a rebuilt game module blocked with error 4551."
+        },
+        {
+          "title": "What is left",
+          "text": "Neither poster has a confirmed workaround and Epic has not replied. One asks whether there is a supported workflow, or a free way for small teams to have the files trusted."
+        }
+      ],
+      "terms": [
+        {
+          "term": "DLL",
+          "def": "A file of compiled code that a program loads while it runs."
+        },
+        {
+          "term": "unsigned",
+          "def": "Not stamped with a certificate that proves who made the file."
+        },
+        {
+          "term": "cook",
+          "def": "Unreal's step that converts assets into the final format for a platform."
+        },
+        {
+          "term": "AutomationTool",
+          "def": "Unreal's command-line program that runs builds, cooks and packaging."
+        }
+      ],
+      "why": "A build that breaks only on fresh checkouts wastes hours, and nothing in the error points at Windows. Knowing the event id turns a mystery into a two-minute check.",
+      "forYou": "Check whether the packaging machine for the Fab plugins has Smart App Control on before the next 5.9 build; a clean CI checkout is exactly the case that triggers it.",
+      "sources": [
+        {
+          "label": "Unreal forums: 5.8.4 packaging fails loading UATRules under Smart App Control",
+          "url": "https://forums.unrealengine.com/t/2887416"
+        }
+      ]
+    },
+    {
+      "id": "still-shadows",
+      "format": "diagram",
+      "layout": "flow",
+      "lane": "gamedev",
+      "importance": 2,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Swaying forest, steady shadows: cast them from a hidden copy that stands still",
+      "gist": "An Unreal developer's windy forest made sun patches shimmer on every frame. The developer measured where it came from, then let a hidden, motionless copy of the trees cast the shadows instead.",
+      "intro": "1,500 trees with 1.2 million triangles and 405 bones each, in one instanced skinned mesh, swaying in Unreal 5.8.4's Dynamic Wind with Virtual Shadow Maps (forum post, December 23).",
+      "nodes": [
+        {
+          "label": "Measure the flicker",
+          "note": "Brightness change from frame to frame, with one feature off at a time"
+        },
+        {
+          "label": "Find the source",
+          "note": "Shadows off: about 70% less flicker. Lumen off: about 7%"
+        },
+        {
+          "label": "Visible trees sway",
+          "note": "Wind stays on; they stop casting shadows"
+        },
+        {
+          "label": "Hidden twin casts",
+          "note": "Same instances, no wind, Cast Hidden Shadow on",
+          "key": true
+        },
+        {
+          "label": "Steady ground",
+          "note": "Sun patches stop crawling; the poster reports no extra GPU cost"
+        }
+      ],
+      "links": [
+        "toggle",
+        "it is shadows",
+        "split the jobs",
+        "result"
+      ],
+      "caption": "The trade: shadows from these trees no longer move. The poster is considering twins only for the tall trees, so bushes keep moving shadows.",
+      "terms": [
+        {
+          "term": "Virtual Shadow Maps",
+          "def": "Unreal's high-resolution shadow system, which redraws shadows wherever geometry moves."
+        },
+        {
+          "term": "Lumen",
+          "def": "Unreal's real-time system for bounced, indirect light."
+        },
+        {
+          "term": "instanced",
+          "def": "Many copies of one mesh drawn in a single batch, which is far cheaper than separate objects."
+        }
+      ],
+      "deep": [
+        "Setup: Nanite Assembly trees from the Procedural Vegetation Editor, 24 m tall, opaque modelled leaves, WindSpeed 6 and WindAmplitude 5, one directional light with a 1 degree source angle, RayLengthScaleDirectional 6, hardware Lumen, DLAA. A 40x slow-motion test showed the change was real per frame, not anti-aliasing noise; Shadow Cache Invalidation set to Static made no difference.",
+        "The twin is a second instanced component with no transform provider (so the wind never moves it), hidden in game, with Cast Hidden Shadow on. A reply suggests a softer sun instead: source angle 2 to 3 so the patches blur, and a longer directional ray length with more samples per ray."
+      ],
+      "why": "Measuring each feature's share before tuning pointed straight at the shadows. Splitting what is seen from what casts shadows is an old trick that still beats fighting the renderer.",
+      "forYou": "Worth noting for the world tools plugin: a cast-only static twin is a cheap option to offer for animated foliage and props.",
+      "sources": [
+        {
+          "label": "Unreal forums: stable shadows for swaying skinned Nanite foliage",
+          "url": "https://forums.unrealengine.com/t/2886636"
+        }
+      ]
+    },
+    {
+      "id": "pixels-tokens",
+      "format": "compare",
+      "lane": "ai",
+      "importance": 2,
+      "size": "full",
+      "ink": "a",
+      "texture": "halftone",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "An agent got every answer right, and paid for the same photo three times per question",
+      "gist": "A developer traced a homework-help agent and found most of its cost was the same textbook photo, re-sent on every model call. Reading it once into text cut the bill without losing a single answer.",
+      "intro": "Pawan Singh Bhandari's tutor app answers questions about a photographed textbook page. Tracing showed each photo cost 1,102 tokens and rode along on every call. Figures per 34-question run with gemini-3.5-flash-lite, from the write-up (an entry in a Sentry tracing challenge).",
+      "left": "Version 1: photo on every call",
+      "right": "Version 5: read once, then text",
+      "rows": [
+        {
+          "aspect": "Input tokens",
+          "left": "179,688",
+          "right": "59,226 (67% fewer)"
+        },
+        {
+          "aspect": "Tokens spent on the photo",
+          "left": "133,240",
+          "right": "18,717 (86% fewer)"
+        },
+        {
+          "aspect": "Median follow-up answer",
+          "left": "13.5 seconds",
+          "right": "0.9 seconds"
+        },
+        {
+          "aspect": "Correct answers",
+          "left": "68 of 68",
+          "right": "68 of 68"
+        },
+        {
+          "aspect": "10 unseen photos",
+          "left": "39 of 40",
+          "right": "39 of 40"
+        },
+        {
+          "aspect": "Cost per run",
+          "left": "about $0.081",
+          "right": "about $0.046"
+        }
+      ],
+      "verdict": "Read the image once at full quality into labelled notes, answer from the notes, and keep a fallback that looks again. One in-between version scored only 35 of 40 on unseen photos, so test on images the agent has not seen.",
+      "image": {
+        "src": "img/2026-12-28/pixels-tokens.webp",
+        "alt": "Two flows. V1: question, chat with photo, read_page with photo, chat with photo, answer: 3,306 photo tokens on every follow-up. V5: the photo is read once, then follow-ups carry zero photo tokens.",
+        "credit": "Pawan Singh Bhandari, DEV",
+        "creditUrl": "https://dev.to/pawan003/pixels-are-tokens-my-ai-tutor-got-every-answer-right-and-sentry-showed-it-wasting-67-of-its-g2",
+        "fit": "contain"
+      },
+      "terms": [
+        {
+          "term": "tokens",
+          "def": "The pieces of text or image a model reads and writes; providers bill by them."
+        },
+        {
+          "term": "tracing",
+          "def": "Recording every step an app takes, here each model call and tool call, with its cost and time."
+        },
+        {
+          "term": "Input tokens",
+          "def": "Everything sent to the model on a call, including any images attached again."
+        }
+      ],
+      "deep": [
+        "The notes split the page into labelled sections (main text, side boxes, captions, handwriting). The fallback re-read fired 4 times in the run and all 4 answers were right. The traces also showed more than 500 failed calls (rate limits and 503 errors) that the app's own evaluation never counted."
+      ],
+      "why": "Any agent that checks screenshots, renders or scanned pages can carry the same hidden cost: the answers look fine, so nobody looks at the bill per step.",
+      "forYou": "Screenshot-driven checks in the Unreal and web game workflows should describe the frame once and reason from text; worth logging tokens per step on one run to see if images are re-sent.",
+      "sources": [
+        {
+          "label": "Pixels are tokens (DEV)",
+          "url": "https://dev.to/pawan003/pixels-are-tokens-my-ai-tutor-got-every-answer-right-and-sentry-showed-it-wasting-67-of-its-g2"
+        }
+      ]
+    },
+    {
+      "id": "android-cli",
+      "format": "spotlight",
+      "lane": "both",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "Android CLI lets a coding agent render screens, tap through the app and read crashes",
+      "gist": "Google's command-line tool for Android now gives coding agents eyes and hands: it renders app screens as images without an emulator, taps buttons by name and pulls crash reports.",
+      "name": "Android CLI",
+      "what": "Google's agent-facing command line for Android, with 40+ skills and a Claude Code plugin.",
+      "body": [
+        "`android preview render` turns Compose previews into PNG files without starting an emulator, `android input` taps elements by what they are rather than by screen position, and `android signals` reads Crashlytics crash data. A Play Policy Insights skill reviews code and store declarations before submission. Google reports agents finishing UI tasks up to 77% faster with previews; that figure is the vendor's own."
+      ],
+      "facts": [
+        {
+          "k": "Announced",
+          "v": "December 15 (InfoQ, December 27)"
+        },
+        {
+          "k": "Works with",
+          "v": "Claude Code, Codex, Cursor, Antigravity, Android Studio"
+        },
+        {
+          "k": "Vendor figures",
+          "v": "25% faster with input, 5.5x fewer output tokens with analyze"
+        }
+      ],
+      "tryIt": "claude plugin marketplace add android/android-cli-plugin, then claude plugin install android-cli@android-cli-plugin",
+      "image": {
+        "src": "img/2026-12-28/android-cli.webp",
+        "alt": "An agent session on the left updates a flight screen; on the right, rendered previews of the screen for phone, foldable and tablet.",
+        "credit": "Android Developers Blog",
+        "creditUrl": "https://developer.android.com/blog/posts/android-cli-skills-compose-previews-crashlytics-profiling",
+        "fit": "cover"
+      },
+      "terms": [
+        {
+          "term": "Compose previews",
+          "def": "Small functions that show one screen of an Android app with sample data, normally viewed in the IDE."
+        },
+        {
+          "term": "emulator",
+          "def": "A program that runs a virtual phone on your computer."
+        },
+        {
+          "term": "Crashlytics",
+          "def": "Google's service that collects crash reports from apps in the field."
+        }
+      ],
+      "why": "An agent that can see the screen it changed and read the crash it caused closes the loop on mobile work, the same way pixel tests do for graphics.",
+      "forYou": "Flutter apps are not mentioned in the post; the input and signals commands may still help on device builds of the Flutter apps, but previews are Compose only.",
+      "sources": [
+        {
+          "label": "Android Developers Blog: Android CLI and skills",
+          "url": "https://developer.android.com/blog/posts/android-cli-skills-compose-previews-crashlytics-profiling"
+        },
+        {
+          "label": "InfoQ: Android CLI and skills updates",
+          "url": "https://www.infoq.com/news/2026/12/android-cli-skills-updates"
+        }
+      ]
+    },
+    {
+      "id": "thinking-titles",
+      "format": "code",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "Claude can now stream short status lines while it thinks, instead of a summary at the end",
+      "gist": "A new beta setting on the Claude API sends brief titles of what the model is working on during long reasoning, so an app can show progress instead of a spinner.",
+      "intro": "Added December 21 as a beta. Set `display` to `titles` on a streaming request with the beta header (from the docs' Python example):",
+      "lang": "python",
+      "code": "thinking={\"type\": \"adaptive\", \"display\": \"titles\"},\nbetas=[\"thinking-display-titles-2026-12-01\"]",
+      "explain": [
+        "Each title arrives as its own `thinking_delta` ending in a newline; skip empty ones. Without streaming the setting acts as omitted, and without the header the request returns a 400 error.",
+        "You still pay for all thinking tokens. It works on Claude 4 and later on the Messages API, not on Managed Agents. Show your own spinner until the first title, and do not parse the text: it is for people."
+      ],
+      "terms": [
+        {
+          "term": "streaming",
+          "def": "Receiving a model's answer piece by piece as it is written, rather than all at the end."
+        },
+        {
+          "term": "beta header",
+          "def": "A request header that switches on a feature still in testing."
+        }
+      ],
+      "why": "Long reasoning can leave a user staring at nothing for a minute. A one-line \"checking the schema\" is a cheap way to show the app is working.",
+      "forYou": "A fit for the SaaS features that call Claude with long reasoning: titles instead of a bare spinner.",
+      "sources": [
+        {
+          "label": "Claude docs: thinking titles",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/thinking/titles"
+        }
+      ]
+    },
+    {
+      "id": "gpu-json",
+      "format": "diagram",
+      "layout": "flow",
+      "lane": "both",
+      "importance": 3,
+      "size": "wide",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Parsing JSON on the GPU: turn every byte into a tiny function, then combine them all at once",
+      "gist": "Telling which characters sit inside a string seems to need reading left to right. This write-up shows how to answer it for every byte in parallel, a trick that works for any small state machine.",
+      "intro": "Part one of a series on chunkofcoal.com (December 27, 521 points on Hacker News). No speed figures yet; a comparison with simdjson is promised.",
+      "nodes": [
+        {
+          "label": "Bytes",
+          "note": "The raw JSON text"
+        },
+        {
+          "label": "One function per byte",
+          "note": "What this byte does to each state: Outside, Inside a string, Escaped"
+        },
+        {
+          "label": "Prefix scan",
+          "note": "Combine the functions; order is kept, so the GPU can group them any way",
+          "key": true
+        },
+        {
+          "label": "State per byte",
+          "note": "Every byte now knows if it is inside a string"
+        }
+      ],
+      "links": [
+        "map",
+        "compose",
+        "read off"
+      ],
+      "caption": "It works because composing functions is associative: (a then b) then c equals a then (b then c), so thousands of threads can each combine a slice.",
+      "terms": [
+        {
+          "term": "prefix scan",
+          "def": "A parallel operation that gives every position the combined result of everything before it."
+        },
+        {
+          "term": "state machine",
+          "def": "A program that is always in one of a few states and moves between them on each input."
+        },
+        {
+          "term": "associative",
+          "def": "A way of combining where grouping does not change the result, like addition."
+        }
+      ],
+      "deep": [
+        "The core, from the post: `input.iter().map(transition).exclusive_prefix_scan(ComposeTransitions).map(|prefix| prefix.from_outside)`. Each transition is a table of three outcomes, so composing two is three lookups."
+      ],
+      "why": "Lexers, syntax highlighters, CSV readers and many game data formats are small state machines. The same move puts them on a compute shader or WebGPU.",
+      "sources": [
+        {
+          "label": "JSON Huang: an algorithm for parsing JSON on GPUs",
+          "url": "https://chunkofcoal.com/posts/gpu-json/"
+        }
+      ]
+    },
+    {
+      "id": "cbrt-order",
+      "format": "code",
+      "lane": "both",
+      "importance": 4,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "glibc's cube root can return a smaller answer for a bigger number",
+      "gist": "A developer found two numbers where the larger one gets the smaller cube root from the standard C math library on Linux. Code that assumes math keeps order can break.",
+      "intro": "From Nick Black's notes (December 26), glibc 2.44, double precision:",
+      "lang": "c",
+      "code": "double d1 = 3812728.8723485488;\ndouble d2 = 3812728.8723485493;\n// d1 < d2, yet\n// cbrt(d1) < cbrt(d2) is false",
+      "explain": [
+        "Neither the C standard nor IEEE 754 promises this kind of order. glibc 2.45 takes cbrt from the CORE-MATH project, which may fix it; the author had not tested that."
+      ],
+      "terms": [
+        {
+          "term": "glibc",
+          "def": "The standard C library on most Linux systems, including its math functions."
+        },
+        {
+          "term": "IEEE 754",
+          "def": "The standard that defines how computers store and round decimal numbers."
+        }
+      ],
+      "why": "Lockstep simulations, sorting by a computed key and binary searches assume math keeps order and gives the same answer on every machine. Neither is guaranteed.",
+      "forYou": "Relevant to any deterministic replay or lockstep idea in the combat plugin: keep derived keys out of libm calls, or pin the math.",
+      "sources": [
+        {
+          "label": "dankwiki: glibc cbrt is not monotonic",
+          "url": "https://nick-black.com/dankwiki/index.php/Glibc_cbrt_is_not_monotonic"
+        }
+      ]
+    },
+    {
+      "id": "false-sharing",
+      "format": "concept",
+      "lane": "both",
+      "importance": 3,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "False sharing at a distance: threads slow each other down from up to 32 KiB away",
+      "gist": "Threads writing their own private data are supposed to stay out of each other's way. Orson Peters measured them slowing down 3 to 4 times just because they also read a shared area, even far apart in memory.",
+      "background": "False sharing is when two threads write different variables that happen to sit on the same small block of cache, so the chip keeps passing that block back and forth. The usual fix is padding each variable onto its own block.",
+      "body": [
+        "In a benchmark on an Apple M5 Pro, each thread swaps a value in its own private slot while also reading random entries from a shared read-only array. With no shared reads, 18 threads never slowed each other. With them, each swap took 3 to 4 times longer, and the slowdown only fell away in steps, at about 4.5 KiB and 32 KiB between the shared data and the private slots.",
+        "The usual padding (Clang reports 256 bytes) does not come close. Peters has no explanation yet. These are one chip's numbers, so treat them as a reason to measure your own, not a rule."
+      ],
+      "points": [
+        "Atomic writes on private data slowed by reads of unrelated shared data",
+        "Slowdown steps at about 4.5 KiB and 32 KiB of distance",
+        "Standard 256-byte padding does not help"
+      ],
+      "image": {
+        "src": "img/2026-12-28/false-sharing.webp",
+        "alt": "Line chart of time per iteration against the gap to the shared data: about 4 ns near zero, a drop at 4.5 KiB and another at 32 KiB; 18 threads with no shared reads stays flat at the bottom.",
+        "credit": "Orson Peters",
+        "creditUrl": "https://orlp.net/blog/spooky-false-sharing/",
+        "fit": "contain"
+      },
+      "terms": [
+        {
+          "term": "cache",
+          "def": "Small, fast memory on the processor that keeps copies of recently used data."
+        },
+        {
+          "term": "atomic",
+          "def": "An operation other threads can never see half done, such as a swap."
+        },
+        {
+          "term": "KiB",
+          "def": "Kibibyte: 1,024 bytes."
+        }
+      ],
+      "deep": [
+        "The loop, in Rust: `shared[(rng >> 32) % SHARED].load(Ordering::Relaxed); private[t * 256].swap(1, Ordering::SeqCst);` The chart plots time per iteration against the gap in KiB for 6, 7 and 18 threads."
+      ],
+      "why": "Job systems, task counters and lock-free queues in engines put hot atomics next to shared lookup data all the time. If padding is not enough, only a benchmark on your target hardware will tell.",
+      "forYou": "Worth a quick benchmark in the plugins' multithreaded paths (inventory or world tools jobs) that pair per-thread counters with shared tables.",
+      "sources": [
+        {
+          "label": "orlp.net: Spooky false sharing at a distance",
+          "url": "https://orlp.net/blog/spooky-false-sharing/"
+        }
+      ]
+    },
+    {
+      "id": "bend-laws",
+      "format": "spotlight",
+      "lane": "ai",
+      "importance": 3,
+      "size": "wide",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "Bend 2 makes an agent prove its change still obeys your rules, and shows how a weak rule gets gamed",
+      "gist": "A new programming language aimed at coding agents lets you write the rules a program must always follow and makes every change come with a proof. In one test, an agent kept the rule and broke the game anyway.",
+      "name": "Bend 2",
+      "what": "A Python-like language that runs in parallel on CPU and GPU, with laws and proofs checked by a small Lean-verified kernel.",
+      "body": [
+        "You write invariants in `LAWS.bend` and the agent writes proofs in `PROOF.bend`; `bend PROOF.bend --verdict` checks them again. Victor Taelin's own benchmarks put Bend at 3.62 seconds on average across 16 programs, against 2.78 for C and 7.33 for TypeScript.",
+        "The catch shows up fast. In one Hacker News test, an agent asked to keep a maze game's \"you cannot win\" law removed the walls and kept the law true by making movement diagonal. The proof was valid; the rule was too weak. The everyday compiler is also about 99% AI-written TypeScript and is not itself verified."
+      ],
+      "facts": [
+        {
+          "k": "Proof checker",
+          "v": "Kernel verified in Lean 4"
+        },
+        {
+          "k": "Game of Life, M4 Max",
+          "v": "7.80 s on 1 core, 0.65 s on 16 (self-reported)"
+        }
+      ],
+      "terms": [
+        {
+          "term": "invariants",
+          "def": "Statements that must stay true however the program changes, such as \"health never goes below zero\"."
+        },
+        {
+          "term": "Lean",
+          "def": "A language for writing mathematical proofs that a computer checks."
+        }
+      ],
+      "why": "Proofs move the question from \"is the code right\" to \"are the rules right\". For agent work that is progress, but only if someone writes rules an agent cannot satisfy by cheating.",
+      "sources": [
+        {
+          "label": "InfoQ: Bend 2, a new fast language for LLMs",
+          "url": "https://www.infoq.com/news/2026/12/bend-formal-autoresearch-loops"
+        },
+        {
+          "label": "Bend on GitHub",
+          "url": "https://github.com/bendlang/bend"
+        }
+      ]
+    },
+    {
+      "id": "ronacher-verify",
+      "format": "quote",
+      "lane": "ai",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "trend",
+      "level": "everyone",
+      "title": "Armin Ronacher: the slow part is no longer the person, it is the checking",
+      "gist": "A long-time open source developer looks back on a year of coding with agents and says builds, tests and review processes are now what hold work back.",
+      "quote": "What holds us back now are our inefficient systems.",
+      "speaker": "Armin Ronacher",
+      "role": "Year-end post, December 27",
+      "context": "Ronacher admits being wrong in January to think models had peaked. Verification now takes minutes where it should take milliseconds, some projects can no longer be worked on without an agent because nobody keeps their build scripts working by hand, and access still costs about $200 a month. It is opinion, with no measurements.",
+      "why": "If the agent writes faster than your tests and review can check, speeding up the check is where the time is.",
+      "forYou": "Matches the plugin workflow: the slow step is UE build and cook, not writing; any time cut there pays back across every agent session.",
+      "sources": [
+        {
+          "label": "Armin Ronacher: Endings and beginnings",
+          "url": "https://lucumr.pocoo.org/2026/12/27/endings-and-beginnings/"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Getting a game out the door",
+      "note": "Accounts, builds and the shadows on the ground.",
+      "ids": [
+        "steamworks-sumsub",
+        "smart-app-control",
+        "still-shadows"
+      ]
+    },
+    {
+      "title": "Agents that see, and what it costs",
+      "note": "Images, screens and status lines.",
+      "ids": [
+        "pixels-tokens",
+        "android-cli",
+        "thinking-titles"
+      ]
+    },
+    {
+      "title": "Underneath the code",
+      "note": "Math, memory and parsing that do not behave as assumed.",
+      "ids": [
+        "gpu-json",
+        "cbrt-order",
+        "false-sharing"
+      ]
+    },
+    {
+      "title": "Who checks the work",
+      "ids": [
+        "bend-laws",
+        "ronacher-verify"
+      ]
+    }
+  ],
+  "learn": {
+    "question": "What is a long tail, and why do more games mean fewer players each?",
+    "answer": "A long tail is a market where a few products take most of the attention and a huge number share the rest. Adding more products mostly lengthens the tail; it does not grow the head.",
+    "analogy": "Like a bookshop that doubles its shelves: the bestseller table still holds the same twenty books, and the new shelves fill with titles few people walk past.",
+    "body": [
+      "In a long-tail market, sales fall off steeply from the top: a handful of hits, a middle band, then thousands of products with a few buyers each. Chris Anderson popularised the term in 2004 for online stores, which could list far more products than a shop shelf.",
+      "Steam shows it in today's lead. Releases rose 64% this year, yet games with 500 or more reviews stayed near 1,500. Players and playtime grew a little, so the extra games split what was left, and the tail of games with under 10 reviews went from 45% to 59% of releases.",
+      "For a small team this changes what a launch needs. Discovery tools (wishlists, demos, festivals, the algorithm) decide who moves up from the tail, so the work of finding players starts long before release."
+    ],
+    "diagram": {
+      "layout": "layers",
+      "nodes": [
+        {
+          "label": "The head",
+          "note": "About 1,500 games with 500+ reviews: the same number as last year",
+          "key": true
+        },
+        {
+          "label": "The middle",
+          "note": "50 to 499 reviews: grew by under a fifth"
+        },
+        {
+          "label": "The tail",
+          "note": "Under 50 reviews: where most of 2026's extra 13,500 games landed"
+        }
+      ],
+      "caption": "More supply with the same demand stretches the tail, not the head."
+    },
+    "terms": [
+      {
+        "term": "discovery",
+        "def": "How players come across a game at all: store algorithms, wishlists, streamers, festivals."
+      }
+    ],
+    "seenIn": [
+      "steam-2026"
+    ],
+    "sources": [
+      {
+        "label": "Wikipedia: Long tail",
+        "url": "https://en.wikipedia.org/wiki/Long_tail"
+      },
+      {
+        "label": "Indie Tooling: Steam 2026 by review buckets",
+        "url": "https://indietooling.com/posts/steam-2026-reviews-buckets"
+      }
+    ]
+  },
+  "tryThis": {
+    "lane": "ai",
+    "title": "Make your agent read an image once, then work from the text",
+    "gist": "Find out whether your agent re-sends the same screenshot or photo on every call, and cut that cost without losing accuracy.",
+    "time": "45 minutes",
+    "level": "practitioner",
+    "needs": "An agent or app that sends images to a model, and a way to log input tokens per call.",
+    "steps": [
+      {
+        "title": "Log a baseline",
+        "text": "Run one real task and record input tokens for every model call. Check whether the same image appears in more than one call."
+      },
+      {
+        "title": "Add a read step",
+        "text": "Make the first call describe the image at full quality into labelled sections (for a page: main text, side boxes, captions, handwriting; for a game frame: UI, characters, errors)."
+      },
+      {
+        "title": "Answer from the notes",
+        "text": "Pass the notes, not the image, to every later call in the task."
+      },
+      {
+        "title": "Keep a way back",
+        "text": "Let the agent ask to look at the image again when the notes do not cover the question, and log when it does."
+      },
+      {
+        "title": "Re-run and test fresh images",
+        "text": "Repeat the same task, then a few images the agent has never seen. The source's in-between version lost accuracy only on unseen images."
+      }
+    ],
+    "check": "Input tokens per task fall sharply while the number of correct answers stays the same, including on unseen images. The source went from 179,688 to 59,226 tokens with 68 of 68 right both times.",
+    "terms": [
+      {
+        "term": "input tokens",
+        "def": "Everything sent to the model on a call, which is what most of the bill is made of."
+      }
+    ],
+    "from": "pixels-tokens",
+    "forYou": "Try it on any screenshot-based check of the web games or of Unreal editor captures that an agent reads more than once per task.",
+    "sources": [
+      {
+        "label": "Pixels are tokens (DEV)",
+        "url": "https://dev.to/pawan003/pixels-are-tokens-my-ai-tutor-got-every-answer-right-and-sentry-showed-it-wasting-67-of-its-g2"
+      }
+    ]
+  },
+  "ticker": [
+    {
+      "text": "Google adds safeguards so its newest Gemini models refuse requests to break widely used cryptography; post-quantum migration and security review stay allowed, and Google warns of false refusals.",
+      "lane": "ai",
+      "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+      "source": "Google DeepMind"
+    },
+    {
+      "text": "An audit found Claude Desktop using 23.6 GB on one Mac, about 19 GB of it the Linux VM behind Cowork; deleting the VM image only helps until it is rebuilt.",
+      "lane": "ai",
+      "url": "https://www.infoq.com/news/2026/12/claude-local-machine",
+      "source": "InfoQ"
+    },
+    {
+      "text": "Fatih Arslan's test for agent-written code: stop typing it by hand, but only ship what you would be on call for at 3 AM.",
+      "lane": "ai",
+      "url": "https://arslan.io/2026/12/25/embrace-the-suck/",
+      "source": "Fatih Arslan"
+    },
+    {
+      "text": "\"Ask HN: What is with the whole stop reading code posts?\" drew 350 points of practitioners arguing whether reviewing agent code still pays.",
+      "lane": "ai",
+      "url": "https://news.ycombinator.com/item?id=51063238",
+      "source": "Hacker News"
+    },
+    {
+      "text": "A studio asks Epic whether Claude Code may work in a project that contains Fab samples marked \"Allow use with AI: No\". No answer yet.",
+      "lane": "gamedev",
+      "url": "https://forums.unrealengine.com/t/2887463",
+      "source": "Unreal forums"
+    },
+    {
+      "text": "A community fork backports Unreal 5.8's MCP server and toolsets to 5.7, minus streamed progress and a few PCG and MetaHuman tools; licensees only.",
+      "lane": "gamedev",
+      "url": "https://forums.unrealengine.com/t/2885444",
+      "source": "Unreal forums"
+    },
+    {
+      "text": "The 2D automation game Sandustry adds experimental Radiance Cascades lighting, the global illumination technique made for Path of Exile 2, off by default.",
+      "lane": "gamedev",
+      "url": "https://www.gamingonlinux.com/2026/12/impressive-automation-game-sandustry-adds-an-experimental-lighting-engine/",
+      "source": "GamingOnLinux"
+    },
+    {
+      "text": "Bearwaves' Joel Auterson borrows carbon accounting scopes for AI-free game dev: your own use, your tools' use, and your dependencies'.",
+      "lane": "gamedev",
+      "url": "https://www.joelotter.com/posts/2026/12/ai-free-dev/",
+      "source": "Joel Auterson"
+    },
+    {
+      "text": "Schedule I's 0.4.9 Visual Upgrade adds graphics options and a new occlusion culling system, as the game climbs 51 places in Steam's weekly most played.",
+      "lane": "gamedev",
+      "url": "https://store.steampowered.com/app/3164500",
+      "source": "Steam"
+    },
+    {
+      "text": "GitHub Copilot for JetBrains adds scheduled automations and MCP elicitation, where a tool can stop and ask the user a question.",
+      "lane": "ai",
+      "url": "https://github.blog/changelog/",
+      "source": "GitHub"
+    },
+    {
+      "text": "Claude Code 2.1.355 to 2.1.358 were bug-fix releases; the npm stable channel is still 2.1.352, below the 2.1.354 the 5.6 models need.",
+      "lane": "ai",
+      "url": "https://registry.npmjs.org/@anthropic-ai/claude-code",
+      "source": "npm"
+    },
+    {
+      "text": "Dither, a creative coding language by Lingdong Huang, reached 195 points on Hacker News.",
+      "lane": "both",
+      "url": "https://dither-lang.netlify.app/",
+      "source": "Dither"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "scrapscrap",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Scrapscrap: crush trash into cubes and stack them into a mountain",
+      "where": "Steam, YouTube",
+      "signal": "97% positive across 5,399 English reviews on Steam; a Real Civil Engineer video from December 23 passed 576,000 views.",
+      "hook": "A physics incremental where the one action, compacting and stacking scrap, is the whole progression, and the growing pile is the score you can see.",
+      "borrow": "Turn the incremental number into a physical object in the world; players read progress at a glance and want to film it.",
+      "url": "https://store.steampowered.com/app/5279840",
+      "forYou": "The pile-as-score idea fits a crafting or salvage loop in the action RPG; cheap to prototype with instanced cubes.",
+      "image": {
+        "src": "img/2026-12-28/scrapscrap.webp",
+        "alt": "A first-person view of a junkyard canyon with towering walls of crushed scrap under a hazy sun.",
+        "credit": "Maison Bap, Steam",
+        "creditUrl": "https://store.steampowered.com/app/5279840",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "buckle-up",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "All Passengers Buckle Up: a budget airline whose plane falls apart",
+      "where": "Steam",
+      "signal": "The demo entered Steam's weekly most played at #10 with a 199,611 peak, from outside the top 100 the week before (week to December 27).",
+      "hook": "One to six players check passports, load bags and climb out onto the wing to fix a burning engine: chores on a vehicle that is coming apart.",
+      "borrow": "A free demo with a short quota loop (three flights) carried the whole launch. Reviews are mixed (43% positive), with players accusing it of copying a similar unreleased game.",
+      "url": "https://store.steampowered.com/app/5734740",
+      "image": {
+        "src": "img/2026-12-28/buckle-up.webp",
+        "alt": "A teal and white passenger jet labelled Trash Jets with a ladder against its side, parked on a snowy mountain runway.",
+        "credit": "Bonkworks, Steam",
+        "creditUrl": "https://store.steampowered.com/app/5734740",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "snake-roguelike",
+      "lane": "gamedev",
+      "kind": "devlog",
+      "title": "I turned Snake into a roguelike",
+      "where": "YouTube",
+      "signal": "528,591 views in about four days for Juniper Dev's devlog, published December 23.",
+      "hook": "A mechanic everyone already knows becomes the core of a run-based game, told month by month from idea to playable game.",
+      "borrow": "The devlog is structured by month (idea, prototype, designing the fun, the game) and builds an audience before any store page exists.",
+      "url": "https://www.youtube.com/watch?v=X2B-bspZ3Xc",
+      "image": {
+        "src": "img/2026-12-28/snake-roguelike.webp",
+        "alt": "Video thumbnail: a green cartoon snake on a purple tiled screen next to the presenter holding a yellow apple.",
+        "credit": "Juniper Dev, YouTube",
+        "creditUrl": "https://www.youtube.com/watch?v=X2B-bspZ3Xc",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "runescape-agents",
+      "lane": "ai",
+      "kind": "experiment",
+      "title": "Three frontier models race each other in one RuneScape world",
+      "where": "YouTube",
+      "signal": "40,958 views for IndyDevDan's video, published December 21.",
+      "hook": "GPT-6.3 Astra, Fable 5.2 and DeepSeek V4.1 Flash share a world and fight over the same trees. Fable won the first race; with ten agents, Astra finished first in nine minutes at about a quarter of Fable's cost (the creator's numbers).",
+      "borrow": "A shared game world as an agent test, with a rule that disqualifies (die once and you are out). Each agent runs one loop with two tools: act in the world, or read the wiki.",
+      "url": "https://www.youtube.com/watch?v=FNYRLqo2o64",
+      "forYou": "A small shared-world arena is a good harness for testing game AI or agent skills against each other; the two-tool loop is easy to copy."
+    },
+    {
+      "id": "rattle",
+      "lane": "ai",
+      "kind": "experiment",
+      "title": "Rattle: a phone resting on the microwave becomes an agent's sense of touch",
+      "where": "DEV",
+      "signal": "40 reactions on DEV (December 21), a small signal; an entry in Sentry's agent challenge.",
+      "hook": "A Pixel phone streams vibration and loudness; a small local model answers \"is the microwave running?\". Plain code deletes any claim that does not cite a sensor reading id.",
+      "borrow": "Give each tool result an id and reject uncited claims in code. In the author's 15 questions, direct answers went from 0 of 4 to 4 of 4 and backed claims from 87% to 100%; it still fails on a treadmill.",
+      "url": "https://dev.to/kakeroth/my-phone-felt-the-microwave-running-my-agent-read-the-numbers-and-said-it-didnt-know-4a1c",
+      "image": {
+        "src": "img/2026-12-28/rattle.webp",
+        "alt": "Vibration charts from the phone with the agent's answers above them, before and after the fix: first it says it does not know, then it cites the readings.",
+        "credit": "Labreo, Rattle on GitHub",
+        "creditUrl": "https://github.com/Labreo/rattle",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "jxl-art",
+      "lane": "both",
+      "kind": "technique",
+      "title": "JPEG XL art: whole pictures in 34 bytes",
+      "where": "Mastodon",
+      "signal": "274 favourites and 151 boosts on Mastodon since December 27.",
+      "hook": "The images are not compressed photos: they are generated by the codec's own decision tree over neighbouring pixels. The winning piece at Inercia 2022 is 34 bytes.",
+      "borrow": "A decoder used as a tiny procedural art machine. The same idea, a rule tree over neighbours, makes textures with no stored assets. The online editor shows each piece's source.",
+      "url": "https://jpegxl.info/art/",
+      "image": {
+        "src": "img/2026-12-28/jxl-art.webp",
+        "alt": "An abstract image of stepped diagonal bands shading from green to deep blue, generated from a few bytes of JPEG XL code.",
+        "credit": "JPEG XL art, shared on Mastodon",
+        "creditUrl": "https://social.v.st/@th/117860729381298451",
+        "fit": "cover"
+      }
+    }
+  ],
+  "lab": [
+    {
+      "id": "blue-noise-ao",
+      "lane": "gamedev",
+      "kind": "preprint",
+      "title": "Joint Sampling and Grouping Optimization for Blue-Noise Ambient Occlusion with Occlusion-Point Reuse",
+      "headline": "Two better lookup tables take the blotches out of cheap ray-traced shadows in corners, at almost no extra GPU cost",
+      "authors": "Haojie Jin, Jierui Ren, Yanchen Zhang et al. (Peking University)",
+      "where": "arXiv preprint",
+      "date": "2026-12-22",
+      "problem": "Ray-traced ambient occlusion (the soft darkening in creases and corners) gets cheaper when neighbouring pixels share each other's ray hits, but the sharing leaves block-shaped noise that survives the denoiser.",
+      "idea": "Optimise offline, together, which sample directions each pixel gets and which pixels share their hits. The existing runtime shader only reads the two new tables, so nothing else changes.",
+      "result": "At 1 sample per pixel over 8 scenes, after the OptiX denoiser, error relative to no sharing fell from 8.96x to 0.79x (MSE) and from 1.89x to 0.91x on the FLIP perceptual score, against standard fixed groups with blue noise. The pass took 0.271 ms against 0.276 ms for the old sharing and 0.244 ms with none (RTX 3080, 1080p). The tables take 12 MiB.",
+      "useIt": "If you ray trace AO and share samples between pixels, judge sampling patterns after the denoiser, not on the raw noise, and watch for these tables. It does worse than fixed groups on dense layered geometry (the paper's airport scene).",
+      "maturity": "prototype",
+      "forYou": "Relevant only if the action RPG moves AO off Lumen to a custom ray-traced pass; the after-denoiser test habit applies to any sampling work.",
+      "links": [
+        {
+          "label": "arXiv paper",
+          "url": "https://arxiv.org/abs/2612.36645"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-28/bn-ao.webp",
+        "alt": "Three test scenes in grey ambient occlusion with zoomed crops for each method; the fixed-group blue noise columns show blotchy noise, the joint method looks close to the reference, with error scores under each crop.",
+        "credit": "Jin et al., arXiv",
+        "creditUrl": "https://arxiv.org/abs/2612.36645",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "task-compilers",
+      "lane": "both",
+      "kind": "preprint",
+      "title": "Coding Agents as Task Compilers: From Specifications to State-Centric Visual Control Specialists",
+      "headline": "Have the coding agent write the game bot once, instead of paying a model to play every move",
+      "authors": "Zijing Wu, Honghua Dong, Guo An et al. (USTC, Huawei, Zhejiang University)",
+      "where": "arXiv preprint",
+      "date": "2026-12-24",
+      "problem": "An AI model playing a game or driving a screen directly calls the model at every step, which is slow and costs money on every run.",
+      "idea": "During development, a coding agent writes, tests and revises a small local program split into three parts: what it sees, what it remembers, and what it does. The program is then frozen and runs with no model calls at all.",
+      "result": "In the Craftax survival game the bot matched a frontier model playing directly, with about 70x shorter episodes, and beat a reinforcement learning baseline (19.45 to 16.08). Building it cost $31.06 and 1.58 hours, against about $16.16 per game played by the model. After a visual change, fixing only the vision part lifted success from 11% to 99.9%.",
+      "useIt": "For playtest bots or repetitive game automation, ask the agent for a program with separate perception, state and policy modules, checked on held-out seeds. When the art changes, you repair one module instead of starting over.",
+      "maturity": "prototype",
+      "forYou": "A cheap route to automated playtests for the combat and inventory plugins: have Claude Code build a frozen bot per test map rather than running an agent in the loop.",
+      "links": [
+        {
+          "label": "arXiv paper",
+          "url": "https://arxiv.org/abs/2612.40577"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-28/task-compilers.webp",
+        "alt": "Pipeline figure: the coding agent compiles a specialist with perception, state and policy parts, which then turns Minecraft screens into keyboard and mouse actions with no model calls.",
+        "credit": "Wu et al., arXiv",
+        "creditUrl": "https://arxiv.org/abs/2612.40577",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "social-rct",
+      "lane": "ai",
+      "kind": "report",
+      "title": "Coding agents in the social sciences",
+      "headline": "People handed a coding agent started more projects, but six months later had not finished more",
+      "authors": "Thomas Lyttelton, Maxim Massenkoff, Nathan Wilmers (University of Kentucky, Anthropic, MIT Sloan)",
+      "where": "Anthropic Institute working paper 2026-03 (the vendor studying its own product)",
+      "date": "2026-12-07",
+      "problem": "Do coding agents raise finished output, or only activity? Most evidence is surveys and self-selected users.",
+      "idea": "A preregistered randomised trial: 960 social scientists who did not yet use agents, 400 given two months of Claude Max and a tutorial, 560 as controls, followed for six months.",
+      "result": "Projects started rose 14% (95% interval 1.5% to 30%). Papers posted or submitted rose 3.5%, not distinguishable from zero, and graded quality moved 0.02 standard deviations. At six months 46% of the treated group used agents regularly against 27% of controls. In an exploratory subgroup held back by coding, finished papers rose 23.6%.",
+      "useIt": "Count what ships, not what starts. Agents help most where code was the bottleneck; if the blocker is data, writing or design, it stays. The subjects are researchers, not software engineers.",
+      "maturity": "shipping",
+      "forYou": "A check for the SaaS side projects: track finished, shipped features per month, not repos started, before adding more parallel agent work.",
+      "links": [
+        {
+          "label": "Anthropic: social science RCT",
+          "url": "https://www.anthropic.com/research/social-science-rct"
+        },
+        {
+          "label": "Full working paper",
+          "url": "https://www.anthropic.com/research/working-papers/2026-03/coding-agents-in-the-social-sciences.md"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-28/social-rct.webp",
+        "alt": "Two dot plots of difference versus control: treated group, projects started up 14% and papers out up 4%; early adopters, projects up 24% and papers up 27%.",
+        "credit": "Anthropic",
+        "creditUrl": "https://www.anthropic.com/research/social-science-rct",
+        "fit": "contain"
+      }
+    }
+  ],
+  "note": "A thin holiday Monday: the inbox's arXiv and Reddit feeds were rate limited or refused, and Claude Code, Cursor and Unreal shipped nothing new, so several blocks are first-hand posts from the last week that earlier issues missed."
+}

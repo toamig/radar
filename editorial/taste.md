@@ -115,7 +115,7 @@ configures and then watches run; say what the rule language looks like and what 
 Game feel craft rates high too: a free, well-made asset or tool for feel (recorded UI sounds, screen shake,
 hit stop) that ships with the cheap trick behind it (several takes per sound picked at random, a little pitch
 jitter, separate press and release). Name the trick so it can be copied into any engine.
-One deep system as the whole game rates high (a road-building game where the dirt itself is simulated and the jobs only point players at it): name the system and what the loop hangs on it.
+One deep system as the whole game rates high (a road-building game where the dirt itself is simulated and the jobs only point players at it; a sandcastle game that is one sand and water simulation): name the system and what the loop hangs on it. Liked twice, so look for one most weeks.
 So do rendering tricks shown off in a short clip and explained (a world that fills with color, moved from every material into one full-screen pass): say what moved where and why it is cheaper.
 Asset-free games rate high (a whole city generated in code at load, shaders and music written by hand, one-button swing timing): say what is generated and how the one input carries skill.
 So do small tricks that replace a heavy system (walking over terrain by looking up the level's own triangles in a 2D grid, no physics engine): name the data structure and what it saves.
@@ -131,6 +131,9 @@ auto-battler army): say which mechanic was borrowed, what it does to the loop, a
   market data, what buyers of plugins and tools will expect.
 - It teaches something reusable: a pattern, a postmortem, a benchmark with method.
 - Primary sources and people who show their work beat commentary.
+- Tools that let an agent check what graphics code actually draws (a WebGPU library that renders a shader
+  headless and compares pixels, so the agent tests the picture, not the code) rate high, even as the lead:
+  name what is rendered, what is compared, and the pass or fail signal the agent reads.
 - Numbers with context beat adjectives.
 - Store and player data the reader can compare at a glance (peak players per demo, wishlist
   gains, rank moves) earns a chart of its own: hard counts from a named tracker, with a note on
