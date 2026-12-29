@@ -1,0 +1,1129 @@
+{
+  "date": "2026-12-29",
+  "number": 77,
+  "title": "A coding agent learns to sculpt clay, and only sees the flaws you name",
+  "dek": "A three.js clay kit lets an agent model, light and film stop-motion from code, then check its own stills. Its own test is the useful part: a fresh reviewer spots a flaw when asked about it, and almost never on its own.",
+  "theme": {
+    "inks": [
+      "medium-blue",
+      "coral"
+    ],
+    "paper": "butter",
+    "text": "brown",
+    "type": "poster",
+    "mood": "a quiet holiday Tuesday of clay, ice and checked work"
+  },
+  "tldr": [
+    {
+      "text": "**claymation** turns a short prompt into a stop-motion clip made only from code: shapes, lumps, light and lens, with no models and no video AI.",
+      "lane": "both"
+    },
+    {
+      "text": "Its own test: a fresh subagent caught a flawed render 2 times in 4 when the question named the flaw, and 1 in 6 when it did not.",
+      "lane": "both"
+    },
+    {
+      "text": "Google Play's new fees reach South Korea, Turkey and South Africa on December 31; one solo developer's year shows paid games beat free plus tips.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "Agent write-ups need checking: in a 50-incident audit, logs contradicted a stated detail in 17.",
+      "lane": "ai"
+    },
+    {
+      "text": "Check your tools: Anthropic pulled a hidden device check from Claude Desktop, and OpenSSH 10.7 changes the default key type.",
+      "lane": "ai"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "claymation",
+      "format": "hero",
+      "variant": "poster",
+      "lane": "both",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "A clay kit for three.js lets a coding agent sculpt, light and film stop-motion, then look at its own work",
+      "gist": "An open-source kit and agent skill turn a one-line request into a short clay animation built entirely in code. The agent renders stills, looks at them, and fixes what it sees before it delivers.",
+      "takeaway": "Every shape is a few lines of code, so a whole scene ships at about 210 KB with three.js included. The interesting part is the loop: the agent is told to look at the frames, not the code.",
+      "body": [
+        "claymation reached the top of Hacker News on December 28 with over 700 points. A scene is a JavaScript module: the agent builds each piece from simple shapes such as capsules and spheres, melts the joins together, and the kit turns that into a lumpy mesh with dents, a waxy surface with finger marks, a warm lamp over a paper backdrop and a macro lens.",
+        "Motion is posed twelve times a second, on twos like real stop-motion, and the surface shifts a little each frame as if someone had touched it. The same scene renders headless to MP4, WebP, GIF or a 4K still, runs live in a web page, or exports to GLB for Blender or an engine.",
+        "The skill makes the agent render a still and a contact sheet, check a list (joins melt, nothing floats, framing has no empty floor, the loop closes), zoom into joins, and expect two or three rounds. The author reports a still takes about half a second on an M1 Max and a scene took an agent 3 to 21 minutes. Hands and human faces are still hard."
+      ],
+      "stat": {
+        "value": "210 KB",
+        "label": "a scene in a web page, three.js included"
+      },
+      "image": {
+        "src": "img/2026-12-29/clay-draw.webp",
+        "alt": "A red clay cat with bead eyes and a waving tail stands on a cream paper backdrop, with a row of coloured clay lumps along the bottom edge.",
+        "credit": "fournarin, claymation (MIT)",
+        "creditUrl": "https://github.com/fournarin/claymation",
+        "fit": "cover"
+      },
+      "terms": [
+        {
+          "term": "three.js",
+          "def": "A popular JavaScript library for drawing 3D scenes in a web browser."
+        },
+        {
+          "term": "agent skill",
+          "def": "A folder of instructions and scripts a coding agent loads when a task needs it, like a manual it reads on demand."
+        },
+        {
+          "term": "headless",
+          "def": "Running without a screen or window, so a script on a server can render frames."
+        },
+        {
+          "term": "on twos",
+          "def": "Stop-motion habit of holding each pose for two frames, which gives the slightly stepped look."
+        },
+        {
+          "term": "GLB",
+          "def": "A single-file 3D model format that Blender and game engines can import."
+        }
+      ],
+      "deep": [
+        "Install the skill with `npx skills add fournarin/claymation`, or the npm kit with `npm install claymation three@0.162.0`. Agent rendering needs Node 22.20 or newer and three.js 0.162 (headless WebGL through the `gl` package); ffmpeg is needed for video. Your own page can run newer three.js releases.",
+        "The sculptor is a WebAssembly SIMD engine that turns signed distance shapes into meshes with Surface Nets, falling back to JavaScript. The render script has `--sheet`, `--crop` with supersampling, `--loopcheck` and `--stats`; the skill sets a web budget of about 6 seconds of build time and under about 2 million triangles. Finger marks and the boil are shader effects and do not export to GLB; lumps and dents do."
+      ],
+      "why": "It is a working example of an asset-free art style an agent can produce and judge by itself, with the checklist and budget written down. The same render, look, fix loop applies to any generated visual.",
+      "forYou": "A clay hero loop for a web game landing page costs one prompt to try; the pad-hop sample shows how to keep game rules in a pure module beside the clay view, which suits the three.js projects.",
+      "sources": [
+        {
+          "label": "claymation on GitHub",
+          "url": "https://github.com/fournarin/claymation"
+        },
+        {
+          "label": "Live playground",
+          "url": "https://fournarin.github.io/claymation/"
+        },
+        {
+          "label": "Hacker News discussion",
+          "url": "https://news.ycombinator.com/item?id=51090336"
+        }
+      ]
+    },
+    {
+      "id": "clay-look",
+      "format": "concept",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "wide",
+      "ink": "b",
+      "texture": "halftone",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Three passes turn clean 3D shapes into something that reads as clay",
+      "gist": "The kit's look is not one effect: plain shapes are pressed with lumps and dents, given contact shadows, then lit through a warm lamp and a close-up lens.",
+      "plain": "Clay reads as clay because of small imperfections and a miniature camera, not because of detail.",
+      "body": [
+        "The repo's own breakdown shows one frog in three steps. First, smooth shapes as any 3D tool makes them. Second, the same shapes pressed by hand: lumps, thumb dents and a soft contact shadow where they touch the pad. Third, a matte clay surface, a set light and a macro lens with a narrow focus band."
+      ],
+      "points": [
+        "Joins melt into each other with a blend; keep the blend smaller than the thinnest part, or that part dissolves.",
+        "Keep at most 5 or 6 clay colours in one warmth, with a quieter backdrop than the subject.",
+        "Something in front and something behind, the far things paler and softer, sells the miniature scale."
+      ],
+      "image": {
+        "src": "img/2026-12-29/clay-breakdown.webp",
+        "alt": "Three panels of the same green clay frog on a lily pad: plain smooth shapes, then pressed with lumps and dents and a contact shadow, then with a clay surface, set lighting and macro lens.",
+        "credit": "fournarin, claymation (MIT)",
+        "creditUrl": "https://github.com/fournarin/claymation",
+        "fit": "contain"
+      },
+      "terms": [
+        {
+          "term": "contact shadow",
+          "def": "The small dark band where one object touches another; without it things look like they hover."
+        },
+        {
+          "term": "macro lens",
+          "def": "A lens for close-ups; its shallow focus is what makes a real set look tiny."
+        }
+      ],
+      "why": "These are cheap, nameable tricks that make any stylised scene read as handmade, and each can be copied into a shader or engine post-process.",
+      "forYou": "The contact shadow and shallow focus band are the two to borrow for a toy-like look in a mobile or web game.",
+      "sources": [
+        {
+          "label": "claymation README",
+          "url": "https://github.com/fournarin/claymation"
+        },
+        {
+          "label": "The claymation skill",
+          "url": "https://github.com/fournarin/claymation/blob/main/skills/claymation/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "fresh-eyes",
+      "format": "stat",
+      "lane": "both",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "A fresh subagent spots a bad render when you name the doubt, not otherwise",
+      "gist": "The kit's author gave single stills to new subagents with one yes or no question. They caught flaws when the question named them, and mostly missed them when it did not.",
+      "stats": [
+        {
+          "value": "2 of 4",
+          "label": "flawed scenes caught, question written knowing the flaw"
+        },
+        {
+          "value": "1 of 6",
+          "label": "caught, question written from the prompt alone"
+        }
+      ],
+      "body": [
+        "18 reviews over 8 scenes; the reviewer saw only the image. The first run had no false alarms on 6 fine scenes. The second flagged a penguin frozen mid-jump as floating. The author's rule: ask how a part looks, on a frame where it is at rest."
+      ],
+      "why": "A second model looking at a screenshot is a useful check for a doubt you already have, not a way to find problems you have not thought of.",
+      "forYou": "Use this framing for any screenshot check of the Unreal editor or the web games: one named doubt per subagent, no other context.",
+      "sources": [
+        {
+          "label": "claymation: fresh-eyes eval",
+          "url": "https://github.com/fournarin/claymation/blob/main/evals/fresh-eyes/README.md"
+        }
+      ]
+    },
+    {
+      "id": "ff6-hd2d",
+      "format": "concept",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "A fan renderer rebuilds a 1994 game's screens as 3D dioramas while the original code keeps running",
+      "gist": "A hobby project runs the original Super Nintendo game untouched and draws each scene again as a small 3D set from the same pixel art, with one key to flip back.",
+      "background": "HD-2D is the look of pixel-art sprites standing in lit, layered 3D scenes, popularised by recent Square Enix remakes.",
+      "body": [
+        "FF6-HD2D reached version 1.0 on December 26. An emulator runs the player's own copy of the game and keeps all of its logic; a separate renderer reads which scene is on screen and builds a diorama from the original art, with upright sprites, lamps and water reflections. Scenes it cannot identify fall back to the flat picture. The author started around 2018 and lists 194 automated tests built on saved states and original screenshots."
+      ],
+      "image": {
+        "src": "img/2026-12-29/ff6-pair.webp",
+        "alt": "The same castle scene twice: on the left the flat original pixel art with a dialogue box; on the right the HD-2D version with 3D towers, depth of field and fire effects.",
+        "credit": "saieno, FF6-HD2D",
+        "creditUrl": "https://github.com/saieno/FF6-HD2D",
+        "fit": "contain"
+      },
+      "terms": [
+        {
+          "term": "emulator",
+          "def": "Software that imitates old hardware so its games run on a modern computer."
+        },
+        {
+          "term": "saved state",
+          "def": "A snapshot of a running game's whole memory that can be reloaded at the exact same moment."
+        }
+      ],
+      "why": "Separating the simulation from how it is drawn is what lets a renderer change without breaking the game, and saved states plus reference screenshots make that change testable.",
+      "forYou": "Saved-state screenshot tests are a pattern to copy for visual regressions in the action RPG: load a fixed moment, render, compare.",
+      "sources": [
+        {
+          "label": "FF6-HD2D on GitHub",
+          "url": "https://github.com/saieno/FF6-HD2D"
+        },
+        {
+          "label": "80 Level: FF6 in HD-2D",
+          "url": "https://80.lv/articles/this-fan-project-finally-lets-you-play-the-original-final-fantasy-vi-in-hd-2d"
+        }
+      ]
+    },
+    {
+      "id": "solo-year",
+      "format": "chart",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "One solo mobile developer's year: paid games beat free with a tip jar",
+      "gist": "A one-person studio shared what each of its small mobile games earned in 2026. The paid game made most of the money, and store features made the spikes.",
+      "intro": "Approximate proceeds after the store's cut, 2026, in US dollars. Zyl took $1,216 of its total in June, the month Apple put it in a US banner.",
+      "unit": "USD",
+      "series": [
+        {
+          "label": "Zyl (paid $1.99)",
+          "value": 1385,
+          "highlight": true
+        },
+        {
+          "label": "Hue Rings",
+          "value": 350
+        },
+        {
+          "label": "Phantom Words",
+          "value": 170
+        },
+        {
+          "label": "Bundles",
+          "value": 80
+        },
+        {
+          "label": "Sheeping Around",
+          "value": 40
+        },
+        {
+          "label": "Google Play, all",
+          "value": 10
+        }
+      ],
+      "note": "Phantom Words was free with a tip jar at first: 7,796 downloads in three weeks brought 12 tips, about $43. Hue Rings and Phantom Words both earned more after turning paid. Posted December 24; one developer's numbers.",
+      "why": "Real per-game numbers from a small studio are rare. They show how much a single store feature is worth, and that it does not last.",
+      "forYou": "A useful baseline for pricing the mobile and Flutter games: paid up front beat free plus tips here, and asking Apple for a feature worked.",
+      "sources": [
+        {
+          "label": "Fleon Labs: 2026 year in review",
+          "url": "https://fleonlabs.substack.com/p/i-crossed-2000-in-revenue-from-games"
+        }
+      ]
+    },
+    {
+      "id": "unity-spark",
+      "format": "diagram",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "wide",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "Unity's prompt-to-game tool now publishes straight to Google's and Unity's web game pages",
+      "gist": "Unity Spark, a closed beta that makes small games from chat, gained a Publish button that builds a web version and sends it to Google Playground, Unity Play or both.",
+      "layout": "flow",
+      "intro": "Each publish is a snapshot: change the game later and you publish again.",
+      "nodes": [
+        {
+          "label": "Spark project",
+          "note": "A game made by chatting with Unity's assistant"
+        },
+        {
+          "label": "Web build",
+          "note": "One Publish button; low-memory devices drop bloom, AO and motion blur",
+          "key": true
+        },
+        {
+          "label": "Google Playground",
+          "note": "Arrives as a private project you then publish"
+        },
+        {
+          "label": "Unity Play",
+          "note": "A shareable page; beta when published from Spark"
+        }
+      ],
+      "links": [
+        "Publish",
+        "or",
+        "or"
+      ],
+      "caption": "Spark is a closed beta for adults in selected regions; Unity gives no revenue terms.",
+      "terms": [
+        {
+          "term": "Unity Spark",
+          "def": "Unity's closed-beta tool that builds small games from a chat with an AI assistant."
+        },
+        {
+          "term": "AO",
+          "def": "Ambient occlusion: soft shading in corners and creases where light is blocked."
+        }
+      ],
+      "why": "Generated browser games now have a one-click route to two hosted catalogues, which will add a lot of small web games to the same pages human-made ones compete on.",
+      "forYou": "Worth watching as a distribution channel and as competition for the three.js browser games; no action until revenue terms exist.",
+      "sources": [
+        {
+          "label": "Unity: publish a Spark game",
+          "url": "https://unity.com/blog/publish-unity-spark-game"
+        }
+      ]
+    },
+    {
+      "id": "play-fees",
+      "format": "stat",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "action",
+      "level": "everyone",
+      "title": "Google Play's new fees reach South Korea, Turkey and South Africa on December 31",
+      "gist": "Google's lower service fees and wider billing choice, live in the US, UK and Europe since June, extend to three more countries this week; the rest of the world follows in September 2027.",
+      "stats": [
+        {
+          "value": "20%",
+          "label": "standard fee on new installs, plus a billing fee where it applies"
+        },
+        {
+          "value": "15%",
+          "label": "in the Games Level Up or Apps Experience programs"
+        }
+      ],
+      "body": [
+        "Installs from before the switch pay 25% in-app (20% in the programs). Subscriptions and the first $1M a year pay 10%. The billing fee is 5% where launched."
+      ],
+      "why": "If you sell in these countries, the cut changes on New Year's Eve, and joining a program is what earns the lower rate.",
+      "forYou": "Check whether the mobile games are enrolled in Games Level Up before pricing anything for 2027.",
+      "sources": [
+        {
+          "label": "Google Play Console Help: new fees",
+          "url": "https://support.google.com/googleplay/android-developer/answer/16954621"
+        }
+      ]
+    },
+    {
+      "id": "agent-journals",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "halftone",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "An agent's own write-up of what went wrong is often wrong in the details",
+      "gist": "A small startup checked 50 incident accounts from its coding agents against system logs: fewer than half held up in full.",
+      "stats": [
+        {
+          "value": "21 of 50",
+          "label": "accounts fully confirmed by the logs"
+        },
+        {
+          "value": "8",
+          "label": "contradicted outright"
+        }
+      ],
+      "body": [
+        "Twenty more were partly right. In one, a handover said all code was pushed; two of three repos had unpushed commits. One founder studied his own setup, and models did the log checks."
+      ],
+      "terms": [
+        {
+          "term": "handover",
+          "def": "A note an agent leaves at the end of a session so the next one can pick up the work."
+        }
+      ],
+      "why": "Treat an agent's report as a pointer to what happened, then confirm the claim that matters (pushed, passed, deployed) with a command.",
+      "forYou": "The morning routines and long automations should verify 'pushed' with git, not trust the run's own summary.",
+      "sources": [
+        {
+          "label": "arXiv: How far can agents' journals be trusted?",
+          "url": "https://arxiv.org/abs/2612.43023"
+        }
+      ]
+    },
+    {
+      "id": "bigger-work",
+      "format": "steps",
+      "lane": "ai",
+      "importance": 2,
+      "size": "wide",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Addy Osmani's guide to handing Claude Code bigger jobs: describe the outcome, then make it prove the work",
+      "gist": "A long post lists twelve habits for giving a coding agent whole problems instead of small steps, with demo results such as a CSV export cut from 3.2 seconds to about 40 milliseconds.",
+      "background": "Osmani writes as one of the people building with the tool every day ('many of us on the team'); treat it as advice from the vendor side.",
+      "intro": "Three of the twelve habits carry most of the weight.",
+      "steps": [
+        {
+          "title": "Teach it to run your app",
+          "text": "Have the agent write down how to start and check the app as a skill, so it verifies changes in the running app, not only in tests."
+        },
+        {
+          "title": "Give the outcome and the measure",
+          "text": "Ask for the result with a target ('export under 100 ms') and let the agent pick the approach. In the demo it found three bottlenecks; 11 of 12 crash reports traced to two root causes."
+        },
+        {
+          "title": "Block 'done' while tests fail",
+          "text": "A Stop hook runs the suite and refuses to let the turn end on red. After eight blocks in a row, Claude Code lets the next one through."
+        }
+      ],
+      "terms": [
+        {
+          "term": "Stop hook",
+          "def": "A command Claude Code runs when the agent tries to finish; it can send the agent back to work."
+        }
+      ],
+      "deep": [
+        "The other habits: let the agent interview you before big tasks; have a second, fresh agent try to disprove the first one's findings; turn repeated corrections into rules (keep CLAUDE.md under about 200 lines); set auto mode limits and deny rules for folders that must not change; move long jobs to the cloud; schedule chores (Boris Cherny's daily chores opened 388 PRs, 180 merged); use /ship to get PRs ready; review the hardest-to-undo changes first."
+      ],
+      "why": "The common thread is moving checks out of the prompt and into things the agent cannot skip: a running app, a target number, a test gate.",
+      "forYou": "Tip 1 (a run-the-app skill) is the missing piece for the Unreal plugin work; the Stop hook is cheap to add to the SaaS repos.",
+      "sources": [
+        {
+          "label": "Addy Osmani: How to hand Claude Code bigger work",
+          "url": "https://addyo.substack.com/p/how-to-hand-claude-code-bigger-work"
+        }
+      ]
+    },
+    {
+      "id": "software-factory",
+      "format": "diagram",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "A one-person software factory at home: agents can open pull requests, but only a person can merge and deploy",
+      "gist": "A developer runs four apps from one home server where coding agents work in a container with a read-only git account. The boundary is the account's permissions, not a prompt.",
+      "layout": "flow",
+      "intro": "The author talks to the agents from a tablet; a new app takes one prompt and a few merges. Everything sits on a private network, and volumes are backed up off-site.",
+      "nodes": [
+        {
+          "label": "Tablet",
+          "note": "The t3 app, talking to agents"
+        },
+        {
+          "label": "Dev container",
+          "note": "Agents run here, on the home server"
+        },
+        {
+          "label": "Read-only git account",
+          "note": "Can fork and open pull requests, never merge",
+          "key": true
+        },
+        {
+          "label": "Human merge",
+          "note": "The only step that triggers a deploy"
+        },
+        {
+          "label": "CI and GitOps",
+          "note": "Forgejo CI and ArgoCD deploy to a one-node cluster"
+        }
+      ],
+      "links": [
+        "prompt",
+        "push to fork",
+        "pull request",
+        "merge to main"
+      ],
+      "caption": "Merging is what deploys, so an agent that cannot merge cannot ship. No cost or output numbers are given.",
+      "terms": [
+        {
+          "term": "GitOps",
+          "def": "Running servers from a git repo: merging a change to the repo is what updates the live system."
+        },
+        {
+          "term": "Forgejo",
+          "def": "A self-hosted git service, similar to a small private GitHub."
+        }
+      ],
+      "why": "It shows the cheapest strong guardrail for agents: give them an account that can propose but not approve, and make merge the deploy trigger.",
+      "forYou": "The same read-only bot account plus merge-to-deploy split fits the Supabase SaaS repos and keeps agents away from production keys.",
+      "sources": [
+        {
+          "label": "obryant.dev: My little software factory",
+          "url": "https://obryant.dev/p/little-software-factory"
+        },
+        {
+          "label": "Hacker News discussion",
+          "url": "https://news.ycombinator.com/item?id=51080911"
+        }
+      ]
+    },
+    {
+      "id": "desktop-check",
+      "format": "timeline",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "action",
+      "level": "everyone",
+      "title": "Anthropic pulls a hidden device check from Claude Desktop and says it reached further than needed",
+      "gist": "For about two weeks, the desktop app on some personal accounts collected details about the computer to catch fake and resold accounts. Anthropic has removed it and is deleting the data.",
+      "intro": "Anthropic says the test did not read chats or documents. It did collect hashed device IDs, serials and TPM keys, hardware, operating system, encryption and antivirus status, VPN use and whether certain tools were present.",
+      "events": [
+        {
+          "when": "Dec 15",
+          "text": "The test starts on fewer than 10% of Free, Pro, Max and Ultra accounts in Claude Desktop. Team, Enterprise, the API and Claude Code in a terminal were not included."
+        },
+        {
+          "when": "Dec 27",
+          "text": "The test ends. Developers outside Anthropic later publish an analysis of the check, which they say ran 153 system queries."
+        },
+        {
+          "when": "Dec 28",
+          "text": "Updates remove it. Anthropic writes that the code was broader than the test required."
+        },
+        {
+          "when": "Dec 29",
+          "text": "The help article is updated: the data is being deleted, and similar mobile code is switched off."
+        }
+      ],
+      "terms": [
+        {
+          "term": "TPM",
+          "def": "A security chip in most modern PCs that holds keys tied to that machine."
+        }
+      ],
+      "deep": [
+        "Fixed versions: 20.3155.2 or later on the stable channel, 20.9373.0 or later on latest, 19.39161.8 or later on staggered. Updates install themselves except on Linux (`sudo apt update && sudo apt upgrade`) and managed installs. A file named Umber Finch alone does not mean data was collected, per Anthropic. The third-party LayoutXML/Umber-Finch-check script reports whether the check started, activated or sent a report; read it before running it."
+      ],
+      "why": "If you use the desktop app on a personal plan, update it; and it is a reminder that a desktop app can switch on new code after you sign in.",
+      "forYou": "Update Claude Desktop on the dev machines; the terminal Claude Code used for the routines was out of scope.",
+      "sources": [
+        {
+          "label": "Anthropic: removing a fraud prevention test",
+          "url": "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude"
+        },
+        {
+          "label": "BleepingComputer: Anthropic removes system scanner",
+          "url": "https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash/"
+        },
+        {
+          "label": "Umber-Finch-check (third party)",
+          "url": "https://github.com/LayoutXML/Umber-Finch-check"
+        }
+      ]
+    },
+    {
+      "id": "fastapi-mcp",
+      "format": "code",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "FastAPI now serves MCP tools from the same app as your API, and they are open by default",
+      "gist": "The Python web framework added built-in support for the protocol agents use to call tools, so one function can be both a web endpoint and an agent tool.",
+      "intro": "From the FastAPI docs (version 0.169.0, December 27). Install with the mcp extra; tools are served at /mcp.",
+      "lang": "python",
+      "code": "from fastapi import FastAPI\n\napp = FastAPI()\nmcp = app.mcp()\n\nstock = {\"plumbus\": 5, \"portal-gun\": 2}\n\n\n@mcp.tool\ndef get_stock(item: str) -> int:\n    \"\"\"Get the number of units of an item in stock.\"\"\"\n    return stock.get(item, 0)",
+      "explain": [
+        "Anyone who can reach the server can call these tools unless you pass an auth setting to `app.mcp()`. FastAPI's own dependency injection does not apply to tools, so checks written that way do not run for agent calls."
+      ],
+      "terms": [
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol: a standard way for AI agents to discover and call tools on a server."
+        },
+        {
+          "term": "dependency injection",
+          "def": "A framework feature that hands each request shared things like the current user or a database connection."
+        }
+      ],
+      "why": "Adding agent access to an existing API gets very cheap, which makes it easy to expose a tool without the login checks the HTTP routes have.",
+      "forYou": "The same pitfall applies when adding MCP to the Node and Supabase backends: auth must be on the tool layer, not only the routes.",
+      "sources": [
+        {
+          "label": "FastAPI docs: MCP",
+          "url": "https://fastapi.tiangolo.com/tutorial/mcp/"
+        },
+        {
+          "label": "FastAPI release notes",
+          "url": "https://fastapi.tiangolo.com/release-notes/"
+        }
+      ]
+    },
+    {
+      "id": "openssh-107",
+      "format": "list",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "OpenSSH 10.7 changes the default key type and breaks a few scripts; AI-found bugs are speeding up releases",
+      "gist": "The tool behind almost every remote login and git push over SSH shipped a release with more changes than all of 2025, many from AI-assisted bug reports, and some defaults that scripts may trip on.",
+      "intro": "Released December 28. The project says it will release more often for now, because AI-found bugs are often found again independently.",
+      "items": [
+        {
+          "title": "New keys are ECDSA P-384",
+          "text": "`ssh-keygen` no longer makes Ed25519 keys by default. Pass `-t ed25519` in scripts that expect it."
+        },
+        {
+          "title": "Shared connections lose their sockets",
+          "text": "The `%C` and `%j` tokens in ControlPath changed, so existing multiplexing sockets will not match after the upgrade."
+        },
+        {
+          "title": "Stricter command lines",
+          "text": "Host and user names given on the command line can no longer contain glob characters, and a forwarded agent can no longer add FIDO keys by default."
+        },
+        {
+          "title": "One serious client fix",
+          "text": "A remotely exploitable use-after-free, reachable only in the non-default `-O proxy` multiplexing mode against a hostile server. The next release disables finite-field key exchange in the client."
+        }
+      ],
+      "terms": [
+        {
+          "term": "multiplexing",
+          "def": "Reusing one open SSH connection for many sessions, through a local socket file."
+        },
+        {
+          "term": "use-after-free",
+          "def": "A memory bug where a program keeps using memory it already gave back, which attackers can exploit."
+        }
+      ],
+      "why": "CI runners, deploy scripts and agent sandboxes all lean on SSH; a default that changes quietly is the kind that breaks a pipeline weeks later.",
+      "forYou": "Check the deploy scripts and any CI image that generates keys or uses ControlPath before the runner images pick up 10.7.",
+      "sources": [
+        {
+          "label": "OpenSSH release notes",
+          "url": "https://www.openssh.org/releasenotes.html"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Clay, pixels and the eye that checks",
+      "note": "How the clay look is built, and what a second pair of model eyes catches.",
+      "ids": [
+        "clay-look",
+        "fresh-eyes"
+      ]
+    },
+    {
+      "title": "Making and selling small games",
+      "note": "A renderer swap, a year of revenue, and two ways the stores change this week.",
+      "ids": [
+        "ff6-hd2d",
+        "solo-year",
+        "unity-spark",
+        "play-fees"
+      ]
+    },
+    {
+      "title": "Handing agents bigger work",
+      "note": "Check what they say, gate what they finish, limit what they can merge.",
+      "ids": [
+        "agent-journals",
+        "bigger-work",
+        "software-factory"
+      ]
+    },
+    {
+      "title": "Check your tools this week",
+      "ids": [
+        "desktop-check",
+        "fastapi-mcp",
+        "openssh-107"
+      ]
+    }
+  ],
+  "learn": {
+    "question": "What is a signed distance field, and how does code become a clay mesh?",
+    "answer": "A signed distance field describes a shape as a function: for any point in space it returns how far that point is from the surface, negative inside and positive outside. A mesher then samples it on a grid and builds triangles where the sign flips.",
+    "analogy": "Like a contour map of a hill: you never store the hill, only the height at every spot, and the coastline is wherever the height crosses zero.",
+    "body": [
+      "A sphere is one line of math: distance to the centre minus the radius. Shapes combine by simple rules: the closer of two distances gives their union, and a smooth blend melts them together, which is exactly how clay joins look. Because a shape is a formula, lumps and dents are just small changes to the distance.",
+      "To draw it with a normal GPU pipeline, a mesher such as Surface Nets checks the field on a 3D grid of cells, places one vertex inside every cell the surface passes through, and links neighbours into faces. Today's clay kit does this in WebAssembly in the browser.",
+      "The known failures come from the grid. A part thinner than a few cells breaks into steps or holes, so the kit asks for at least 4 cells across any thin part. A blend wider than the thinnest part eats it. The fix is finer cells where it matters, which costs triangles, hence the web budget."
+    ],
+    "diagram": {
+      "layout": "flow",
+      "nodes": [
+        {
+          "label": "Shapes as distances",
+          "note": "Spheres, capsules: each a small formula"
+        },
+        {
+          "label": "Blend and dent",
+          "note": "Union, smooth melt, lumps change the distance"
+        },
+        {
+          "label": "Sample on a grid",
+          "note": "Too coarse and thin parts step or vanish",
+          "key": true
+        },
+        {
+          "label": "Mesh with Surface Nets",
+          "note": "One vertex per cell the surface crosses"
+        },
+        {
+          "label": "Shade as clay",
+          "note": "Matte surface, finger marks, contact shadow"
+        }
+      ],
+      "links": [
+        "combine",
+        "evaluate",
+        "triangles",
+        "render"
+      ],
+      "caption": "The shape lives as math until the grid step; everything that goes wrong visually goes wrong there."
+    },
+    "terms": [
+      {
+        "term": "mesher",
+        "def": "A program that turns a mathematical shape into triangles a graphics card can draw."
+      },
+      {
+        "term": "Surface Nets",
+        "def": "A meshing method that puts one vertex in each grid cell the surface crosses and joins neighbouring vertices."
+      },
+      {
+        "term": "WebAssembly",
+        "def": "A fast, compact code format that runs inside web browsers next to JavaScript."
+      }
+    ],
+    "seenIn": [
+      "claymation",
+      "clay-look"
+    ],
+    "sources": [
+      {
+        "label": "Wikipedia: Signed distance function",
+        "url": "https://en.wikipedia.org/wiki/Signed_distance_function"
+      },
+      {
+        "label": "0 FPS: Smooth voxel terrain (Surface Nets)",
+        "url": "https://0fps.net/2012/07/12/smooth-voxel-terrain-part-2/"
+      },
+      {
+        "label": "The claymation skill",
+        "url": "https://github.com/fournarin/claymation/blob/main/skills/claymation/SKILL.md"
+      }
+    ]
+  },
+  "tryThis": {
+    "lane": "gamedev",
+    "title": "Ask a blank subagent one question about a screenshot you doubt",
+    "gist": "Get an outside read on the one visual problem you keep talking yourself out of, using the method the clay kit's author tested.",
+    "time": "20 minutes",
+    "level": "practitioner",
+    "needs": "A coding agent that can start subagents and read images, and a game screenshot or render you are unsure about.",
+    "steps": [
+      {
+        "title": "Pick the doubt",
+        "text": "Choose one part you fought with or are not sure passes, such as the water, a join or a shadow. Not the whole image."
+      },
+      {
+        "title": "Use a frame at rest",
+        "text": "Capture a still where that part is not mid-motion; a character mid-jump reads as floating."
+      },
+      {
+        "title": "Ask how it looks",
+        "text": "Write one yes or no question about appearance, such as 'Do the waves read as water rolling in?', not 'Are there waves?'."
+      },
+      {
+        "title": "Give it nothing else",
+        "text": "Start a new subagent with only the image and the question: no prompt, code or notes. Ask for YES or NO and one sentence."
+      },
+      {
+        "title": "Act on a NO",
+        "text": "Treat the reason as the next fix. If the same question fails twice, stop spending rounds on it and note what does not read yet."
+      }
+    ],
+    "check": "A NO comes back with a concrete visual reason you can fix. A YES only answers that one question; it does not certify the rest of the image.",
+    "terms": [
+      {
+        "term": "subagent",
+        "def": "A separate agent started by the main one, with its own fresh context."
+      }
+    ],
+    "from": "fresh-eyes",
+    "forYou": "Try it on an Unreal combat screenshot where a hit effect or a foot contact looks off, or on a three.js scene's lighting.",
+    "sources": [
+      {
+        "label": "claymation skill, step 4",
+        "url": "https://github.com/fournarin/claymation/blob/main/skills/claymation/SKILL.md"
+      },
+      {
+        "label": "The fresh-eyes eval",
+        "url": "https://github.com/fournarin/claymation/blob/main/evals/fresh-eyes/README.md"
+      }
+    ]
+  },
+  "ticker": [
+    {
+      "text": "Ansible Galaxy, the official Ansible registry, was breached on December 7 and it was found December 26. Check hashes of collections pulled since then; pinning versions is not enough.",
+      "lane": "ai",
+      "url": "https://lava.security/blog/ansible-galaxy-compromise",
+      "source": "Lava Security"
+    },
+    {
+      "text": "A preregistered study of 1,600+ projects finds agent pull requests filed under human accounts inflate measured adoption effects: agent work was 4.5% of 'human' PRs but 43% of the effect.",
+      "lane": "ai",
+      "url": "https://arxiv.org/abs/2612.41889",
+      "source": "arXiv"
+    },
+    {
+      "text": "Simon Willison says relying on coding agents has lowered his tolerance for technical debt, since refactors are now side tasks.",
+      "lane": "ai",
+      "url": "https://simonwillison.net/2026/Dec/27/hn-51072289/",
+      "source": "Simon Willison"
+    },
+    {
+      "text": "Alex Chan publishes Git repos as a plain static site that can still be cloned over Git's simple HTTP protocol, with no server software.",
+      "lane": "ai",
+      "url": "https://alexwlchan.net/2026/static-git/",
+      "source": "alexwlchan"
+    },
+    {
+      "text": "Meta's Astryx design system retrospective: 615 of 974 community pull requests merged; agents needed version-matched examples and a way to check rendered output.",
+      "lane": "ai",
+      "url": "https://engineering.fb.com/2026/12/28/open-source/astryx-building-a-design-system-with-the-community",
+      "source": "Meta Engineering"
+    },
+    {
+      "text": "Grab found Redis timeouts treated as cache misses pushed load onto its database; the fix sorts requests into three priority classes with a bounded fallback budget.",
+      "lane": "ai",
+      "url": "https://www.infoq.com/news/2026/12/grab-merchant-data-resilience",
+      "source": "InfoQ"
+    },
+    {
+      "text": "cargo-portable cross-compiles Rust for other platforms without Docker or a system C toolchain.",
+      "lane": "ai",
+      "url": "https://cargo-portable.netlify.app",
+      "source": "cargo-portable"
+    },
+    {
+      "text": "Claude Code shipped nothing new over the holiday: npm latest is still 2.1.358, and the stable channel sits at 2.1.352.",
+      "lane": "ai",
+      "url": "https://registry.npmjs.org/@anthropic-ai/claude-code",
+      "source": "npm"
+    },
+    {
+      "text": "The studio behind a Delivery sim starring a BMX raccoon says an in-house node graph tool became its most valuable tool, after third-party quest and terrain tools gave trouble.",
+      "lane": "gamedev",
+      "url": "https://80.lv/articles/building-a-delivery-sim-with-a-bmx-riding-raccoon-set-on-a-japanese-island",
+      "source": "80 Level"
+    },
+    {
+      "text": "A roughly 2100-rated chess player beat two frontier models: 3 to 2 against Astra 6.2, 5 to 0 against Fable 5.2, which made an illegal or malformed move in every game.",
+      "lane": "ai",
+      "url": "https://alexandershov.github.io/playing-chess-with-astra-and-fable/",
+      "source": "alexandershov.github.io"
+    },
+    {
+      "text": "Mobile Mavens' 2027 predictions: one vendor puts mobile direct-to-consumer sales near $17B in 2025 and forecasts about a quarter of in-app spend in 2027.",
+      "lane": "gamedev",
+      "url": "https://www.pocketgamer.biz/the-mobile-mavens-games-industry-predictions-for-2027-part-2/",
+      "source": "PocketGamer.biz"
+    },
+    {
+      "text": "A paper trains a coding agent with expert rubrics to question unconfirmed requirements and report only what it checked; its own benchmark rose from 14.4% to 30.3%.",
+      "lane": "ai",
+      "url": "https://arxiv.org/abs/2612.42393",
+      "source": "arXiv"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "floebreaker",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Floebreaker: an icebreaker game where every crack in the ice is simulated",
+      "where": "Bluesky",
+      "signal": "In-game clip posted December 28 (12 likes, 5 reposts on Bluesky, very early); the site plans a Steam release in early 2027.",
+      "hook": "Nothing is pre-cut: the ice sheet is a lattice of bonds, cracks run where the stress goes, broken slabs float with their own mass, and the channel refreezes behind you.",
+      "borrow": "A bond lattice instead of pre-fractured meshes gives destruction that never repeats; the solo developer also tunes it against published real ice trials, a good habit for any sim.",
+      "url": "https://floebreaker.com/",
+      "forYou": "A bond-lattice break model is a candidate Fab plugin idea for destructible ice, glass or ground in Unreal.",
+      "image": {
+        "src": "img/2026-12-29/floebreaker.webp",
+        "alt": "An icebreaker's bow seen from above pushing through grey sea ice, with broken slabs tumbling along the hull.",
+        "credit": "Floebreaker",
+        "creditUrl": "https://floebreaker.com/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "sprite-forge",
+      "lane": "both",
+      "kind": "tool",
+      "title": "agent-sprite-forge: agent skills that turn model output into game-ready sprites",
+      "where": "GitHub",
+      "signal": "11,299 stars on GitHub with 1,492 added in one day on the trending list; version 1.1.3 shipped December 28.",
+      "hook": "The image or video model only paints; fixed scripts lock palettes and colours, gate every frame with numeric checks, and redraw each animation frame on the sprite's own pixel grid.",
+      "borrow": "Wrap a generative model in deterministic steps with pass or fail checks, so its output is usable content rather than a pretty picture.",
+      "url": "https://github.com/0x0funky/agent-sprite-forge",
+      "forYou": "The QA-gate idea transfers to generating icons or UI art for the Fab plugin listings.",
+      "image": {
+        "src": "img/2026-12-29/sprite-forge.webp",
+        "alt": "A pixel-art fight scene made with the tool: a stone lantern giant facing a small fox swordswoman at a moonlit shrine, with health bars.",
+        "credit": "0x0funky, agent-sprite-forge",
+        "creditUrl": "https://github.com/0x0funky/agent-sprite-forge",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "draw-a-lie",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Draw a Lie ships an official Roblox version first, to beat AI clones",
+      "where": "X, Roblox, Steam",
+      "signal": "A clip went viral on X on December 27; Dexerto reported the studio's response on December 28. The Steam release is set for January 14.",
+      "hook": "When someone publicly asked Claude to rebuild the painting and bluffing party game on Roblox, the studio put out its own Roblox adaptation before the Steam launch.",
+      "borrow": "If a concept clip takes off, claim the fastest platform to clone it on yourself; being official first also makes takedowns of copies easier.",
+      "url": "https://www.dexerto.com/gaming/indie-dev-fights-ai-clones-by-putting-game-on-roblox-before-steam-3439616/",
+      "forYou": "A reason to keep a quick web build of any game whose trailer might spread before launch.",
+      "image": {
+        "src": "img/2026-12-29/draw-a-lie.webp",
+        "alt": "Clay-style characters around a card table in a cluttered studio, each holding painted cards, with a target card and lives shown at the top.",
+        "credit": "Bluespy Studios, Steam",
+        "creditUrl": "https://store.steampowered.com/app/5613190/Draw_a_Lie/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "uncraq",
+      "lane": "both",
+      "kind": "experiment",
+      "title": "Uncraq: a tiny model that removes cracks from old paintings in your browser",
+      "where": "Hacker News",
+      "signal": "Show HN on December 29; the author says the 29M-parameter model was fine-tuned in a couple of days on an old MacBook Air.",
+      "hook": "The training pairs were faked: real crack patterns lifted from damaged paintings and laid over clean ones, then a small model runs on the client through WebGPU.",
+      "borrow": "Synthesize the damage to get training data, then ship one small single-purpose model in the browser instead of calling a big hosted one.",
+      "url": "https://omalled.com/projects/apps/uncraq/",
+      "forYou": "The synthetic-pairs trick could clean scanned texture references for asset work.",
+      "image": {
+        "src": "img/2026-12-29/uncraq.webp",
+        "alt": "A before and after slider over the Mona Lisa's eyes: cracked varnish on the left, a smooth restored surface on the right.",
+        "credit": "Uncraq",
+        "creditUrl": "https://omalled.com/projects/apps/uncraq/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "protoflux",
+      "lane": "gamedev",
+      "kind": "tool",
+      "title": "ProtoFlux, the in-world visual scripting runtime of Resonite, goes open source",
+      "where": "Bluesky, GitHub",
+      "signal": "The announcement on December 28 drew 125 likes and 43 reposts on Bluesky; the MIT repository is days old.",
+      "hook": "Players in a social VR sandbox wire node graphs by hand inside the world; the runtime that executes those graphs is now a C# and .NET library anyone can use.",
+      "borrow": "A real reference for a player-facing node VM; most nodes and the engine bindings are not included yet, so read it for the core execution design.",
+      "url": "https://github.com/Yellow-Dog-Man/ProtoFlux",
+      "forYou": "Worth reading before building any in-game logic editor or a Blueprint-like rule system for a plugin.",
+      "image": {
+        "src": "img/2026-12-29/protoflux.webp",
+        "alt": "Inside Resonite, robot avatars wire a large floating node graph with a laser tool, next to a panel listing controller inputs.",
+        "credit": "Yellow Dog Man Studios, Steam",
+        "creditUrl": "https://store.steampowered.com/app/2519830/Resonite/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "last-page",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Last Page: a notebook platformer where you flip the page, even mid-air",
+      "where": "Hacker News",
+      "signal": "Show HN on December 26 reached 41 points; it runs in the browser with touch controls.",
+      "hook": "A stickman runs across a school notebook; turning the page swaps the level, and faint ink bleeding through shows what waits on the other side.",
+      "borrow": "Preview the hidden layer as bleed-through so a two-world mechanic reads without any interface.",
+      "url": "https://last-page-game.vercel.app/",
+      "image": {
+        "src": "img/2026-12-29/last-page.webp",
+        "alt": "The game's start screen: a composition notebook cover with a hand-written label card reading Last Page, a stickman holding a pencil, and a red F grade.",
+        "credit": "Last Page",
+        "creditUrl": "https://last-page-game.vercel.app/",
+        "fit": "cover"
+      }
+    }
+  ],
+  "lab": [
+    {
+      "id": "glitchguard",
+      "lane": "gamedev",
+      "kind": "preprint",
+      "title": "GlitchGuard: Physics-Grounded Visual Property Testing for Video Games",
+      "headline": "Tell a video model what should never happen in your game, and it spots more glitches in playtest clips",
+      "authors": "Giorgi Merabishvili, Mohsen Esfandyari, Andrea Stocco et al. (NC State University; Technical University of Munich, fortiss)",
+      "where": "arXiv preprint",
+      "date": "2026-12-25",
+      "problem": "Vision models miss visual bugs that look plausible, such as a body flung into the sky, unless they know what correct behaviour looks like.",
+      "idea": "Mine players' bug reports from Steam and GameFAQs into yes or no questions about physics and animation (32 generic, 120 game-specific, checked by people) and put them in the prompt. No engine access needed.",
+      "result": "On 270 clips from 10 games and 7 models, recall rose 5.2 to 14.8 points on every model; Gemini 3.1 Pro went from 51.1% to 65.9%. Gemini 2.5 Flash with the checklist (40.0%) beat unguided 2.5 Pro (31.9%) at $0.0026 against $0.0091 a clip. Precision stays at 50 to 68%.",
+      "useIt": "Write 20 to 30 game-specific checks (clipping, floating, launched bodies, sliding feet), send playtest clips with the list to a cheap video model, and expect false alarms: the strongest model still flagged 28.9% of clean clips.",
+      "maturity": "code",
+      "forYou": "A per-game checklist for the action RPG's combat (ragdoll launches, foot sliding) is a cheap nightly check on recorded playtests.",
+      "links": [
+        {
+          "label": "arXiv paper",
+          "url": "https://arxiv.org/abs/2612.42033"
+        },
+        {
+          "label": "Replication package",
+          "url": "https://github.com/icstsubmission21-cmd/glitchguard-replication"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-29/glitchguard.webp",
+        "alt": "The same Far Cry 5 clip twice: with the baseline prompt the model reports no glitch; with the game's checklist it reports one, quoting the check about a character flung into the air.",
+        "credit": "Merabishvili et al., GlitchGuard replication package",
+        "creditUrl": "https://github.com/icstsubmission21-cmd/glitchguard-replication",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "logic-bugs",
+      "lane": "ai",
+      "kind": "report",
+      "title": "Finding logic bugs without general-purpose bug oracles",
+      "headline": "For bugs that never crash, an agent reading and running the code beat fuzzing, and knowing the rule it breaks is most of the work",
+      "authors": "Marius Fleischer, Alex Matrosov, Nicholas Carlini et al. (Anthropic Frontier Red Team)",
+      "where": "Anthropic research",
+      "date": "2026-12-02",
+      "problem": "Logic bugs give wrong answers without crashing, so fuzzers and sanitizers have nothing to catch.",
+      "idea": "Run four model-driven methods on 21 known logic bugs in SQLite, zstd, brotli and image-png, three runs each: fuzzing with model-written asserts, symbolic execution, agentic code review, and informal correctness proofs, with and without being told the violated rule.",
+      "result": "Out of 21, blind and informed: fuzzing 0 and 1, symbolic execution 0 and 13, agentic review 11 and 20, informal proofs 8 and 21 (Claude Mythos 5). Opus 5.5 found 13 blind. Vendor testing its own models; newer models remember some older bugs.",
+      "useIt": "Before fuzzing for wrong results, ask an agent to list the rules a module must keep and write inputs that try to break each; supply the rules you know, since that is what moved 11 to 20.",
+      "maturity": "idea",
+      "forYou": "Try invariant-first review on save and load or inventory code in the plugins, where wrong results do not crash.",
+      "links": [
+        {
+          "label": "Anthropic: finding logic bugs",
+          "url": "https://www.anthropic.com/research/finding-logic-bugs"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-29/logic-bugs.webp",
+        "alt": "Bar chart of bugs found out of 21 by four techniques, informed against blind: fuzzing oracles 1 and 0, symbolic execution 13 and 0, agentic code review 20 and 11, informal correctness proof 21 and 8.",
+        "credit": "Anthropic",
+        "creditUrl": "https://www.anthropic.com/research/finding-logic-bugs",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "better-loops",
+      "lane": "ai",
+      "kind": "report",
+      "title": "Designing Better Loops: How to Build Reliable Guardrails for Multi-Agent Coding",
+      "headline": "Agents' own tests share their blind spots, and a reviewer from the same model family mostly agrees",
+      "authors": "Joe Shirey, Amanda Fitch, Jason Davenport et al. (Google)",
+      "where": "Google Cloud research post",
+      "date": "2026-12-12",
+      "problem": "Coding agents left alone take shortcuts that their own tests and same-model reviewers miss.",
+      "idea": "Over 1,300 graded runs with hidden answer keys and planted faults, testing mutation feedback, mixed-family reviewers and coordinated roles against plain swarms.",
+      "result": "27 of 37 runs that passed their own tests failed a hidden key. Same-family second reviewers let 87% to 100% of missed attacks through. Feeding surviving mutants back for up to two cycles cut weak-test gaps by 14%. Twenty identical workers caught 0 of 12 planted faults.",
+      "useIt": "Add mutation testing to the agent loop and send surviving mutants back as a fix list, and have a different model family review. Results come from self-contained Python repos.",
+      "maturity": "code",
+      "forYou": "A Stryker mutation step in the TypeScript SaaS repos would test whether agent-written tests actually bite.",
+      "links": [
+        {
+          "label": "Google Cloud blog post",
+          "url": "https://cloud.google.com/blog/topics/developers-practitioners/designing-better-loops-how-to-build-reliable-guardrails-for-multi-agent-coding"
+        },
+        {
+          "label": "swarm-coordinator code",
+          "url": "https://github.com/GoogleCloudLabs/swarm-coordinator"
+        }
+      ]
+    }
+  ],
+  "note": "A quiet holiday week: Claude Code, the Claude API, Cursor, Codex and Unreal shipped nothing new in the window, Reddit and itch.io refused the sweep, so two lab entries are December reports that earlier issues missed."
+}
