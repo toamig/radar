@@ -1,0 +1,993 @@
+{
+  "date": "2026-12-30",
+  "number": 78,
+  "title": "An Unreal 5.9 game fits in a 16 MB browser download, and the cuts are written down",
+  "dek": "One developer took a one-button WebGPU game from 54 MB to 16 MB with the stock engine, and listed every cut and what it costs. Elsewhere: an agent's picture check for Unreal, and why one test run lies about agents.",
+  "theme": {
+    "inks": [
+      "green",
+      "orange"
+    ],
+    "paper": "sky",
+    "text": "federal-blue",
+    "type": "wide",
+    "mood": "a quiet holiday Wednesday of trimmed builds and second runs"
+  },
+  "tldr": [
+    {
+      "text": "A UE 5.9 browser game went from **54 MB to 16 MB** on phones with the installed engine: a trim profile, one renderer, Brotli and dead code removed by the linker.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "MultiServer Replication in 5.9 runs one world on four servers, but a prototype hit four traps, including a default that kicks everyone when a fifth player joins a proxy.",
+      "lane": "gamedev"
+    },
+    {
+      "text": "A free Unreal toolset lets a coding agent save a camera shot and fail its own change when the picture moves; a field reply lists what makes the check flaky.",
+      "lane": "both"
+    },
+    {
+      "text": "One before and after run calls 52 to 73% of do-nothing agent changes a win or a loss; one developer's logs show twice the tokens shipped the same number of merged changes.",
+      "lane": "ai"
+    }
+  ],
+  "groups": [
+    {
+      "title": "Unreal past the usual limits",
+      "note": "A browser build cut to a third, and one world split across four servers.",
+      "ids": [
+        "web-sizes",
+        "multiserver"
+      ]
+    },
+    {
+      "title": "Test what players and agents see",
+      "note": "A pixel check an agent cannot argue with, and a playtest lesson no tutorial fixed.",
+      "ids": [
+        "ue-picture-check",
+        "eschaton"
+      ]
+    },
+    {
+      "title": "AI-made games and the store rules",
+      "note": "A flood of look-alike browser games, and what Fab's NoAI label does and does not cover.",
+      "ids": [
+        "same-game",
+        "fab-noai"
+      ]
+    },
+    {
+      "title": "Measure what agents actually ship",
+      "note": "Second runs, merged work and tests that assert something.",
+      "ids": [
+        "model-decay",
+        "single-run",
+        "parrot",
+        "agent-video"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "triworld",
+      "format": "hero",
+      "variant": "split",
+      "lane": "gamedev",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "An Unreal 5.9 game now downloads in 16 MB in a browser, built with the stock engine",
+      "gist": "A developer shrank a small Unreal game that runs in a web page from 54 MB to 16 MB on phones, without rebuilding the engine, and wrote down each cut and its price. Small downloads decide whether people wait for a web game.",
+      "takeaway": "Most of an Unreal web build is engine you do not use. Cutting plugins, a second renderer, unused content and dead code took the download to under a third.",
+      "body": [
+        "tri▲world is a one-button flight game that runs in a browser tab with WebGPU, on desktop and phone. Its author, Per Niemann, posted on Epic's forum on December 24 that it was built with the installed 5.9 engine, no source build. The first release was 53.8 MB over the network on a phone and 58.2 MB on desktop.",
+        "The first cut used Epic's WebMinimal trim profile, which dropped the plugin list from 232 to the 6 the game needs, and took the size to 24.7 and 29.1 MB. The second cut made desktops draw the way phones already did (one renderer instead of two), stripped unused content and shaders, packed the containers with Brotli instead of Unreal's own compression, and had the linker drop about 2.1 MB of engine code the game never runs. Both builds now land at about 16 MB.",
+        "The costs are written down too. The browser now stores about 101 MB on a phone instead of 92, the list of removed code must be rechecked after every engine update, and if a removed function is called after all, the game stops; that happened once in testing."
+      ],
+      "stat": {
+        "value": "16 MB",
+        "label": "whole download on phone and desktop, from 54 and 58 MB"
+      },
+      "image": {
+        "src": "img/2026-12-30/triworld-canyon.webp",
+        "alt": "A black scene drawn in thin red and cyan wireframe lines: jagged triangle canyon walls on both sides and a cluster of star-shaped shapes floating ahead.",
+        "credit": "Per Niemann, tri▲world",
+        "creditUrl": "https://www.perniemann.com/build/triworld/",
+        "fit": "cover"
+      },
+      "terms": [
+        {
+          "term": "WebGPU",
+          "def": "The newer browser standard for drawing 3D graphics with the graphics card, successor to WebGL."
+        },
+        {
+          "term": "source build",
+          "def": "Compiling the engine yourself from Epic's code instead of using the ready-made version from the launcher."
+        },
+        {
+          "term": "trim profile",
+          "def": "A preset list of engine plugins and content to leave out of a package."
+        },
+        {
+          "term": "Brotli",
+          "def": "A compression format browsers unpack natively, often tighter than general-purpose zip."
+        },
+        {
+          "term": "linker",
+          "def": "The build step that joins compiled code into one program; it can be told to leave pieces out."
+        }
+      ],
+      "deep": [
+        "Sizes are Brotli transfer sizes from the author. Second cut by part on phone: engine and game code 16.0 to 13.9 MB, content 8.2 to 2.0 MB. On desktop the second renderer (4.2 MB) went to zero with `bTargetMobileDeferredTier=False`, so desktops use the mobile forward path. Containers are stored with `bCompressContainers=False` and then compressed with Brotli level 11. Cooked packages went from 563 to 263.",
+        "Content cuts include a duplicate Asian-script font, a 2.7 MB colour table, editor icons, hair and glass tables, and the light, cloud and fog shaders the game does not use; sound is synthesized because three minutes of CD audio would be 32 MB. About 2.1 MB of never-run code (an import converter for sound, the desktop renderer, a store patcher, replay) went with the linker's `--wrap` option; those are compiler symbol names, so they break silently across engine versions.",
+        "The author points to the unreal-trim guide that ships with the engine as the place to start; its example, an empty C++ template, goes from 63.7 to 42.7 MB. The first release did not start on an iPhone; the fix was to start the music first, then the picture, then the menu blur."
+      ],
+      "why": "Web portals and players punish long first loads, and Unreal has had a reputation for heavy web builds. This is a measured recipe, with numbers per step, that works on the engine most teams already have installed.",
+      "forYou": "A 16 MB target makes small Unreal demos of the plugins playable from a store page or devlog link; try WebMinimal plus the one-renderer switch on a plugin showcase map first.",
+      "sources": [
+        {
+          "label": "Epic forum: One button, no lights, 16 MB",
+          "url": "https://forums.unrealengine.com/t/2887241"
+        },
+        {
+          "label": "tri▲world build notes",
+          "url": "https://www.perniemann.com/build/triworld/"
+        },
+        {
+          "label": "Play tri▲world",
+          "url": "https://triworld.perniemann.com"
+        }
+      ]
+    },
+    {
+      "id": "web-sizes",
+      "format": "chart",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Where the 38 MB went: each cut of the tri▲world web build",
+      "gist": "Two rounds of trimming took the phone download from 53.8 MB to 16.2 MB and the desktop one from 58.2 MB to 16.3 MB.",
+      "intro": "Download size over the network after each round, in megabytes, as measured by the author.",
+      "unit": "MB",
+      "series": [
+        {
+          "label": "Phone, untrimmed",
+          "value": 53.8
+        },
+        {
+          "label": "Desktop, untrimmed",
+          "value": 58.2
+        },
+        {
+          "label": "Phone, plugins trimmed",
+          "value": 24.7
+        },
+        {
+          "label": "Desktop, plugins trimmed",
+          "value": 29.1
+        },
+        {
+          "label": "Phone, second cut",
+          "value": 16.2,
+          "highlight": true
+        },
+        {
+          "label": "Desktop, second cut",
+          "value": 16.3,
+          "highlight": true
+        }
+      ],
+      "note": "The second cut closed the phone and desktop gap because desktops stopped shipping a second renderer (4.2 MB).",
+      "why": "The plugin trim alone halves the build; it is the cheapest first step for any Unreal web project.",
+      "sources": [
+        {
+          "label": "Epic forum post",
+          "url": "https://forums.unrealengine.com/t/2887241"
+        },
+        {
+          "label": "tri▲world build notes",
+          "url": "https://www.perniemann.com/build/triworld/"
+        }
+      ]
+    },
+    {
+      "id": "multiserver",
+      "format": "list",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "One world on four Unreal servers: four traps in 5.9's MultiServer plugin",
+      "gist": "A developer ran one seamless world across four game servers with 1,200 characters, and listed four places the experimental plugin breaks.",
+      "background": "MultiServer Replication is an experimental Unreal plugin that splits one world across several servers, with proxies passing players between them.",
+      "intro": "A prototype ran four servers and two proxies with 1,200 characters on one 16-core PC; these four broke first.",
+      "items": [
+        {
+          "title": "Players lose the world after a hand-over",
+          "text": "The client gets a new player controller, but the proxy only sets up the first one per connection. The author wired it up by hand, or the world vanished at the next cleanup pass."
+        },
+        {
+          "title": "A crashed server goes unnoticed",
+          "text": "The proxy neither detects a dead game server nor reconnects to it."
+        },
+        {
+          "title": "The fifth player kicks everyone",
+          "text": "Players behind one proxy count as split-screen players of one connection, and the default limit is 4. The fifth closed the connection for all."
+        },
+        {
+          "title": "Characters pop in late",
+          "text": "Iris sends at most 3 packets per tick per connection by default; the author raised it to 32."
+        }
+      ],
+      "terms": [
+        {
+          "term": "proxy",
+          "def": "A middle server that players connect to, which forwards traffic to whichever game server owns their area."
+        },
+        {
+          "term": "Iris",
+          "def": "Unreal's newer system for sending game state from server to players."
+        },
+        {
+          "term": "tick",
+          "def": "One update step of the game simulation; here 33 ms, about 30 per second."
+        }
+      ],
+      "deep": [
+        "Four servers and two proxies on one 16-core PC over localhost. When every character was called to one spot, one server ran 727 of them in 24 of its 33 ms; borders moved and 14 seconds later the servers sat at 12 to 18 ms. It was built in two days with an AI assistant.",
+        "The settings named in the post are `MaxSplitscreensPerConnection` (default 4) and `net.Iris.ReplicationWriterMaxAllowedPacketsIfNotHugeObject` (default 3, raised to 32). Bot tests at 30 m view distance held about 75 players with one proxy, about 100 with two and at least 112 with four; the proxies were the bottleneck. Nothing was tested across several machines."
+      ],
+      "why": "These are the field notes Epic's documentation does not have yet for a plugin many multiplayer teams are watching; two of them are one-line settings.",
+      "forYou": "Worth bookmarking before any networking plugin work on 5.9: the split-screen limit and the Iris packet cap are both things a buyer would hit first.",
+      "sources": [
+        {
+          "label": "Epic forum: MultiServer and Iris in 5.9",
+          "url": "https://forums.unrealengine.com/t/2887761"
+        },
+        {
+          "label": "Demo video",
+          "url": "https://www.youtube.com/watch?v=97mxFMeK8SU"
+        }
+      ]
+    },
+    {
+      "id": "ue-picture-check",
+      "format": "spotlight",
+      "lane": "both",
+      "importance": 2,
+      "size": "wide",
+      "ink": "b",
+      "texture": "halftone",
+      "kind": "release",
+      "level": "everyone",
+      "title": "A free Unreal toolset lets a coding agent fail its own change when the picture moves",
+      "gist": "An open-source plugin gives agents two tools: save a named camera shot, then compare against it later. The verdict and a red diff image come from pixels, so the agent cannot talk its way past a changed scene.",
+      "name": "ue-agent-qa-toolsets",
+      "what": "Visual regression checks for Unreal editor agents over MCP, with a test report and a scene audit.",
+      "body": [
+        "In the author's run on UE 5.8.3, an unchanged scene came back with 0 of 2,207,457 pixels changed, twice. After a cube was moved, 43,331 pixels changed (about 2%), well over the 0.1% limit, so the check failed and the diff image showed the cube at both spots in red.",
+        "A reply from another developer on Linux lists what made their diffs flaky: lighting not settled yet, textures still streaming in after a camera jump, and a first shot that differs more than later ones. Their fix was to wait a few seconds and keep the second shot."
+      ],
+      "facts": [
+        {
+          "k": "Licence",
+          "v": "Apache 2.0, content-only Python plugin"
+        },
+        {
+          "k": "Engine",
+          "v": "UE 5.8 or newer, Epic's experimental MCP plugins"
+        },
+        {
+          "k": "Tested",
+          "v": "macOS only; Windows untested"
+        },
+        {
+          "k": "Limit",
+          "v": "a reference only holds on the same machine and viewport size"
+        }
+      ],
+      "tryIt": "compare_to_baseline(name, max_changed_ratio=0.001, pixel_tolerance=8)",
+      "image": {
+        "src": "img/2026-12-30/ueqa-diff.webp",
+        "alt": "A dark grey floor plane in an Unreal viewport with two red blobs marking the moved cube at its old and new positions, and its shadows.",
+        "credit": "rodrigol1976, ue-agent-qa-toolsets (Apache 2.0)",
+        "creditUrl": "https://github.com/rodrigol1976/ue-agent-qa-toolsets/blob/main/evidence/README.md",
+        "fit": "contain"
+      },
+      "terms": [
+        {
+          "term": "MCP",
+          "def": "Model Context Protocol, a standard way to give an AI agent tools it can call, here inside the Unreal editor."
+        },
+        {
+          "term": "visual regression",
+          "def": "Checking that a change did not alter what the screen shows, by comparing new images with saved ones."
+        }
+      ],
+      "deep": [
+        "Tools: `save_baseline(name, overwrite=False)` stores the viewport and camera pose; `compare_to_baseline` re-shoots from the stored pose and writes `verdict.json`, `capture.png`, `diff.png` and a `manifest.json` under `Saved/UEAgentQA/visual/<run_id>/`. v0.2 adds `report_last_run` (JSON and JUnit from native RunTests runs) and a read-only `audit_current_level` with five rules.",
+        "Field notes from the forum reply: on 5.4.4 a screenshot rendered only 4 frames, so Lumen had not settled (a `delay=4.0` fixed it); after a camera jump a 1024x2048 texture had only loaded at 32x64; first shots after a jump were 0.018 to 0.023 off against about 0.006 between repeats; on-screen warnings are not in the screenshot."
+      ],
+      "why": "Agents that edit levels or materials say a change worked; a stored shot and a pixel count turn that into a pass or fail they cannot reinterpret. It is the same idea as pixel tests for shaders, applied to whole scenes.",
+      "forYou": "A named baseline per plugin demo map would catch a material or lighting regression from a Claude Code edit before a Fab update ships; expect to add a settle delay on Windows.",
+      "sources": [
+        {
+          "label": "ue-agent-qa-toolsets on GitHub",
+          "url": "https://github.com/rodrigol1976/ue-agent-qa-toolsets"
+        },
+        {
+          "label": "The recorded evidence run",
+          "url": "https://github.com/rodrigol1976/ue-agent-qa-toolsets/blob/main/evidence/README.md"
+        },
+        {
+          "label": "Epic forum thread and reply",
+          "url": "https://forums.unrealengine.com/t/2888690"
+        }
+      ]
+    },
+    {
+      "id": "eschaton",
+      "format": "quote",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "overprint",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Guns of Eschaton taught weak points with a headless first enemy",
+      "gist": "Playtesters of this Unreal 5 soulslike shooter kept aiming for heads, so the studio made the first monster headless, with a bucket on top.",
+      "quote": "Weeks of work on a tutorial couldn't undo years of shooter muscle memory.",
+      "speaker": "David Jagneaux",
+      "role": "80 Level, on Eschatology Entertainment's playtests",
+      "context": "The team also sped up a slow in-game codex instead of cutting it, and keeps tuning hitboxes that testers found too small.",
+      "why": "When players ignore instructions, change the first encounter so the old habit fails at once.",
+      "forYou": "An action RPG's first enemy can teach its weak-point or stance rule the same way, with no tutorial text.",
+      "sources": [
+        {
+          "label": "80 Level interview",
+          "url": "https://80.lv/articles/how-guns-of-eschaton-turns-a-wild-west-fps-into-a-soulslike-shooter"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-30/eschaton.webp",
+        "alt": "A gunslinger aims a revolver in a dusk-lit Wild West town with a wooden church tower and a watchtower, a creature crouched in the street.",
+        "credit": "Eschatology Entertainment, via 80 Level",
+        "creditUrl": "https://80.lv/articles/how-guns-of-eschaton-turns-a-wild-west-fps-into-a-soulslike-shooter",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "same-game",
+      "format": "stat",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "trend",
+      "level": "everyone",
+      "title": "One site's new AI browser games jumped tenfold in a month, mostly from one account",
+      "gist": "A developer counted the wave of AI-made web games with the same names and looks, and found the supply rising far faster than the play.",
+      "stats": [
+        {
+          "value": "57 to 547",
+          "label": "new games on AIGameShare, Nov 2 to 29 against Nov 30 to Dec 27"
+        },
+        {
+          "value": "463",
+          "label": "of the 490 extra from a single account"
+        },
+        {
+          "value": "2 min",
+          "label": "average play of one listed game (1,261 plays in 30 days)"
+        }
+      ],
+      "body": [
+        "Himanshu Kattelu found repeated titles (two Fall Lines, two Frostlines, two Neon Breakers) and suspects people spending expiring AI quota on low-effort prompts. His samples are small and he says so."
+      ],
+      "why": "If you ship web games, generic prompts now produce the same names and screens as everyone else's; distinct art direction and measured play time matter more than launch views.",
+      "forYou": "For the browser games: avoid the default name and HUD look these prompts converge on, and track minutes played, not post views.",
+      "sources": [
+        {
+          "label": "Why is everyone making the same game?",
+          "url": "https://hkattelu.com/blog/why-is-everyone-making-the-same-game/"
+        },
+        {
+          "label": "Hacker News discussion",
+          "url": "https://news.ycombinator.com/item?id=51110905"
+        }
+      ]
+    },
+    {
+      "id": "fab-noai",
+      "format": "compare",
+      "lane": "both",
+      "importance": 3,
+      "size": "wide",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "news",
+      "level": "everyone",
+      "title": "Fab's NoAI label: what Epic has answered, and what coding agents still do not know",
+      "gist": "Assets on Fab marked NoAI cannot feed generative AI. Epic staff has said which tools are fine, but not whether an AI coding assistant may work in a project that contains them.",
+      "background": "Fab is Epic's asset store; sellers can mark content NoAI, and some Epic samples carry 'Allow use with AI: No'.",
+      "intro": "An Epic staff answer from October 13 sits in a forum thread earlier coverage missed. Two new questions from December 24 and 27 still have no reply.",
+      "left": "Answered by Epic staff",
+      "right": "Still open",
+      "rows": [
+        {
+          "aspect": "What governs",
+          "left": "The Fab EULA wording is binding.",
+          "right": "Why the Terms of Service say 'inputs' while the EULA says 'training inputs'."
+        },
+        {
+          "aspect": "Forbidden",
+          "left": "Use in datasets for, development of, or as training inputs to generative AI programs.",
+          "right": "Whether an agent reading project files that hold NoAI assets counts."
+        },
+        {
+          "aspect": "Allowed tools",
+          "left": "Tools that only operate on the content, tag it, or arrange existing content.",
+          "right": "Whether a non-training coding assistant may edit code that references NoAI assets."
+        },
+        {
+          "aspect": "Upscaling",
+          "left": "Typically outside the definition, if the provider does not train on your files.",
+          "right": "Reading NoAI animation data as a reference for new work."
+        }
+      ],
+      "verdict": "Read your AI tool's data terms; until Epic answers the coding question, keep NoAI assets out of what an agent is asked to read.",
+      "why": "Many Unreal projects now pair Epic samples or bought assets with coding agents, and the licence line is not yet drawn for that case.",
+      "forYou": "Check which bought or sample assets in the projects carry NoAI before letting Claude Code read those folders, and say nothing in Fab listings about AI compatibility until Epic answers.",
+      "sources": [
+        {
+          "label": "Epic forum: NoAI inputs or training inputs (staff reply)",
+          "url": "https://forums.unrealengine.com/t/2838630"
+        },
+        {
+          "label": "Epic forum: open question, December 24",
+          "url": "https://forums.unrealengine.com/t/2887459"
+        }
+      ]
+    },
+    {
+      "id": "model-decay",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "halftone",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "One developer's logs: a new model doubled the tokens and shipped the same work",
+      "gist": "Jeremy Cai tracked which AI models did his work all year. Most new models faded within weeks, and after one switch his AI output doubled while merged work stayed flat.",
+      "stats": [
+        {
+          "value": "+102%",
+          "label": "AI output in 5 weeks after a model switch"
+        },
+        {
+          "value": "-12%",
+          "label": "commits over the same weeks"
+        },
+        {
+          "value": "567 to 569",
+          "label": "merged pull requests before and after"
+        }
+      ],
+      "body": [
+        "Of 18 models he tried, 17 within three days of release, only 5 still did a fifth of his work by week four. Week two predicted week four far better than week one (correlation 0.90 against 0.45). One person's logs, found after the fact, as he notes."
+      ],
+      "why": "Count merged work, not tokens, when judging a new model, and wait for the second week before switching for good.",
+      "forYou": "Before moving the daily Claude Code setup to a new model, compare merged PRs over two weeks, not how busy the agent looks.",
+      "sources": [
+        {
+          "label": "Jeremy Cai: New model decay",
+          "url": "https://jeremycai.com/writing/new-model-decay"
+        }
+      ]
+    },
+    {
+      "id": "single-run",
+      "format": "steps",
+      "lane": "ai",
+      "importance": 3,
+      "size": "wide",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "One run before and after an agent change is mostly noise: a gate that needs fewer guesses",
+      "gist": "An eBay engineer ran agents thousands of times and found that a single before and after test calls most do-nothing changes a gain or a loss. Repeated runs, checked per task type, fix it.",
+      "intro": "On a retail agent benchmark (28,500 graded conversations), an unchanged agent scored anywhere from 58.8% to 70.2% between runs. With a 2-point threshold, one run each side called 52 to 73% of do-nothing changes a win or a loss. Checking only the total also missed drops hidden in one task type about 95% of the time.",
+      "steps": [
+        {
+          "title": "Measure the old agent once, ten times",
+          "text": "Run the unchanged setup ten times and keep the scores; you reuse them for every later change."
+        },
+        {
+          "title": "Check each task type after every new run",
+          "text": "After each run of the changed agent, compare the total and every task type against a boundary set from the old runs, and block early on a clear drop."
+        },
+        {
+          "title": "Ship only after five clean runs",
+          "text": "If nothing crossed the boundary after five runs, accept the change. A type with only 8 tasks can only show drops of about 23 points, so aim for 20 to 30 tasks per type."
+        }
+      ],
+      "terms": [
+        {
+          "term": "task type",
+          "def": "A group of similar test cases, such as returns or cancellations, scored separately."
+        }
+      ],
+      "deep": [
+        "Tanu Kansal, arXiv 2612.45641, on tau-bench 2.0 retail with 13 changes run 10 times each, and most of the study repeated on an open-weight model. The gate caught large planted regressions 96 to 100% of the time in the bigger types. Removing one policy rule helped one model by 3.5 points and hurt another by 5.4. Code: `scripts/gate_example.py` in the MIT repo."
+      ],
+      "why": "Prompt, skill and tool edits are now judged on eval runs; without repeats, most of what looks like progress or regression is chance.",
+      "forYou": "Before trusting a skill or hook change on the routine's own evals, run the unchanged setup twice and look at the gap first.",
+      "sources": [
+        {
+          "label": "arXiv: Did My Change Break the Agent?",
+          "url": "https://arxiv.org/abs/2612.45641"
+        },
+        {
+          "label": "Code on GitHub",
+          "url": "https://github.com/tanukansalgit/tau2-change-eval"
+        }
+      ]
+    },
+    {
+      "id": "parrot",
+      "format": "spotlight",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "Parrot flags tests in your diff that pass without checking anything",
+      "gist": "A small open-source tool reads the tests you just touched and points out ones that cannot fail, a common shortcut when agents write tests to go green.",
+      "name": "Parrot",
+      "what": "A static and mutation audit of the tests in a git diff, for TypeScript and JavaScript, Python and Rust.",
+      "body": [
+        "On 60 merged pull requests from 15 repositories, its author reports 24 findings, no false positives by his own check, and a median run of 115 ms. All numbers are the author's own. Versions 1.2.0 and earlier can modify repo files during mutation runs, so start with the static mode."
+      ],
+      "facts": [
+        {
+          "k": "Frameworks",
+          "v": "Vitest, Jest, pytest, Rust tests"
+        },
+        {
+          "k": "Agent hook",
+          "v": "parrot install-agent --tool claude"
+        }
+      ],
+      "tryIt": "parrot check --static-only",
+      "terms": [
+        {
+          "term": "mutation run",
+          "def": "Changing the code on purpose to see whether any test notices; if none does, the tests are not checking it."
+        }
+      ],
+      "why": "A green test suite is the main signal agents report; a check that the tests can fail at all keeps that signal honest.",
+      "forYou": "Run it static-only on the next agent-written test batch in the SaaS repos before trusting their coverage.",
+      "sources": [
+        {
+          "label": "Parrot on GitHub",
+          "url": "https://github.com/ghassan-gaidi/parrot"
+        },
+        {
+          "label": "Author's evaluation",
+          "url": "https://raw.githubusercontent.com/ghassan-gaidi/parrot/HEAD/docs/EVALUATION.md"
+        }
+      ]
+    },
+    {
+      "id": "agent-video",
+      "format": "concept",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Coding agents now cut demo videos by looking at frame grids and waveform pictures",
+      "gist": "Simon Willison had Claude Code and Codex edit his last daily demo videos with ffmpeg, and judged the cuts as good as or slightly better than his own.",
+      "plain": "An agent that cannot watch video can still edit it by turning it into pictures: a grid of frames for the layout, a waveform for the sound, and the subtitles for the words.",
+      "body": [
+        "Claude Opus 5.6 takes no audio input, so it draws the waveform as an image and runs code to analyse the sound. Both models build contact sheets, a grid of frames in one image. He fed each take with its subtitle file and kept one long conversation, so later videos needed only 'edit day 23'. He still watched a private upload before publishing."
+      ],
+      "image": {
+        "src": "img/2026-12-30/advent-grid.webp",
+        "alt": "A purple advent calendar grid of 25 numbered video thumbnails, each titled with a Datasette feature such as Charts, JSON API and Fly Sprites.",
+        "credit": "Simon Willison",
+        "creditUrl": "https://simonwillison.net/2026/Dec/29/advent-calendar-retrospective/",
+        "fit": "contain"
+      },
+      "terms": [
+        {
+          "term": "ffmpeg",
+          "def": "A free command-line tool that cuts, joins and converts video and audio."
+        },
+        {
+          "term": "contact sheet",
+          "def": "One image holding a grid of frames from a video, so the whole thing can be seen at once."
+        }
+      ],
+      "why": "Store trailers, devlogs and release demos stop needing an editing session; the agent does the rough cut from the recording and the transcript.",
+      "forYou": "Fab listing videos and devlog clips for the plugins are the obvious first use; see Try this below.",
+      "sources": [
+        {
+          "label": "Simon Willison: advent calendar retrospective",
+          "url": "https://simonwillison.net/2026/Dec/29/advent-calendar-retrospective/"
+        }
+      ]
+    }
+  ],
+  "learn": {
+    "question": "What is a teaching enemy, and why can it beat a tutorial?",
+    "answer": "A teaching enemy is an early encounter built so that the one rule a player must learn is the easiest way to survive it, and their old habit fails at once. The lesson comes from playing, not reading.",
+    "analogy": "Like a door with a flat plate and no handle: nobody needs a sign saying push.",
+    "body": [
+      "The classic example is the first screen of Super Mario Bros. Its designer, Shigeru Miyamoto, put a slow Goomba first rather than a Koopa Troopa because a Goomba stays on the ground and can be jumped over or on; the level teaches jumping by making it the obvious answer, with no text at all.",
+      "It matters because habits from other games are strong. Guns of Eschaton's testers kept aiming for heads even after a tutorial told them to find weak points, so the studio made the first monster headless, with a bucket on top: the habit fails on the first shot and the new rule is the only thing left to try.",
+      "It fails when the encounter teaches the wrong lesson or a player gets past it by luck. Designers fix that by putting the rule right in the path, repeating it once more in a slightly harder form, and watching first-time players instead of asking them."
+    ],
+    "diagram": {
+      "layout": "cycle",
+      "nodes": [
+        {
+          "label": "Old habit",
+          "note": "Aim for the head, run right"
+        },
+        {
+          "label": "Habit fails at once",
+          "note": "A headless enemy, a gap you must jump",
+          "key": true
+        },
+        {
+          "label": "Player tries something else",
+          "note": "Only the new rule works"
+        },
+        {
+          "label": "Rule repeats, a bit harder",
+          "note": "The lesson sticks before the real test"
+        }
+      ],
+      "links": [
+        "meets",
+        "forces",
+        "succeeds",
+        "becomes"
+      ],
+      "caption": "The encounter does the teaching: it makes the old habit fail fast and the new rule the easy way out."
+    },
+    "terms": [
+      {
+        "term": "Goomba",
+        "def": "The small walking mushroom enemy that a Super Mario Bros. player meets first."
+      },
+      {
+        "term": "weak point",
+        "def": "A spot on an enemy that takes extra damage, the thing a game wants players to look for."
+      }
+    ],
+    "seenIn": [
+      "eschaton"
+    ],
+    "sources": [
+      {
+        "label": "Wikipedia: World 1-1",
+        "url": "https://en.wikipedia.org/wiki/World_1-1"
+      },
+      {
+        "label": "MCV: Miyamoto breaks down World 1-1",
+        "url": "https://mcvuk.com/development-news/video-miyamoto-shares-his-level-design-secrets/"
+      },
+      {
+        "label": "80 Level: Guns of Eschaton",
+        "url": "https://80.lv/articles/how-guns-of-eschaton-turns-a-wild-west-fps-into-a-soulslike-shooter"
+      }
+    ]
+  },
+  "tryThis": {
+    "lane": "ai",
+    "title": "Have your coding agent rough-cut one demo video from the recording and its subtitles",
+    "gist": "Turn a messy single take into a clean short demo without opening an editor, using the setup Simon Willison used for his last daily videos.",
+    "time": "45 minutes",
+    "level": "practitioner",
+    "needs": "Claude Code or Codex, ffmpeg installed, and a tool that makes SRT subtitles from audio (he used MacWhisper).",
+    "steps": [
+      {
+        "title": "Record one take",
+        "text": "Record a 10 to 20 minute screen demo in one go. When you fumble, pause and redo the step instead of stopping."
+      },
+      {
+        "title": "Make subtitles",
+        "text": "Export an MP4 and generate an SRT subtitle file from it; the agent uses the words and timings to find false starts."
+      },
+      {
+        "title": "Point the agent at both files",
+        "text": "Name the folder and the video, say to use the SRT, and describe the mess: which part you redid, where you switched windows."
+      },
+      {
+        "title": "Review and correct in the same chat",
+        "text": "Watch the cut and reply with what to change. Keep the conversation for the next video so your preferences carry over."
+      }
+    ],
+    "code": {
+      "lang": "text",
+      "code": "In ~/Dropbox/Presentations/2026/advent/day15 edit\nDay 15 Fly Sprites.mp4 - use the .srt to help start\nthe process\n\nThis is going to be a tricky edit because I messed up\nat one point and had to re-do a lengthy segment -\nthere are a bunch of false starts, and there's even\na bit where I switch desktop and switch back again"
+    },
+    "check": "The cut plays through with the false starts gone, and the subtitles still line up with the speech after the agent shifts them.",
+    "terms": [
+      {
+        "term": "SRT",
+        "def": "A plain text subtitle file: numbered lines with start and end times."
+      }
+    ],
+    "from": "agent-video",
+    "forYou": "Try it on the next Fab plugin showcase recording, then reuse the same conversation for the devlog clip.",
+    "sources": [
+      {
+        "label": "Simon Willison: advent calendar retrospective",
+        "url": "https://simonwillison.net/2026/Dec/29/advent-calendar-retrospective/"
+      }
+    ]
+  },
+  "ticker": [
+    {
+      "text": "A glibc flaw from 1999 gives local root on most desktop Linux; the fix shipped December 8. Official postgres and postgis Docker images are exposed until rebuilt.",
+      "lane": "ai",
+      "url": "https://wakefield.co/research/glibc-local-privilege-escalation",
+      "source": "Wakefield"
+    },
+    {
+      "text": "Google says an intruder used an employee credential flaw to copy code of Gemini 4 Hydrogen and Carbon from a standalone test environment; it reports no customer data touched.",
+      "lane": "ai",
+      "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+      "source": "Google"
+    },
+    {
+      "text": "Mistral asks users of some Vibe sandboxes created November 3 and 4 to rotate credentials after outside access; code, uploads and session history may be exposed.",
+      "lane": "ai",
+      "url": "https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/",
+      "source": "BleepingComputer"
+    },
+    {
+      "text": "UE 5.9 on Mac: one forum report says a bundled PSO cache with r.Metal.EnablePSOFileCacheWhenPrecachingActive=1 crashed a packaged game in 6 of 6 launches, 0 of 3 with it off.",
+      "lane": "gamedev",
+      "url": "https://forums.unrealengine.com/t/2891185",
+      "source": "Epic forums"
+    },
+    {
+      "text": "UE 5.9 editor dying after about 30 seconds with 'no writable nodes available'? A reply suggests -DDC=(InstalledLocal) when Zen answers on IPv4 but not IPv6; a temporary workaround.",
+      "lane": "gamedev",
+      "url": "https://forums.unrealengine.com/t/2888847",
+      "source": "Epic forums"
+    },
+    {
+      "text": "A plugin author's pull request would let plugins add global illumination passes in an installed Unreal build without rebuilding the engine; a proposal, not merged.",
+      "lane": "gamedev",
+      "url": "https://forums.unrealengine.com/t/2888355",
+      "source": "Epic forums"
+    },
+    {
+      "text": "Fab's free-for-a-limited-time batch runs to January 12: a low-poly animated animals pack, a PCG forest biome generator and a sandstorm VFX pack.",
+      "lane": "gamedev",
+      "url": "https://www.fab.com/limited-time-free",
+      "source": "Fab"
+    },
+    {
+      "text": "Paradox staff were reportedly told at a December town hall that generative AI use is company direction; a spokesperson called some of the language unnecessarily aggressive.",
+      "lane": "gamedev",
+      "url": "https://www.gamedeveloper.com/business/paradox-interactive-reportedly-mandates-generative-ai-usage-in-game-development",
+      "source": "Game Developer"
+    },
+    {
+      "text": "Apple's App Replacement lets a new app take an old one's Home Screen spot and data on iOS 27.2 and later, for rewrites under a new bundle id; it needs a request and an entitlement.",
+      "lane": "gamedev",
+      "url": "https://developer.apple.com/news/migrate-users-with-app-replacement",
+      "source": "Apple Developer"
+    },
+    {
+      "text": "Copilot code review's 30% discount on automatic Adaptive reviews ends December 31; on January 14 the default effort moves from Balanced to Adaptive unless you set it.",
+      "lane": "ai",
+      "url": "https://blog.github.com/changelog/2026-12-15-copilot-code-review-max-adaptive-security-scans-and-holiday-discount/",
+      "source": "GitHub"
+    },
+    {
+      "text": "Kanti Tiny is an Apache 2.0 neural text-to-speech voice in about 254 KB that runs in the browser and Node, English only; its own page rates listening quality as unrated, so listen first.",
+      "lane": "ai",
+      "url": "https://kantiai.com/",
+      "source": "Kanti"
+    },
+    {
+      "text": "GitHub rebuilt its internal DNS on one PowerDNS stack and proved it by mirroring real queries to the new stack, discarding its answers and comparing, before cutting over.",
+      "lane": "ai",
+      "url": "https://blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack/",
+      "source": "GitHub"
+    },
+    {
+      "text": "Lightpanda, the Zig headless browser for agents, hit 1.0 in October; a user reports 83% fewer CPU-seconds than Chrome for scraping, but it passed only 43 of 66 Selenium tests.",
+      "lane": "ai",
+      "url": "https://lightpanda.io/blog/posts/how-tir-labs-cut-scraping-compute-with-lightpanda",
+      "source": "Lightpanda"
+    },
+    {
+      "text": "AgenticOps preprint: of 14 agent implementations that passed all their own tests, 1 passed all hidden tests; one organisation evaluating its own tools.",
+      "lane": "ai",
+      "url": "https://arxiv.org/abs/2612.45715",
+      "source": "arXiv"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "smb-tiny-llm",
+      "lane": "both",
+      "kind": "experiment",
+      "title": "A tiny language model inside an unmodified Super Mario Bros., typed in by pad",
+      "where": "Hacker News",
+      "signal": "113 points on Hacker News after the December 27 write-up; covered by Tom's Hardware on December 29.",
+      "hook": "A memory bug in World 1-2 lets controller inputs write code into the NES's RAM. Builders then fit a neural net that plays World 1-1 and a one-layer Transformer into 1,797 of the console's 2,048 bytes.",
+      "borrow": "Budget discipline: quantised weights split into the gaps of free memory, and every result checked against an emulator, the kind of tight loop an agent can run unattended.",
+      "url": "https://echo.ls/smb1-ace/",
+      "forYou": "A fun reference for how small a decision model can be when a game AI only needs to read a few memory values.",
+      "image": {
+        "src": "img/2026-12-30/smb-llm.webp",
+        "alt": "A NES-style screen titled 6502 Tiny-LLM printing generated sentences about Goombas and Koopas, beside a panel with controller inputs, an attention grid and top token probabilities.",
+        "credit": "Tom's Hardware, from the SMB1 code injection project",
+        "creditUrl": "https://www.tomshardware.com/software/programming/hobbyists-run-neural-networks-and-doom-inside-1985s-super-mario-bros-game-controller-only-memory-exploit-injects-code-right-into-nes-ram",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "neural-clouds",
+      "lane": "gamedev",
+      "kind": "technique",
+      "title": "A 194-parameter network lights cumulus clouds in WebGL 2 for 2% more GPU time",
+      "where": "Bluesky",
+      "signal": "97 likes and 8 reposts on Bluesky after the December 27 post; open source with process notes.",
+      "hook": "The shader computes the first bounce of sunlight; a tiny net trained on random light paths through this one cloud field guesses all the rest.",
+      "borrow": "Keep the cheap exact term, bake only the expensive random part into a tiny net, and feed it geometry hints (slope, cover); the hints mattered more than 8 times the training data. It only fits the cloud field it was trained on.",
+      "url": "https://kylemcdonald.github.io/neural-clouds/",
+      "forYou": "The same split (analytic first bounce, learned rest) could light volumetric fog in a three.js game without a full path tracer.",
+      "image": {
+        "src": "img/2026-12-30/neural-clouds.webp",
+        "alt": "A towering white cumulus cloud with soft shaded undersides against a blue sky, rendered in the browser.",
+        "credit": "Kyle McDonald, neural-clouds",
+        "creditUrl": "https://kylemcdonald.github.io/neural-clouds/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "melb-now",
+      "lane": "gamedev",
+      "kind": "tool",
+      "title": "Melbourne Now: every tram, train and bus moving through a 3D city in the browser",
+      "where": "Hacker News",
+      "signal": "102 points and 43 comments as a Show HN on December 29.",
+      "hook": "Surveyed buildings, live sun and weather, and real timetables: ride any vehicle or walk the streets of a city built from open data.",
+      "borrow": "Open geodata plus a public timetable feed make a living world with no hand-made assets; the licences (CC BY 4.0, OpenStreetMap) are listed on the page.",
+      "url": "https://melb.now/",
+      "forYou": "A model for the browser games: a real place and its open data as the level, with the engine only drawing it.",
+      "image": {
+        "src": "img/2026-12-30/melb-now.webp",
+        "alt": "An aerial 3D view of central Melbourne at dusk with labelled Flinders Street and Town Hall stations, the river and bridges.",
+        "credit": "Melbourne Now",
+        "creditUrl": "https://melb.now/",
+        "fit": "cover"
+      }
+    }
+  ],
+  "lab": [
+    {
+      "id": "interrupted-calls",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "Tell Only What You Know: An Empirical Study of How Coding-Agent Harnesses Report Interrupted Tool Calls",
+      "headline": "Stop a coding agent mid-command and it is often told the wrong thing, then runs the command again",
+      "authors": "Shuyang Xie, Shuxiao Xie, Dezhi Ran et al. (Harbin Institute of Technology, Fudan University, Peking University and others)",
+      "where": "arXiv preprint",
+      "date": "2026-12-29",
+      "problem": "After a Ctrl-C, a crash or a timeout, the resumed model only knows what the harness wrote down, yet the command may have finished or still be running: a deploy, a paid call, an email.",
+      "idea": "Keep every started call in the history and report only what is known: the outcome is unknown, it may still be running, check before running it again.",
+      "result": "15 harnesses (16 versions) broke that rule in 144 of 226 tested cases. Honest messages plus recovery fixes cut repeated actions from 203 of 315 runs to 11 of 314. In simulated invoicing runs, 2 of 45 sent all 40 emails twice.",
+      "useIt": "After you interrupt a deploy, migration or paid call, tell the agent to check outside state before it reruns. In your own tools and MCP servers, add a job status query and accept idempotency keys; the paper found both together worked, either alone did not.",
+      "maturity": "prototype",
+      "forYou": "Matters for long routines that deploy or post: add a status check to any tool that sends or charges, and never rerun after a stop without one.",
+      "links": [
+        {
+          "label": "arXiv paper",
+          "url": "https://arxiv.org/abs/2612.46686"
+        },
+        {
+          "label": "Full text (HTML)",
+          "url": "https://arxiv.org/html/2612.46686"
+        }
+      ]
+    },
+    {
+      "id": "blenderworks",
+      "lane": "gamedev",
+      "kind": "preprint",
+      "title": "BlenderWorks: Can Multimodal Agents Do Real Work in Blender?",
+      "headline": "Agents make Blender scenes that look right from one angle, but fully finish fewer than half of real modeling tasks",
+      "authors": "Tianfei Ren, Minhao Jing, Haodong Li et al. (USTC, CUHK, Fudan University, Tsinghua University, UESTC)",
+      "where": "arXiv preprint",
+      "date": "2026-12-27",
+      "problem": "One nice render hides broken geometry, stretched rigid parts and damage to objects the agent was not asked to touch.",
+      "idea": "Grade the saved .blend file with executable Blender Python probes (geometry, motion, untouched parts, front and side views) after mapping the agent's own object names to the parts.",
+      "result": "67 tasks, 505 checks, 8 models. The leader passed 81.4% of checks but completed only 49.3% of tasks fully; untouched parts were corrupted on 30.0% of edits. Giving models transcribed reference facts did not raise scores.",
+      "useIt": "After an agent builds or edits a Blender asset, run a few bpy checks: dimensions, rigid parts keep their size through the animation, unrelated objects unchanged. The verifier is MIT and 43 of the 67 tasks need no model calls.",
+      "maturity": "code",
+      "forYou": "Add a size and untouched-objects check to any Blender script an agent writes for kit pieces before export to Unreal.",
+      "links": [
+        {
+          "label": "arXiv paper",
+          "url": "https://arxiv.org/abs/2612.43824"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/nopnor/BlenderWorks"
+        },
+        {
+          "label": "Project page",
+          "url": "https://nopnor.github.io/BlenderWorks/"
+        }
+      ],
+      "image": {
+        "src": "img/2026-12-30/blenderworks-cases.webp",
+        "alt": "Three tasks from historic building drawings (a lighthouse, a granary, an A-frame cabin), each with the drawing sheet above and two models' Blender results below with their check scores.",
+        "credit": "Ren et al., BlenderWorks (arXiv)",
+        "creditUrl": "https://arxiv.org/abs/2612.43824",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "wharton-games",
+      "lane": "gamedev",
+      "kind": "report",
+      "title": "Pre-Obsoleted Report 1: Lessons from Six Months of Building Games with AI",
+      "headline": "A simulated studio of many agents made incoherent games; one agent with narrow skills and a person playtesting at each gate did better",
+      "authors": "Utkarsh Dwivedi, Lennart Meincke, Lilach Mollick et al. (Wharton Generative AI Labs)",
+      "where": "Wharton Generative AI Labs report",
+      "date": "2026-12-07",
+      "problem": "Agents can tick every feature on a list and still ship a game that is not fun or not playable.",
+      "idea": "One orchestrator with narrow skills (3D modeling, unwrapping, texturing, reviewing gameplay video), work split into gated phases, and a person playing the build at each gate. The video reviewer first sees a clip without the design intent, then with it.",
+      "result": "Qualitative, with no scored benchmark. The same prompt built twice: skills alone gave a block building game where joining blocks was nearly impossible; the gated pipeline slowed the mouse and added a landing shadow. Their custom Unity bridge was made redundant by Unity's own command line.",
+      "useIt": "Borrow the two-step video review (judge the clip blind, then against the intent) and ask for a playable mockup before any long agent run. The skills are MIT licensed for Claude Code.",
+      "maturity": "code",
+      "forYou": "The gate-plus-playtest pattern maps onto building a game slice with Claude Code: stop at each gate and play it before the agent moves on.",
+      "links": [
+        {
+          "label": "Report",
+          "url": "https://gail.wharton.upenn.edu/research-and-insights/pre-obsoleted-report-1/"
+        },
+        {
+          "label": "PDF",
+          "url": "https://gail.wharton.upenn.edu/wp-content/uploads/2026/12/building_games_with_ai_wharton_gail.pdf"
+        },
+        {
+          "label": "Skills on GitHub",
+          "url": "https://github.com/wharton-generative-ai-labs/gamedev-skillset"
+        }
+      ]
+    }
+  ],
+  "note": "A quiet holiday week: Claude Code, the Claude API, Cursor, Codex and Unreal shipped nothing new in the window, and Reddit, itch.io and arXiv rate limits cut into the sweep, so most game dev items are first-hand Epic forum posts with the authors' own numbers."
+}
