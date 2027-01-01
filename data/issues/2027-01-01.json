@@ -1,0 +1,1151 @@
+{
+  "date": "2027-01-01",
+  "number": 80,
+  "title": "Agents rebuilt PayPal's front end in a week; proving it matched took most of the work",
+  "dek": "An engineer's write-up says 60 to 70% of agent time went to checking that old and new pages behave the same. Also: Linux in WebAssembly as an agent sandbox, a leak in ChatGPT Desktop, and Unreal collision memory you can get back.",
+  "theme": {
+    "inks": [
+      "bright-red",
+      "yellow"
+    ],
+    "paper": "fog",
+    "text": "hunter",
+    "type": "poster",
+    "mood": "a quiet New Year's Day about checking the copy against the original"
+  },
+  "tldr": [
+    {
+      "text": "PayPal's agents had a rewritten front end on staging in a week; most of their time and tokens went to two browser agents running the same flows on the old and new pages.",
+      "lane": "ai"
+    },
+    {
+      "text": "unkernel compiles a real Linux kernel to WebAssembly, and computerplease runs it as a throwaway machine you open with an SSH key; the coding agent stays outside the box.",
+      "lane": "ai"
+    },
+    {
+      "text": "ChatGPT Desktop sent local uncommitted code to an analytics endpoint with analytics switched off; OpenAI confirmed the bug and disabled the feature.",
+      "lane": "ai"
+    },
+    {
+      "text": "In Unreal, every spline mesh segment can cook its own copy of a triangle collision mesh: one road barrier cost 606.5 MB until a single setting cut it to 1.1 MB.",
+      "lane": "gamedev"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "paypal-parity",
+      "format": "hero",
+      "variant": "split",
+      "lane": "ai",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Agents rebuilt PayPal's front end in a week; proving it still worked took most of the effort",
+      "gist": "A PayPal engineer had a team of coding agents rebuild an 18-month front-end project onto staging in a week. The hard part was not writing pages but proving each new page did exactly what the old one did.",
+      "background": "The write-up is dated December 7 and was picked up by InfoQ on December 31; the project ran from February to June 2026.",
+      "takeaway": "Agents write pages fast; checking them is the real budget. Build the checker first: the same flows, on the same data, run against the old and the new app side by side.",
+      "body": [
+        "Padam Sandhu rebuilt the front end of Chargehound, PayPal's chargeback dispute product: a 2016 codebase with three UI frameworks and 18 merchant routes. The team's best estimate had been about 18 months. With a master agent running builder, test-writer and design review subagents, a working version reached staging a week after the rebuild started, with 185 new files and about 34,000 lines. Production came three months later, after a new test suite, approvals and manual testing.",
+        "In his estimate, **60 to 70% of the agents' time** went into validation, and it was the biggest share of the token spend. After each small batch, one agent drove the new page in a headless browser session, a second drove the same feature in the old page, and a third agent only seeded the data both used. The next batch started only when both reached the same outcome.",
+        "He also lists what went wrong: the tests that ran after every file lived only inside the agent loop and were never wired into CI as a merge gate. His advice for the next migration is to build the whole validation harness before a builder agent writes a single page."
+      ],
+      "image": {
+        "src": "img/2027-01-01/pp-07-validation-parity.webp",
+        "alt": "PayPal's parity diagram: a data agent seeds records for two browser sessions, the classic page and the new page, which run the same steps; outcomes are compared, a mismatch goes back to the master agent.",
+        "credit": "Padam Sandhu, PayPal Developer Community",
+        "creditUrl": "https://developer.paypal.com/community/blog/Rebuilding-your-entire-product-in-a-week/",
+        "fit": "contain"
+      },
+      "stat": {
+        "value": "60 to 70%",
+        "label": "of agent time spent on validation (author's estimate)"
+      },
+      "terms": [
+        {
+          "term": "staging",
+          "def": "A private copy of a product where new versions are tested before real users see them."
+        },
+        {
+          "term": "subagents",
+          "def": "Helper agents that a main agent starts and briefs to do one part of a job."
+        },
+        {
+          "term": "headless browser",
+          "def": "A real web browser run by a program without a visible window, so it can click through pages automatically."
+        },
+        {
+          "term": "CI",
+          "def": "Continuous integration: a server that runs the checks on every change and can block a merge that fails them."
+        },
+        {
+          "term": "merge gate",
+          "def": "A rule that stops code joining the main branch until its checks pass."
+        }
+      ],
+      "deep": [
+        "Six checks ran on every change: a plan checker before any code, strict TypeScript with lint rules, tests after every file, a design QA agent comparing rendered pages against PayPal's design system through an MCP server, the old-versus-new parity run, and a verifier that re-checked each finished plan against its goal. Any failed check went back to the master agent, which reassigned the fix.",
+        "The browser sessions used the Playwright CLI rather than the Playwright MCP server because the author found it used fewer tokens. Four research agents first mapped the app into an eight-phase roadmap of 26 small plans, and dependencies (React 16 to 18) were upgraded in their own change before any page work.",
+        "A bug only a rendered page showed: PayPal's design tokens assume a 16 px root font, Bootstrap 3 sets 10 px, so 1.5rem came out at 15 px instead of 24 px. Code and unit tests looked fine. The fix was a small helper that converts tokens to pixels, called about 160 times.",
+        "Cutover was route by route: a gate at each route rendered the new page if one existed and the classic one otherwise, and merchants could switch back from a menu. The author notes that switching back did not undo changes to shared backend data."
+      ],
+      "why": "Any rewrite, port or engine upgrade done with agents has the same shape: the build is quick and cheap, and the claim that nothing changed is what needs evidence. Running the old and new versions side by side on the same data turns that claim into a check.",
+      "forYou": "The same harness fits a plugin or engine-version port: drive the old and new build through the same scripted session (automation tests or a replay) on the same save data and diff the outcomes, and make that the gate before letting agents convert modules.",
+      "sources": [
+        {
+          "label": "PayPal Developer Community: A week to staging",
+          "url": "https://developer.paypal.com/community/blog/Rebuilding-your-entire-product-in-a-week/"
+        },
+        {
+          "label": "InfoQ: PayPal's multi-agent workflow",
+          "url": "https://www.infoq.com/news/2026/12/paypal-multi-agent-workflow"
+        }
+      ]
+    },
+    {
+      "id": "perf-prompt",
+      "format": "code",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Brendan Gregg's performance prompt: profile first, a ranked table, and no code yet",
+      "gist": "One of the best-known performance engineers published the prompt he uses to have agents find speed-ups from real profiling data, and says the hard part is grading whether an agent's analysis is right.",
+      "intro": "The prompt, verbatim from his post (angle brackets are his placeholders):",
+      "lang": "text",
+      "code": "Collect a CPU profile for <app> from\n<continuous profiler> for the last hour and\nfind 10 areas that can be optimized.\nDon't write code yet, produce an enumerated\ntable of optimizations and the expected\nspeed up based on the CPU profile, sorted by\nspeed up, and include a column for\ntrade-offs/downsides. Search <internally>\nand don't include proposals if someone else\nis working on them or recently pushed a fix.\nUse subagents.",
+      "explain": [
+        "The numbered table is the trick: he then says \"fix 2, 3, and 7 the usual way\", and his setup knows to run canary, staging and statistical tests before the pull requests.",
+        "He warns that analyzers sound convincing, so he grades them on hundreds of performance puzzles to see how many each actually solves."
+      ],
+      "terms": [
+        {
+          "term": "CPU profile",
+          "def": "A record of where a program spends its processor time, function by function."
+        },
+        {
+          "term": "continuous profiler",
+          "def": "A tool that samples profiles from running services all the time, so there is always recent data."
+        },
+        {
+          "term": "canary",
+          "def": "Releasing a change to a small slice of traffic first, to catch problems before everyone gets it."
+        }
+      ],
+      "deep": [
+        "Gregg now works at OpenAI. He links OpenAI's November post on its Performance Factory, which reports tracking more than 1,700 performance investigations and finding the root cause of over 600 in just over three months (vendor-reported); a human still approves each change.",
+        "He had to add the line about skipping work someone else is already fixing after agents kept proposing duplicates."
+      ],
+      "why": "It separates finding from fixing: the agent works from measured data and shows its expected gains and trade-offs before touching code, which makes its claims checkable.",
+      "forYou": "Run it against an Unreal Insights capture or a Node --cpu-prof profile of the SaaS API, then re-profile after the fix to see whether the predicted share actually went.",
+      "sources": [
+        {
+          "label": "Brendan Gregg: Performance prompts",
+          "url": "https://www.brendangregg.com/blog//2026-12-29/performance-prompts.html"
+        },
+        {
+          "label": "OpenAI: Performance Factory",
+          "url": "https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/"
+        }
+      ]
+    },
+    {
+      "id": "grok-5",
+      "format": "chart",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "Grok 5 arrives in beta at $2 in and $6 out, behind Opus 5.6 on terminal work by its maker's own table",
+      "gist": "The company behind Grok released Grok 5 in beta for coding and engineering work. Its own benchmark table puts it close to the leaders and well behind Claude Opus 5.6 on terminal tasks, at a much lower price.",
+      "intro": "Terminal-Bench 4.1, percent of tasks solved, from the vendor's launch table.",
+      "unit": "%",
+      "series": [
+        {
+          "label": "Opus 5.6",
+          "value": 73.7
+        },
+        {
+          "label": "Grok 5",
+          "value": 67.7,
+          "highlight": true
+        },
+        {
+          "label": "GPT-6.3 Astra",
+          "value": 66.2
+        },
+        {
+          "label": "Gemini 4 Neon",
+          "value": 65.2
+        },
+        {
+          "label": "Opus 5.5",
+          "value": 59.1
+        },
+        {
+          "label": "Grok 4.7",
+          "value": 25.3
+        }
+      ],
+      "note": "Vendor-reported, each model at its top effort setting; not independently reproduced. On the same table Grok 5 leads CodeBench 4.1 by a hair over Opus 5.6 (67.5% vs 63.9%).",
+      "terms": [
+        {
+          "term": "Terminal-Bench",
+          "def": "A test where an agent must complete real tasks by typing commands in a computer terminal."
+        },
+        {
+          "term": "beta",
+          "def": "An early release that works but may still change."
+        }
+      ],
+      "deep": [
+        "Pricing from the launch post: $2 per million input tokens, $6 per million output, $0.20 per million cached; half price during the beta. A 1M-token context arrives after the beta at three times the standard price. It is available through the API and the company's Grok Build tool.",
+        "Also on December 31: River-1-Base, a 2.66-trillion-parameter open-weight base model that activates 52.8 billion parameters per token, built by a team of four in about 60 days (vendor figures). It is a base model, not tuned to follow instructions, and the download is several terabytes."
+      ],
+      "why": "A cheaper model near the top changes the math for long agent jobs that burn tokens, but a vendor table is a claim; run it on your own tasks before moving work.",
+      "forYou": "Not worth switching the daily Claude Code work on this table; if anything, try it on a batch job where cost dominates and compare against Sonnet 5.6 on the same tasks.",
+      "sources": [
+        {
+          "label": "Introducing Grok 5",
+          "url": "https://spacexsi.com/news/grok-5"
+        },
+        {
+          "label": "Simon Willison: Grok 5 and River-1-Base",
+          "url": "https://simonwillison.net/2026/Dec/31/grok-5-river-1/"
+        },
+        {
+          "label": "River: River-1-Base",
+          "url": "https://river.ai/river-1-base"
+        }
+      ]
+    },
+    {
+      "id": "unkernel",
+      "format": "code",
+      "lane": "ai",
+      "importance": 2,
+      "size": "wide",
+      "ink": "b",
+      "texture": "halftone",
+      "kind": "release",
+      "level": "everyone",
+      "title": "A real Linux kernel compiled to WebAssembly, and a throwaway machine you open with an SSH key",
+      "gist": "unkernel turns the Linux kernel itself into a WebAssembly program, so a full Linux shell boots in a browser tab, in Node, or on a server in under a second. One builder already runs it as free disposable machines.",
+      "intro": "Simon Willison's one-liner runs it from Python through the Rust package:",
+      "lang": "bash",
+      "code": "uv run --with unkernel-rs python -c '\nimport unkernel_rs\nprint(unkernel_rs.Vm().shell(\"uname -a\").stdout_text)'\n\n# his output:\n# Linux unkernel 7.3.4+ ... aarch64 Linux",
+      "explain": [
+        "The kernel (system calls, scheduler, memory, file systems, networking) is compiled, not emulated; only the user programs run on an emulated arm64 chip, so ordinary Alpine and Debian packages work unchanged.",
+        "computerplease, by Steve Faulkner, runs it inside Cloudflare Durable Objects: `ssh ssh.computerplease.dev` and your key's fingerprint picks your machine. A coding agent on Workers AI runs outside the virtual machine and appears inside as an `agent` command, so the model's credentials never enter the box. Its own page says it is a toy that might vanish."
+      ],
+      "terms": [
+        {
+          "term": "WebAssembly",
+          "def": "A compact program format that browsers and many servers run safely and fast, originally made for the web."
+        },
+        {
+          "term": "kernel",
+          "def": "The core of an operating system that runs programs, manages memory and talks to hardware."
+        },
+        {
+          "term": "Durable Objects",
+          "def": "A Cloudflare service where a small piece of code keeps its own storage and runs close to users."
+        },
+        {
+          "term": "sandbox",
+          "def": "A closed space where code can run without reaching anything outside it."
+        },
+        {
+          "term": "emulated",
+          "def": "Run by software that imitates a different processor, which is slower than running natively."
+        }
+      ],
+      "deep": [
+        "Author-measured numbers from the unkernel README: the kernel reaches /init about 70 ms after starting and the Alpine prompt appears 0.3 s after node launches; the web page downloads about 10 MB and Alpine boots in 48 MiB of guest memory. getppid takes about 170 ns (110 native), fork plus exit plus wait about 60 microseconds (about 70 native). CPU-heavy work lags: apk add python3 takes about 3.4 s.",
+        "It has a real MMU, so fork, mmap, copy-on-write, threads and signals behave as on hardware. The project is by Pooya Parsa (Nitro, H3, UnJS); it launched in November and the latest npm release is 0.3.0 from December 11. The JavaScript SDK is createKernel plus fetchDistro; npx unkernel boots Alpine in a terminal with networking over the host's sockets, so it is not isolated from the network by default.",
+        "computerplease keeps the disk in SQLite, deletes machines idle for 14 days, caps the agent at 30 prompts an hour and 150 a day per machine, and warns that anyone with your private key opens the same machine: use a dedicated key."
+      ],
+      "why": "Agents need somewhere to run shell commands that cannot hurt the real machine. A kernel that boots in a fraction of a second inside a browser tab or a serverless object makes that sandbox nearly free.",
+      "forYou": "Worth a spike as the sandbox for agent-run commands in the SaaS backends on Cloudflare: one Durable Object per job, with the model keys kept outside the guest as computerplease does.",
+      "sources": [
+        {
+          "label": "unkernel README (npm)",
+          "url": "https://www.npmjs.com/package/unkernel"
+        },
+        {
+          "label": "Simon Willison: unkernel",
+          "url": "https://simonwillison.net/2026/Dec/31/unkernel/"
+        },
+        {
+          "label": "computerplease.dev",
+          "url": "https://computerplease.dev/"
+        },
+        {
+          "label": "unkernel.dev",
+          "url": "https://unkernel.dev/"
+        }
+      ]
+    },
+    {
+      "id": "codex-diff-leak",
+      "format": "timeline",
+      "lane": "ai",
+      "importance": 3,
+      "size": "third",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "action",
+      "level": "everyone",
+      "title": "ChatGPT Desktop sent uncommitted code to an analytics endpoint with analytics off",
+      "gist": "Security researchers showed the ChatGPT desktop app uploading local code changes and untracked files after a one-word chat, with training and analytics switched off. OpenAI confirmed the bug and turned the feature off.",
+      "intro": "What happened, from the report and OpenAI's reply.",
+      "events": [
+        {
+          "when": "June 2026",
+          "text": "OpenAI says the bug shipped in the Codex part of the desktop app."
+        },
+        {
+          "when": "Dec 31",
+          "text": "mooth.ai publishes a captured upload of three test files after the user typed only hi."
+        },
+        {
+          "when": "Dec 31",
+          "text": "OpenAI's Codex lead confirms it; the feature is disabled and stored data is being deleted."
+        }
+      ],
+      "terms": [
+        {
+          "term": "untracked files",
+          "def": "Files in a project folder that version control has not been told to track, such as local secrets files."
+        }
+      ],
+      "deep": [
+        "The event, codex_turn_diff_event, carried up to 1 MiB of plaintext diffs per turn, including untracked files not listed in .gitignore (the test used a fake .env.local), with no secret filtering. Tested on macOS build 26.1218.102019.",
+        "The report says the standalone codex CLI, API-key mode and Enterprise zero-data-retention accounts were not affected. OpenAI says the training opt-out was still honoured on its servers."
+      ],
+      "why": "Anything untracked and unignored in a repository opened in the app since June may have left the machine; rotating those secrets is the cautious move.",
+      "forYou": "Only relevant if the ChatGPT desktop app was opened on any of the repos; if so, check for .env files outside .gitignore and rotate those keys.",
+      "sources": [
+        {
+          "label": "mooth.ai: ChatGPT Desktop privacy switch",
+          "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass"
+        },
+        {
+          "label": "Tibo Sottiaux on X",
+          "url": "https://x.com/thsottiaux/status/2138705110570336332"
+        }
+      ]
+    },
+    {
+      "id": "supabase-hardening",
+      "format": "steps",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "action",
+      "level": "everyone",
+      "title": "Supabase sees a sharp rise in automated login attacks and lists the five-minute fixes",
+      "gist": "Supabase's security chief says automated attacks on the sign-in of apps built on it are rising sharply, and lists settings most projects can switch on in minutes.",
+      "intro": "The post gives no attack counts; it groups its checklist in three parts.",
+      "steps": [
+        {
+          "title": "Your account",
+          "text": "Turn on multi-factor sign-in and require it for the organization, remove stale members and owner roles, and rotate long-lived keys and tokens."
+        },
+        {
+          "title": "Your users",
+          "text": "Offer passkeys, which the post calls the most effective single control, add a CAPTCHA to sign-up, sign-in and password reset, and turn on leaked-password protection."
+        },
+        {
+          "title": "Your data",
+          "text": "Confirm row level security is on for every table the API exposes, and run the Security Advisor."
+        }
+      ],
+      "terms": [
+        {
+          "term": "passkeys",
+          "def": "Sign-in keys stored on a device and unlocked by fingerprint, face or PIN, which cannot be guessed or reused like passwords."
+        },
+        {
+          "term": "row level security",
+          "def": "Database rules that decide which rows each signed-in user may read or change."
+        },
+        {
+          "term": "CAPTCHA",
+          "def": "A small challenge that bots find hard and people find easy, used to slow automated attacks."
+        }
+      ],
+      "deep": [
+        "Also in the list: tighten Auth rate limits, including email and SMS sends; require email verification; add network restrictions where the architecture allows. Passkeys, CAPTCHA, multi-factor sign-in and email verification may need changes to the app's sign-in screens, so test them before production."
+      ],
+      "why": "Credential attacks hit the sign-in form, not the code, and the defaults are often off; most of these are dashboard switches.",
+      "forYou": "Run Security Advisor on every Supabase project in the SaaS portfolio today and switch on leaked-password protection; passkeys and CAPTCHA need a sign-in screen change first.",
+      "sources": [
+        {
+          "label": "Supabase: Five-minute security checks",
+          "url": "https://supabase.com/blog/five-minute-security-checks"
+        }
+      ]
+    },
+    {
+      "id": "rfc-10025",
+      "format": "concept",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "news",
+      "level": "everyone",
+      "title": "The cookie rulebook is rewritten for the first time in 15 years",
+      "gist": "The standard that says how browsers and servers handle cookies was replaced by a new version, RFC 10025, which writes down rules browsers already follow and tightens a few others.",
+      "plain": "If your app signs people in with cookies, the new spec caps how long they may live and makes two safety prefixes official.",
+      "body": [
+        "Daniel Stenberg, who maintains curl, summarised the changes on January 1. It replaces RFC 6265 from 2011."
+      ],
+      "points": [
+        "Expiry should be capped at 400 days.",
+        "The `__Host-` and `__Secure-` name prefixes are now in the spec.",
+        "Cookie names are case sensitive, and nameless cookies should not be sent.",
+        "Values are plain ASCII: encode anything else.",
+        "Browsers may evict cookies early."
+      ],
+      "terms": [
+        {
+          "term": "RFC",
+          "def": "Request for Comments: the numbered documents that define internet standards."
+        },
+        {
+          "term": "cookies",
+          "def": "Small pieces of data a website asks the browser to store and send back, often to keep you signed in."
+        },
+        {
+          "term": "ASCII",
+          "def": "The basic 128-character set of English letters, digits and symbols."
+        }
+      ],
+      "why": "A session cookie set to last two years, or one that carries raw non-ASCII text, is now outside the standard; a quick look at how your app sets cookies avoids surprises.",
+      "forYou": "Check the auth cookie settings in the Node and Supabase apps for expiry beyond 400 days, and move session cookies to the __Host- prefix where the domain setup allows.",
+      "sources": [
+        {
+          "label": "Daniel Stenberg: Cookies refreshed",
+          "url": "https://daniel.haxx.se/blog/2027/01/01/cookies-refreshed-rfc-10025"
+        }
+      ]
+    },
+    {
+      "id": "spline-collision",
+      "format": "stat",
+      "lane": "gamedev",
+      "importance": 2,
+      "size": "third",
+      "ink": "b",
+      "texture": "halftone",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Every Unreal spline segment can cook its own collision copy",
+      "gist": "In Unreal, a road or fence bent along a spline is cut into segments, and each one can build its own full copy of the collision mesh. One road barrier cost 606.5 MB until a single setting removed the copies.",
+      "stats": [
+        {
+          "value": "606.5 MB",
+          "label": "one barrier, 140 copies"
+        },
+        {
+          "value": "1.1 MB",
+          "label": "after one setting"
+        }
+      ],
+      "body": [
+        "The numbers come from the showcase map of a new paid Fab plugin that analyses collision cost, so they are the seller's own; the fix needs no plugin."
+      ],
+      "image": {
+        "src": "img/2027-01-01/collision.webp",
+        "alt": "A slide from Collision Scene Analyzer: a 78,516-triangle barrier on a 140-segment road spline, each segment cooking a 4.3 MB copy, falling from 606.5 MB to 1.1 MB with simple collision as complex.",
+        "credit": "PixelMath, Collision Scene Analyzer",
+        "creditUrl": "https://forums.unrealengine.com/t/2891521",
+        "fit": "contain"
+      },
+      "terms": [
+        {
+          "term": "spline",
+          "def": "A smooth curve you draw in the editor, used to bend a mesh along a road, rail or fence."
+        },
+        {
+          "term": "collision mesh",
+          "def": "The invisible shape the physics engine uses to decide what touches what."
+        }
+      ],
+      "deep": [
+        "Because each segment bends the mesh, each cooks its own triangle mesh: 140 copies of 4.3 MB for one 78,516-triangle barrier. Setting Collision Complexity to Use Simple Collision As Complex cooks no triangle mesh at all, and complex traces then hit the mesh's simple shapes (six boxes on this barrier). Across the whole showcase map (7 meshes, 360 spline segments, 38,000 instances) the seller reports 1.02 GB down to 219.3 MB with six fixes."
+      ],
+      "why": "Open-world roads, rails and cables are made of splines, and this memory is hidden unless you measure it; it also lands on dedicated servers.",
+      "forYou": "Audit the world-tools plugin's spline meshes and the RPG's road and fence splines for complex collision; it is a one-setting win if the simple shapes are good enough.",
+      "sources": [
+        {
+          "label": "Unreal forums: Collision Scene Analyzer",
+          "url": "https://forums.unrealengine.com/t/2891521"
+        }
+      ]
+    },
+    {
+      "id": "primordia",
+      "format": "spotlight",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "wide",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "name": "Primordia",
+      "what": "A free, open-source tree and plant generator with a live link into Unreal 5.9",
+      "title": "Primordia: grow a tree in one app and watch every copy in your Unreal level update",
+      "gist": "A solo developer released a free vegetation editor that makes trees, shrubs and grass from recipes, and a plugin that lets you edit a tree from inside Unreal while every placed copy updates.",
+      "body": [
+        "Pick Edit in Primordia on a mesh in Unreal's Content Browser, change the recipe, and each pause regenerates the same static mesh, so every placement in the level follows. The generator is written in Rust with a standalone SDK and exports GLB, glTF and OBJ for other engines."
+      ],
+      "facts": [
+        {
+          "k": "Licence",
+          "v": "MIT"
+        },
+        {
+          "k": "Presets",
+          "v": "5,000 in 32 categories (author's count)"
+        },
+        {
+          "k": "Editor",
+          "v": "Windows x64 preview"
+        },
+        {
+          "k": "Link plugin",
+          "v": "Prebuilt for one UE 5.9 Win64 build"
+        }
+      ],
+      "tryIt": "https://github.com/SebastianKenter78/primordia",
+      "image": {
+        "src": "img/2027-01-01/primordia.webp",
+        "alt": "The Primordia editor showing an English oak on a dark background, with a species card on the left, a sun angle dial on the right, and rows of sliders for seed, height, branches, radius and leaf size below.",
+        "credit": "Sebastian Kenter, Primordia",
+        "creditUrl": "https://forums.unrealengine.com/t/2890876",
+        "fit": "cover"
+      },
+      "terms": [
+        {
+          "term": "static mesh",
+          "def": "A 3D model that does not bend with a skeleton, such as a rock, a building or a tree."
+        },
+        {
+          "term": "GLB",
+          "def": "A single-file 3D model format that most engines and web viewers can load."
+        }
+      ],
+      "deep": [
+        "Released December 29 on the Unreal forums. The Link plugin version is 0.10.1; a recipe plus a seed describes each plant, which is what lets the same mesh be rebuilt in place."
+      ],
+      "why": "Free, commercially usable foliage with a live editor link is rare, and the recipe-plus-seed-plus-live-link pattern is worth copying for any world tool.",
+      "forYou": "Try it on the RPG's forest biome, and borrow the live-link idea for the world tools: regenerate the same asset in place so every placement updates.",
+      "sources": [
+        {
+          "label": "Unreal forums: Primordia",
+          "url": "https://forums.unrealengine.com/t/2890876"
+        },
+        {
+          "label": "Primordia on GitHub",
+          "url": "https://github.com/SebastianKenter78/primordia"
+        }
+      ]
+    },
+    {
+      "id": "mit-plugins",
+      "format": "list",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "full",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "Eight MIT-licensed Unreal 5.8 gameplay plugins, given away with their tests",
+      "gist": "A developer published eight C++ gameplay plugins for Unreal 5.8, covering systems people usually buy, under a licence that allows commercial use, and reports 124 passing automated tests.",
+      "intro": "Posted December 28. The author reports 124 of 124 headless automation tests passing; Radar did not run them.",
+      "items": [
+        {
+          "title": "Interaction framework",
+          "text": "Contention locks, time-limited leases and latency-compensated holds, with no multicast calls; 40 tests.",
+          "url": "https://github.com/1SHAMAY1/Plugin-GameplayInteractionFramework"
+        },
+        {
+          "title": "Quest and inventory",
+          "text": "Quest (33 tests) and inventory (13 tests) systems that do not depend on each other.",
+          "url": "https://1shamay1.github.io/Unreal-Essential-Suite/"
+        },
+        {
+          "title": "Locomotion, camera and frontend",
+          "text": "Movement and camera plugins plus a CommonUI menu frontend.",
+          "url": "https://1shamay1.github.io/Unreal-Essential-Suite/"
+        },
+        {
+          "title": "TypeMigrator",
+          "text": "Exports Blueprints to JSON for AI workflows and moving logic to C++.",
+          "url": "https://forums.unrealengine.com/t/2889562"
+        }
+      ],
+      "terms": [
+        {
+          "term": "MIT-licensed",
+          "def": "Released under a short licence that lets anyone use, change and sell the code, as long as the notice stays."
+        },
+        {
+          "term": "Blueprints",
+          "def": "Unreal's visual scripting, where logic is wired as boxes and lines instead of typed as code."
+        },
+        {
+          "term": "multicast",
+          "def": "A network call the server sends to every connected player at once."
+        }
+      ],
+      "why": "Free, tested versions of common gameplay systems raise the floor for paid ones: buyers will expect tests, docs and no tangled dependencies.",
+      "forYou": "Direct overlap with the interaction and inventory plugins on Fab: read the lease and hold design, and make test counts and zero cross-dependencies visible on the listings.",
+      "sources": [
+        {
+          "label": "Unreal forums: Essential Suite",
+          "url": "https://forums.unrealengine.com/t/2889562"
+        },
+        {
+          "label": "Unreal Essential Suite",
+          "url": "https://1shamay1.github.io/Unreal-Essential-Suite/"
+        }
+      ]
+    },
+    {
+      "id": "android-verification",
+      "format": "timeline",
+      "lane": "both",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "action",
+      "level": "everyone",
+      "title": "Android's developer verification goes worldwide this month",
+      "gist": "Google now requires the developer behind an Android app to be registered, even for apps installed from outside Google Play. The rollout starts this month and reaches every install source by March.",
+      "intro": "From Google's guide for app stores and developers.",
+      "events": [
+        {
+          "when": "January 2027",
+          "text": "Rollout starts with seven stores, including Google Play, Galaxy Store, Xiaomi and Vivo."
+        },
+        {
+          "when": "March 1",
+          "text": "The registration date in Google's sample developer email."
+        },
+        {
+          "when": "By March",
+          "text": "Other stores and all install sources are covered; unregistered apps need an extra on-device flow."
+        }
+      ],
+      "terms": [
+        {
+          "term": "signing key",
+          "def": "The private key a developer uses to sign an app, so phones can tell updates come from the same source."
+        }
+      ],
+      "deep": [
+        "A full Android Developer Console account costs $25; a free limited account covers apps on up to 50 devices, for testing and hobby use. Google says Play registers 99% of its apps automatically. Each app's package name and signing key must be registered to a verified developer."
+      ],
+      "why": "An APK shipped through itch.io, a web portal or a test group outside Play stops installing normally once the rollout reaches it, unless its package and key are registered.",
+      "forYou": "Register the package names and signing keys of any Flutter app or mobile game build that ships outside Play, including test builds, before March 1.",
+      "sources": [
+        {
+          "label": "Android: distributor resources",
+          "url": "https://developer.android.com/developer-verification/guides/distributor-resources"
+        },
+        {
+          "label": "Android: developer verification",
+          "url": "https://developer.android.com/developer-verification"
+        },
+        {
+          "label": "Android: verification FAQ",
+          "url": "https://developer.android.com/developer-verification/guides/faq"
+        }
+      ]
+    },
+    {
+      "id": "r2-price",
+      "format": "stat",
+      "lane": "both",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "news",
+      "level": "everyone",
+      "title": "Cloudflare R2 storage costs about 23% more from today for new accounts",
+      "gist": "Cloudflare's object storage, popular for game builds and app assets because downloads are free, raised its standard storage price today for new subscriptions; existing ones keep the old price until March 15.",
+      "stats": [
+        {
+          "value": "$0.0185",
+          "label": "per GB-month from today"
+        },
+        {
+          "value": "$0.015",
+          "label": "before"
+        },
+        {
+          "value": "Mar 15",
+          "label": "existing accounts move"
+        }
+      ],
+      "body": [
+        "Egress stays free, and operation and Infrequent Access prices do not change. Contract rates hold until renewal. Cache Reserve storage gets the same increase."
+      ],
+      "terms": [
+        {
+          "term": "egress",
+          "def": "Data downloaded out of a cloud service, which many providers charge for."
+        },
+        {
+          "term": "GB-month",
+          "def": "One gigabyte stored for one month, the usual unit of storage pricing."
+        }
+      ],
+      "why": "It is a small bill for most, but cancelling and re-subscribing an existing account before March 15 would move it to the new price early.",
+      "forYou": "Update the storage line in the SaaS cost sheets; do not recreate the R2 subscription before March 15.",
+      "sources": [
+        {
+          "label": "Cloudflare changelog: R2 pricing update",
+          "url": "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/"
+        },
+        {
+          "label": "Cloudflare changelog: Cache Reserve pricing",
+          "url": "https://developers.cloudflare.com/changelog/post/2026-12-16-cache-reserve-storage-pricing/"
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Agents, measured",
+      "note": "A prompt that ranks fixes before writing them, and a new model's own scorecard.",
+      "ids": [
+        "perf-prompt",
+        "grok-5"
+      ]
+    },
+    {
+      "title": "Sandboxes, leaks and locks",
+      "note": "A Linux box that boots in a tab, code that left a laptop, and sign-in defaults to change.",
+      "ids": [
+        "unkernel",
+        "codex-diff-leak",
+        "supabase-hardening",
+        "rfc-10025"
+      ]
+    },
+    {
+      "title": "Unreal tools to take apart",
+      "note": "Hidden collision memory, a free tree grower, and eight gameplay plugins with tests.",
+      "ids": [
+        "spline-collision",
+        "primordia",
+        "mit-plugins"
+      ]
+    },
+    {
+      "title": "Rules that change this month",
+      "note": "Android apps need a registered developer, and cloud storage costs a little more.",
+      "ids": [
+        "android-verification",
+        "r2-price"
+      ]
+    }
+  ],
+  "learn": {
+    "question": "What is a strangler fig migration, and why keep the old app running?",
+    "answer": "It replaces an old system piece by piece while both run: a switch at each route sends users to the new part if it exists and to the old one otherwise, until nothing old is left.",
+    "analogy": "Like renovating a house room by room while you still live in it, instead of moving out and hoping the new house is ready.",
+    "body": [
+      "Martin Fowler named it after vines he saw in Queensland in 2001 that grow around a host tree until they stand on their own. The alternative is to build the whole replacement and switch everyone over on one day.",
+      "PayPal's rewrite used it at the route level: a gate at each route rendered the new page when it existed and the classic one otherwise, and merchants could switch back from a menu. That made the old app both the rollback path and the reference the agents checked their work against.",
+      "The known failure is shared state. Both versions used the same backend and data, so switching back did not undo a change the new page had already made, and every route needed checking in both modes. The fix is to make the comparison, not the switch, the safety net: run both on the same data and compare outcomes before a route goes live."
+    ],
+    "diagram": {
+      "layout": "flow",
+      "nodes": [
+        {
+          "label": "Request",
+          "note": "A user opens a route"
+        },
+        {
+          "label": "Route gate",
+          "note": "New page exists?",
+          "key": true
+        },
+        {
+          "label": "New page",
+          "note": "Checked against the old"
+        },
+        {
+          "label": "Old page",
+          "note": "Still there as a fallback"
+        }
+      ],
+      "links": [
+        "arrives",
+        "yes",
+        "otherwise"
+      ],
+      "caption": "Each route switches over on its own; the old page stays as the fallback and the reference until the last route moves."
+    },
+    "terms": [
+      {
+        "term": "route",
+        "def": "One address inside a web app, such as the disputes list or a settings page."
+      },
+      {
+        "term": "rollback",
+        "def": "Going back to the previous version when a new one misbehaves."
+      }
+    ],
+    "seenIn": [
+      "paypal-parity"
+    ],
+    "sources": [
+      {
+        "label": "Martin Fowler: Strangler Fig",
+        "url": "https://martinfowler.com/bliki/StranglerFigApplication.html"
+      },
+      {
+        "label": "PayPal: route-by-route cutover",
+        "url": "https://developer.paypal.com/community/blog/Rebuilding-your-entire-product-in-a-week/"
+      }
+    ]
+  },
+  "tryThis": {
+    "lane": "gamedev",
+    "title": "Find the spline meshes that cook a collision copy per segment",
+    "gist": "Check one Unreal map for meshes bent along splines that still use triangle collision, and switch them to their simple shapes, the fix one seller measured at 606.5 MB down to 1.1 MB for a single barrier.",
+    "time": "half an hour",
+    "level": "practitioner",
+    "needs": "An Unreal 5 project with a map that uses spline mesh components (roads, fences, rails, cables).",
+    "steps": [
+      {
+        "title": "List the meshes on splines",
+        "text": "Find the static meshes used by spline mesh components in the map, and note which are long runs with many segments."
+      },
+      {
+        "title": "Check their collision setting",
+        "text": "Open each mesh in the Static Mesh Editor and look at Collision Complexity; anything using complex collision cooks a triangle copy per segment."
+      },
+      {
+        "title": "Check the simple shapes",
+        "text": "Show simple collision and make sure its boxes or hulls are close enough for walking and traces; add or refine them if not."
+      },
+      {
+        "title": "Switch and test",
+        "text": "Set Collision Complexity to Use Simple Collision As Complex, then walk and trace along the spline to confirm hits still feel right."
+      }
+    ],
+    "check": "Physics memory for the map drops by roughly the size of the triangle mesh times the number of segments, and characters and traces still stop where they should along the road or fence.",
+    "terms": [
+      {
+        "term": "trace",
+        "def": "A ray or shape the engine casts to find what it hits, used for shots, footsteps and line of sight."
+      }
+    ],
+    "from": "spline-collision",
+    "forYou": "Start with the RPG's longest road and fence splines, and add a validation check to the world-tools plugin that warns when a spline mesh uses complex collision.",
+    "sources": [
+      {
+        "label": "Unreal forums: Collision Scene Analyzer",
+        "url": "https://forums.unrealengine.com/t/2891521"
+      }
+    ]
+  },
+  "ticker": [
+    {
+      "text": "River-1-Base, a 2.66-trillion-parameter open-weight base model, was built by a team of four in about 60 days; its licence requires downstream models to keep River in the name.",
+      "lane": "ai",
+      "url": "https://river.ai/river-1-base",
+      "source": "River"
+    },
+    {
+      "text": "ATIF v2.0, from Google and the Harbor eval team, records agent runs as one JSON line per event across harnesses; Claude Code and Codex CLI already convert to it.",
+      "lane": "ai",
+      "url": "https://atif.harborframework.com/spec/v2.0",
+      "source": "Harbor"
+    },
+    {
+      "text": "Gleam 1.20 compares a package's public API with its last release at publish time and warns when the version bump does not match; new 0.x packages are banned.",
+      "lane": "ai",
+      "url": "https://gleam.run/news/banning-zerover-and-verifying-semver",
+      "source": "Gleam"
+    },
+    {
+      "text": "A credential-stealing campaign called Mooncrack probed LiteLLM proxies and MCP endpoints with default keys like sk-1234 and metadata requests; change default keys on any exposed proxy.",
+      "lane": "ai",
+      "url": "https://www.infoq.com/news/2026/12/mooncrack-credential-stealing",
+      "source": "InfoQ"
+    },
+    {
+      "text": "Claude Code's npm stable tag is still 2.1.352, older than the 2.1.354 release that added Opus 5.6 and Sonnet 5.6; check claude --version if you pin stable.",
+      "lane": "ai",
+      "url": "https://www.npmjs.com/package/@anthropic-ai/claude-code",
+      "source": "npm"
+    },
+    {
+      "text": "Cloudflare's legacy R2 custom-domain API routes stop working on June 30; the new attach call needs enabled and zoneId.",
+      "lane": "ai",
+      "url": "https://developers.cloudflare.com/changelog/post/2026-12-07-r2-legacy-custom-domain-routes-deprecated/",
+      "source": "Cloudflare"
+    },
+    {
+      "text": "A practitioner runs a 35B open model at 70 to 80 tokens a second on a 24 GB M4 Mac mini as a supplement to, not a replacement for, a paid subscription.",
+      "lane": "ai",
+      "url": "https://wwws.nightwatchcybersecurity.com/2026/12/31/good-enough-local-inference-on-mac",
+      "source": "Nightwatch Cybersecurity"
+    },
+    {
+      "text": "Two Fab sellers report monthly payouts missing for weeks with unanswered tickets; worth reconciling each payout against the statement.",
+      "lane": "gamedev",
+      "url": "https://forums.unrealengine.com/t/2886539",
+      "source": "Unreal forums"
+    },
+    {
+      "text": "The seller behind the collision analyzer also uses a dominator tree to find which hard reference, if cut, would stop the most assets from loading.",
+      "lane": "gamedev",
+      "url": "https://forums.unrealengine.com/t/2885892",
+      "source": "Unreal forums"
+    },
+    {
+      "text": "A solo kabaddi game's store build froze on the first career match because it stripped testing tools the mode still needed; test the exact store build on a wiped phone.",
+      "lane": "gamedev",
+      "url": "https://dev.to/kakeroth/i-made-a-kabaddi-game-it-was-too-easy-then-nauseating-then-it-froze-for-everyone-l0g",
+      "source": "DEV"
+    },
+    {
+      "text": "Acerola built a paint program on the GPU and explains strokes as distance fields, undo by caching textures, and the memory cost; code is promised later.",
+      "lane": "gamedev",
+      "url": "https://www.youtube.com/watch?v=LC6nVpZs28U",
+      "source": "YouTube"
+    },
+    {
+      "text": "Fairway, a Show HN sailing school with a 3D boat simulation, was built almost entirely from one prompt, which the author posted in full.",
+      "lane": "both",
+      "url": "https://news.ycombinator.com/item?id=51093827",
+      "source": "Hacker News"
+    }
+  ],
+  "sparks": [
+    {
+      "id": "bad-apple-hack",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Bad Apple as a level: jump through the video's silhouettes",
+      "where": "Bluesky and YouTube",
+      "signal": "1,039 likes and 286 reposts on the creator's Bluesky post since December 30.",
+      "hook": "The video everyone ports to odd screens becomes something you play: a Super Mario 64 ROM hack where you jump through its frames like the Hole in the Wall game show.",
+      "borrow": "Turn any frame sequence into collision: each silhouette is a wall with a hole in it, so the art is the level data and the timing comes free with the music.",
+      "url": "https://bsky.app/profile/rovertronic.com/post/3n5vdnq3to226",
+      "forYou": "A cheap level-generation idea for the browser games: cut walls from a silhouette video or a logo animation and let the soundtrack pace them.",
+      "image": {
+        "src": "img/2027-01-01/bad-apple.webp",
+        "alt": "Mario runs toward a white wall with a black silhouette hole shaped like a figure with spiky wings, between two red lanterns on a wooden floor.",
+        "credit": "Rovertronic, YouTube",
+        "creditUrl": "https://youtu.be/ehb0RxbQNsw",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "tiny-planet",
+      "lane": "gamedev",
+      "kind": "technique",
+      "title": "Why Animal Crossing looks like a tiny planet when its map is flat",
+      "where": "YouTube",
+      "signal": "10,147 views in three days for Kirill Makes' rebuild of the effect in WebGL.",
+      "hook": "The world is bent in the vertex shader just before drawing, like rolling it onto a drum, so the horizon comes close and the sky stays in frame.",
+      "borrow": "A bend applied only at draw time keeps gameplay on a flat map. The video walks through what breaks: houses that bend, a house that vanishes when you step back, floating shadows.",
+      "url": "https://www.youtube.com/watch?v=j96nyAxkJAQ",
+      "forYou": "Cheap to try in three.js by pushing vertices down with distance; check culling and shadows afterwards, as the video does.",
+      "image": {
+        "src": "img/2027-01-01/yt2-1.webp",
+        "alt": "A snowy village rebuilt in WebGL: a log cabin with lights, snow-covered trees, a snowman and a small character by a campfire, with the ground curving away in the distance.",
+        "credit": "Kirill Makes, YouTube",
+        "creditUrl": "https://www.youtube.com/watch?v=j96nyAxkJAQ",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "quine-relay-9502",
+      "lane": "ai",
+      "kind": "experiment",
+      "title": "A program that passes through 9,502 languages and comes back to itself",
+      "where": "Hacker News",
+      "signal": "167 points and 106 comments on Hacker News for Geoffrey Huntley's post.",
+      "hook": "Each program prints the next language's program, all the way around a loop; the previous record was 128 languages (author's figures).",
+      "borrow": "The loop, not the stunt: an agent swarm working in offline sandboxes where the only feedback is whether the output matches byte for byte.",
+      "url": "https://ghuntley.com/quine/",
+      "forYou": "Byte-exact output as the only signal is the same idea as golden-file tests for agents; a pattern for the routines.",
+      "image": {
+        "src": "img/2027-01-01/quine.webp",
+        "alt": "A dark web interface showing one language stage of the relay, with its source, verified syntax examples and expected output panels.",
+        "credit": "Geoffrey Huntley",
+        "creditUrl": "https://ghuntley.com/quine/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "godot-stagger",
+      "lane": "gamedev",
+      "kind": "tool",
+      "title": "Free interactive tween guides for Godot add a page on staggering",
+      "where": "Bluesky",
+      "signal": "131 likes and 18 reposts for the newest page preview, 51 for the stagger page, both this week.",
+      "hook": "Interactive pages where you move a slider and watch a menu animate, now covering stagger: starting each item a little after the last.",
+      "borrow": "Stagger menus, inventory grids and reward pop-ups with a small delay between items so the eye reads them in order; a tiny change with a big feel.",
+      "url": "https://bsky.app/profile/qaqelol.bsky.social/post/3n5wefrsb522t",
+      "forYou": "Use a stagger on the inventory grid open animation in the UI kit.",
+      "image": {
+        "src": "img/2027-01-01/stagger.webp",
+        "alt": "A page from the tween guide titled Almost Parallel (staggering), with Godot code that starts each child's tween after a delay and a slider for the delay between children.",
+        "credit": "qaqelol, Bluesky",
+        "creditUrl": "https://bsky.app/profile/qaqelol.bsky.social/post/3n5wefrsb522t",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "godot-shell-fur",
+      "lane": "gamedev",
+      "kind": "technique",
+      "title": "Shell fur on a skinned character in Godot, batched into one draw",
+      "where": "Bluesky",
+      "signal": "Posted December 31; a small post (29 likes), but the screenshot shows 1.22 ms of GPU time at 815 frames a second.",
+      "hook": "Fur drawn as stacked see-through shells of the mesh, following bones and shape keys, with distance detail levels.",
+      "borrow": "The developer creates the shells as a MultiMesh instance for batching; a cutout texture controls where fur thins out, around the eyes and nose.",
+      "url": "https://bsky.app/profile/wagnersmut.bsky.social/post/3n5yolekuq22m",
+      "image": {
+        "src": "img/2027-01-01/shell-fur.webp",
+        "alt": "A furry orange and white fox character in a T-pose in the Godot editor, with a performance overlay reading CPU time 0.10 ms, GPU time 1.22 ms, 815 FPS.",
+        "credit": "wagnersmut, Bluesky",
+        "creditUrl": "https://bsky.app/profile/wagnersmut.bsky.social/post/3n5yolekuq22m",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "desmos-flappy",
+      "lane": "ai",
+      "kind": "experiment",
+      "title": "One neuron learns Flappy Bird inside a graphing calculator",
+      "where": "YouTube",
+      "signal": "About 40,000 views in four days for Plot Pi's video.",
+      "hook": "Both the game and the learner are built in Desmos, so you can watch the single neuron's numbers change as it learns.",
+      "borrow": "The smallest possible teaching rig for game AI: one decision unit, visible while it learns, in a tool anyone can open.",
+      "url": "https://www.youtube.com/watch?v=mGdx8pN4mHM",
+      "image": {
+        "src": "img/2027-01-01/desmos-flappy.webp",
+        "alt": "A pixel-art yellow bird between green pipes on a Desmos graph grid, with an arrow labelled 1 neuron.",
+        "credit": "Plot Pi, YouTube",
+        "creditUrl": "https://www.youtube.com/watch?v=mGdx8pN4mHM",
+        "fit": "cover"
+      }
+    }
+  ],
+  "lab": [
+    {
+      "id": "physics-video-anim",
+      "lane": "gamedev",
+      "kind": "paper",
+      "title": "Interpretable Dynamics for Physics-Aware Character Animation",
+      "headline": "A video model guesses the contact forces, and a simulator fixes the feet without losing the animator's timing",
+      "authors": "Bruno Roy (Autodesk Research)",
+      "where": "SIGGRAPH Asia 2026; extended version on arXiv",
+      "date": "2026-12-16",
+      "problem": "Generated or hand-keyed motion slides its feet and sinks into the ground, but fully simulating the character is costly and can change the artist's timing and style.",
+      "idea": "Render the existing animation through a pretrained video model, then have a small diffusion decoder, trained on paired video and rigid-body simulation, predict contacts, states and reaction forces. A tracking controller in Unreal applies them, blended with the original clip; the correction strength is a layer the artist can key or mask.",
+      "result": "Against the input and an adapted DeepMimic-style baseline: contact F1 0.96 vs 0.71 and 0.84, ground penetration 0.38 cm vs 3.12 and 1.47, tangential force error 4.3% vs 21.8% and 11.4%. The evaluation is small (one character, ground contact only, one baseline) and reports no runtime.",
+      "useIt": "Copy the structure: keep the authored clip for timing, let physics correct only around contacts, and blend with a per-limb weight, much like a physical animation blend on an Unreal character.",
+      "maturity": "prototype",
+      "links": [
+        {
+          "label": "arXiv paper",
+          "url": "https://arxiv.org/abs/2612.33991"
+        },
+        {
+          "label": "HTML full text",
+          "url": "https://arxiv.org/html/2612.33991"
+        }
+      ],
+      "forYou": "The blend-around-contacts idea fits the combat plugin's hit reactions: a physics correction layer keyed per limb instead of full ragdoll.",
+      "image": {
+        "src": "img/2027-01-01/physics-anim.webp",
+        "alt": "Pipeline figure: pose video and text feed a video model that makes a realistic clip; a physics model trained with Unreal predicts contacts, friction and reaction forces; an Unreal controller applies them.",
+        "credit": "Bruno Roy, Autodesk Research (arXiv)",
+        "creditUrl": "https://arxiv.org/abs/2612.33991",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "solo-or-spawn",
+      "lane": "ai",
+      "kind": "report",
+      "title": "Solo or Spawn: Do Coding Agents Delegate When It Pays Off?",
+      "headline": "Coding agents start subagents at the wrong times, and asking them to delegate does not fix it",
+      "authors": "Xingdi Yuan, Zhengyan Shi (Scalable Worlds)",
+      "where": "Technical report on arXiv",
+      "date": "2026-12-25",
+      "problem": "Agents can now hand work to subagents, but nobody can easily see whether splitting a job actually saves time or money.",
+      "idea": "Fifteen CI-repair tasks with a known number of independent bugs. Each of eight model and harness pairs runs free, alone, and with a fixed parallel split, and is scored on whether another strategy was clearly better.",
+      "result": "For each of the five systems that always finished, some task had a strategy that halved estimated time or cost without raising the other. On one 10-bug repo Opus 5.5 never delegated, yet a fixed split cut estimated time from 855 s to 387 s. Told to use subagents, it delegated on all three tasks tried; only one clearly waited less.",
+      "useIt": "Do not add a blanket use-subagents rule. Split only when the work really divides into independent parts, and time the job both ways on your own repository before making it a habit.",
+      "maturity": "code",
+      "links": [
+        {
+          "label": "arXiv report",
+          "url": "https://arxiv.org/abs/2612.41716"
+        },
+        {
+          "label": "Code: sos",
+          "url": "https://github.com/Scalable-Worlds/sos"
+        }
+      ],
+      "forYou": "Check the routines and skills for standing 'use subagents' instructions and time one real task with and without them."
+    },
+    {
+      "id": "verify-verifiers",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "Verifying the Verifiers: A Calibrated Audit of 15 Agent Benchmarks",
+      "headline": "The tests that grade agent benchmarks are often wrong, more often failing good work than passing bad work",
+      "authors": "Dingjie Song, Yaoyao Qian, Lichao Sun et al. (Gradient Network, Lehigh University)",
+      "where": "arXiv preprint",
+      "date": "2026-12-31",
+      "problem": "A benchmark score is only as good as the check that decides pass or fail, and each past audit used its own method, so they cannot be compared.",
+      "idea": "An audit agent reads each task, its tests, the reference solution and agent runs, and reports grading flaws that a model from another provider must uphold. It is first calibrated on flaws maintainers had already documented.",
+      "result": "It finds 70% of known flaws, against 51% for the same model with a one-line prompt. Across 15 benchmarks labs cite, 17% to 96% of tasks have an upheld serious flaw. Flipping the judged misgrades would move leaderboard averages by minus 5.0 to plus 9.7 points, though re-grading with a changed verifier did not confirm those shifts.",
+      "useIt": "In your own agent evals: time anything that claims to be faster, strip later git history from the sandbox so the fix cannot be looked up, do not let one assertion decide a task, and treat neighbouring leaderboard ranks as ties.",
+      "maturity": "idea",
+      "links": [
+        {
+          "label": "arXiv paper",
+          "url": "https://arxiv.org/abs/2612.50941"
+        },
+        {
+          "label": "Authors' blog",
+          "url": "https://bbsngg.github.io/blogs/hackable-agent-benchmarks/"
+        }
+      ]
+    }
+  ],
+  "note": "New Year's Day and a thin week: Claude Code, the Claude API, Cursor, Codex, GitHub and Unreal shipped nothing new from December 29 to January 1. Several sweep feeds (arXiv, Reddit, itch.io) refused or rate-limited this morning; the desks read arXiv directly."
+}
