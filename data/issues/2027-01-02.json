@@ -1,0 +1,724 @@
+{
+  "date": "2027-01-02",
+  "number": 81,
+  "title": "A browser dungeon draws each prop's number once, then skips the 95% nobody can see",
+  "dek": "A three.js game cut its frame time by two thirds by asking the GPU which props show, and the sun which shadows do. Also: an agent that learns a language from its compiler, and what your AI tools send away.",
+  "theme": {
+    "inks": ["medium-blue", "mint"],
+    "paper": "sky",
+    "text": "federal-blue",
+    "type": "wide",
+    "mood": "a holiday Saturday about drawing only what the player sees"
+  },
+  "tldr": [
+    { "text": "A three.js MMORPG renders each prop's number into an offscreen image, keeps only the numbers it finds, and asks the sun about shadows: 24.6 ms frames fell to 8.4 ms.", "lane": "gamedev" },
+    { "text": "Armin Ronacher gave an agent only a compiler binary; in about five minutes it had working examples and docs, because every wrong guess hit an error message.", "lane": "ai" },
+    { "text": "Asked the same telemetry question ten times, Opus 5 mostly refused, Opus 5.5 added a device ID and Opus 5.6 collected more in all ten runs.", "lane": "ai" },
+    { "text": "Anthropic says chat, project and artifact titles went to its fraud vendor for up to two and a half years; the API and Claude Code in the terminal were not affected.", "lane": "ai" },
+    { "text": "US agencies now list P-256 and Ed25519 among the keys to move off quickly, with NIST disallowing them after 2027.", "lane": "both" }
+  ],
+  "blocks": [
+    {
+      "id": "id-buffer-culling",
+      "format": "hero",
+      "variant": "stack",
+      "lane": "gamedev",
+      "importance": 1,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "A browser dungeon draws each prop's number once, then skips the 95% nobody can see",
+      "gist": "A 3D online game that runs in a browser tab now works out, once per room, which props the player can actually see and which cast a visible shadow, and draws only those. In its heaviest dungeon the frame took a third of the time.",
+      "background": "No Kings Left is a browser MMORPG built on three.js and WebGL; its late dungeons hold up to about 11,000 props. The write-up is from December 30, and the changes are in a development build, not yet public.",
+      "takeaway": "When the camera rests in known places, ask the GPU what is visible instead of guessing on the CPU: draw an ID per prop once, read the pixels back, keep only what shows up.",
+      "body": [
+        "When a room opens, the game draws every prop offscreen with its number in place of its colour, plus its depth. Any number found in the pixels belongs to a prop the player can see. Fading props, camera shake and moving props each need a few extra passes or are always drawn, so a room takes five to seven of these renders.",
+        "Shadows are the catch: a wall behind the camera can still throw a shadow onto the floor in view. So the visible pixels are projected into the sun's view, and any prop that sits between the sun and a seen point is kept for the shadow pass only. In Saltvigil, **501 of 10,314 props** survived the check.",
+        "The author checked the picture, not just the speed: 421 views from 49 dungeons were compared with culling on and off, and 415 showed no visible difference; the other six had small shadow patches. Frame rates in full fights and on a low-end Windows laptop are not measured yet."
+      ],
+      "stat": { "value": "8.4 ms", "label": "frame time in Saltvigil, from 24.6 ms (author's dev build, M4 Pro)" },
+      "image": {
+        "src": "img/2027-01-02/occl-hero.webp",
+        "alt": "Left: a torch-lit dungeon courtyard with three fighters, as the player sees it. Right: the same view with every prop painted a flat random colour, the image the visibility check reads.",
+        "credit": "Mircea Dumitrescu, No Kings Left (DEV)",
+        "creditUrl": "https://dev.to/gabrielmircea/gpu-occlusion-culling-in-threejs-using-an-id-buffer-and-the-sun-20mh",
+        "fit": "contain"
+      },
+      "terms": [
+        { "term": "props", "def": "The objects that dress a level: walls, pillars, crates, torches, anything that is not the ground or a character." },
+        { "term": "culling", "def": "Skipping objects the camera cannot see so the GPU never spends time drawing them." },
+        { "term": "depth", "def": "How far each pixel is from the camera, stored so nearer things hide farther ones." },
+        { "term": "three.js", "def": "A popular JavaScript library for drawing 3D scenes in a web page." }
+      ],
+      "deep": [
+        "The ID pass renders at 1,280 px wide into an RGBA8 target: 16 bits of instance ID (from gl_InstanceID) and 16 bits of linear depth up to 600 m, about 9 mm per step. ID 0 is empty and 65,535 marks non-props such as the ground. Readback is asynchronous and the pixel loops run in JavaScript in slices of about 5 ms between frames; until the check ends, everything is drawn. The render is 8% wider than the screen plus two renders offset 0.4 m to each side to cover camera shake.",
+        "Sun pass: seen pixels go back to world points and into a grid in the sun's view (cells at least 4 cm, up to about 2,048 a side, widened by two cells for soft edges). Casters are drawn from an orthographic sun camera; a prop is kept if it is more than 4 cm nearer the sun than a seen point in its cell. Lamps are handled separately, since a prop hidden from camera and sun can still shadow a lamp's light.",
+        "Numbers: Threegate's first room 10.5 million to 2.0 million triangles; Saltvigil geometry 1,059 MB to 74 MB (a 256 KB per-mesh merge limit per 32 m square did 1,059 to 197 on its own); Coldmuster 17.8 to 6.7 ms. The check costs 0.9 to 1.6 s of background work per room on an M4 Pro and 6 to 8 ms to apply. It reruns on resize or when the sun moves about 0.7 degrees; a free camera (a cutscene) draws everything.",
+        "The bug worth copying the fix for: merging set castShadow to false on the originals, so the check treated big walls as non-casters and their shadows vanished. The fix: `if (mesh.castShadow || mesh.joinedShadow) casters.add(mesh);`"
+      ],
+      "why": "Most web and mobile 3D games with a fixed or rail camera can do this: it costs about a second of background work per room and no engine change, and it cuts memory as well as draw time because merged meshes are rebuilt from the survivors.",
+      "forYou": "The three.js browser games use fixed or rail cameras in places; a room-by-room ID pass is a weekend experiment. The same verify-by-picture-diff habit fits the Unreal world-tools plugin: ship a before/after capture check with any culling or merge tool.",
+      "sources": [
+        { "label": "DEV: GPU occlusion culling in three.js", "url": "https://dev.to/gabrielmircea/gpu-occlusion-culling-in-threejs-using-an-id-buffer-and-the-sun-20mh" },
+        { "label": "No Kings Left devlog", "url": "https://nokingsleft.com/devlog/three-js-occlusion-culling-dungeons/" }
+      ]
+    },
+    {
+      "id": "block-city",
+      "format": "stat",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "third",
+      "ink": "b",
+      "texture": "halftone",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "A 39-million-block city fits a phone browser at 6 bytes a face",
+      "gist": "A developer got a voxel city of 39 million blocks to load on a phone in a web page by storing each visible block face as a tiny 6-byte record and looking up the shape from a table.",
+      "stats": [
+        { "value": "6 bytes", "label": "per visible face" },
+        { "value": "58.9 MiB", "label": "whole city, with textures" },
+        { "value": "under 6 s", "label": "cold start, Pixel 9 Pro XL" }
+      ],
+      "body": [
+        "Memory, not draw calls, was the phone's limit. The map streams as eight rings from the centre out. Numbers are the author's own, and the 100 million in the title is a projection, not something shipped."
+      ],
+      "image": {
+        "src": "img/2027-01-02/block-city.webp",
+        "alt": "A voxel harbour city at sunset: a tall tower, a glass hall, a rocky peak and a red suspension bridge over dark water.",
+        "credit": "madawei2699, bmpi.dev",
+        "creditUrl": "https://www.bmpi.dev/en/dev/how-many-minecraft-blocks-can-a-mobile-browser-render/",
+        "fit": "cover"
+      },
+      "terms": [
+        { "term": "voxel", "def": "A 3D pixel: a world built from a grid of small cubes." },
+        { "term": "face", "def": "One side of a block; only faces that touch air need to be stored and drawn." }
+      ],
+      "deep": [
+        "WebGL2 with vertex pulling: the shader reads each 6-byte face record (position, colour, dictionary ID) and builds the quad from a shape table, so there is no per-vertex buffer. Harbour city: 832 x 304 x 832, 4.59 million face records = 26.3 MiB of geometry, 58.90 MiB with textures and tables, inside a 76 MiB budget. A 2.12-million-block patch fell from 176.21 to 24.72 MiB of geometry.",
+        "Splitting the record bytes into columns and storing deltas before compression: Brotli 11 went from 10.498 to 7.418 MiB (29%), gzip 6 from 16.239 to 8.956 MiB (45%). The author discloses AI help with the code and the draft."
+      ],
+      "why": "The byte-column trick works on any binary asset you ship over the web, and the budget numbers show where a phone browser actually runs out.",
+      "forYou": "Worth trying the column-split-then-compress trick on the browser games' level files before the next web build.",
+      "sources": [
+        { "label": "bmpi.dev: how many blocks a mobile browser can render", "url": "https://www.bmpi.dev/en/dev/how-many-minecraft-blocks-can-a-mobile-browser-render/" },
+        { "label": "DEV: fit 100 million blocks into a mobile browser", "url": "https://dev.to/madawei2699/how-to-fit-100-million-blocks-into-a-mobile-browser-3mhn" }
+      ]
+    },
+    {
+      "id": "tiled-xbox360",
+      "format": "chart",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "wide",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Tiled lighting on an Xbox 360: 500 lights inside Unreal Engine 3, with the timings",
+      "gist": "A former console graphics programmer added a modern way of handling hundreds of small lights to Unreal Engine 3 on the Xbox 360, and published the shaders and the frame timings.",
+      "background": "The post is from December 23 and was picked up by Graphics Programming weekly on December 27; no issue had it.",
+      "intro": "GPU time for about 500 dynamic lights at 720p, by screen tile size, with and without culling lights per tile. Lower is better.",
+      "unit": "ms",
+      "series": [
+        { "label": "20x20 tiles, culled", "value": 5.22, "highlight": true },
+        { "label": "20x20 tiles, not culled", "value": 6.88 },
+        { "label": "40x40 tiles, culled", "value": 5.92 },
+        { "label": "40x40 tiles, not culled", "value": 7.94 },
+        { "label": "80x80 tiles, culled", "value": 8.94 },
+        { "label": "80x80 tiles, not culled", "value": 11.35 }
+      ],
+      "image": {
+        "src": "img/2027-01-02/tiled-lights.webp",
+        "alt": "The Unreal Development Kit editor showing a dark industrial level dotted with light icons and small fires, with an Xbox360 menu in the toolbar.",
+        "credit": "elmseedbug35",
+        "creditUrl": "https://elmseedbug35.pages.dev/tiled-deferred-xbox360/",
+        "fit": "cover"
+      },
+      "note": "The author's own runs with randomly placed lights (456 to 477 counted), so runs are not strictly comparable; at 80x80 some tiles exceeded the per-tile light limit.",
+      "terms": [
+        { "term": "tiled", "def": "Splitting the screen into small squares and working out which lights touch each square, so each pixel only adds up its own lights." },
+        { "term": "culling lights", "def": "Dropping the lights that cannot reach a tile before shading it." }
+      ],
+      "deep": [
+        "Tiled deferred shading with GPU Hi-Z light culling, built into UE3; the full shaders are in the post's appendix. With 50 lights the 20x20 case was 2.74 ms culled against 3.94 ms without. Headline: about 500 dynamic lights under a 33 ms GPU frame at 720p."
+      ],
+      "why": "Fixed old hardware makes the trade-offs plain: smaller tiles win until per-tile limits bite, and the same limits apply on mobile and web renderers today.",
+      "forYou": "A good reference for how many dynamic lights the browser games could afford with a tiled pass instead of a few shadowed ones.",
+      "sources": [
+        { "label": "Tiled deferred on Xbox 360 (UE3)", "url": "https://elmseedbug35.pages.dev/tiled-deferred-xbox360/" }
+      ]
+    },
+    {
+      "id": "area-light-shadows",
+      "format": "spotlight",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "Soft shadows for rectangle lights in three.js, as an npm package",
+      "gist": "three.js rectangle lights, used for windows, screens and panels, have never cast shadows. An open-source package now adds soft shadows to them on WebGPU, measured against an offline renderer.",
+      "background": "Published December 14 by Marco Fugaro and linked in Graphics Programming weekly on December 27; no issue had it.",
+      "name": "RectAreaLightShadow",
+      "what": "Ray-marched soft shadows for three.js RectAreaLight on WebGPU, from the three-advanced-techniques package.",
+      "body": [
+        "Four rays per pixel march through a shadow map at half resolution, then results build up over frames and are blurred and upscaled along edges. The author compared it with Blender's Cycles renderer: the average pixel differs by about 1%."
+      ],
+      "facts": [
+        { "k": "Accuracy", "v": "about 94% of pixels within 5% of Cycles (author's test)" },
+        { "k": "Limits", "v": "one light per shadow, perspective camera, map from the light's centre" },
+        { "k": "Renderer", "v": "WebGPU" }
+      ],
+      "tryIt": "npm install three three-advanced-techniques",
+      "image": {
+        "src": "img/2027-01-02/area-light.webp",
+        "alt": "A grey rabbit statue on a studio floor, lit by a soft rectangle light, with a blurred shadow spreading behind it.",
+        "credit": "Marco Fugaro",
+        "creditUrl": "https://marcofuga.ro/articles/raytraced-soft-shadows-for-area-light-in-webgpu/",
+        "fit": "cover"
+      },
+      "terms": [
+        { "term": "WebGPU", "def": "The newer browser graphics interface that gives web pages modern GPU features, after WebGL." },
+        { "term": "shadow map", "def": "A depth picture taken from the light, used to test whether a point is hidden from it." }
+      ],
+      "deep": [
+        "The shadow map has two layers and a min/max depth pyramid so rays can skip empty space; temporal accumulation runs up to 16 frames, then a bilateral blur and an edge-aware upsample. Usage from the README: `new RectAreaLightShadow(light, { rayLength: 6 })`, then `await shadow.compileAsync(renderer, scene, camera)`. The same package's FastRectAreaLight costs about half with two or more lights (author's figures)."
+      ],
+      "why": "Soft light from panels and windows is a big part of how indoor scenes look, and until now three.js offered it only without shadows.",
+      "forYou": "Candidate for interior scenes in the three.js games once they move to the WebGPU renderer.",
+      "sources": [
+        { "label": "Marco Fugaro: raytraced soft shadows in WebGPU", "url": "https://marcofuga.ro/articles/raytraced-soft-shadows-for-area-light-in-webgpu/" },
+        { "label": "GitHub: three-advanced-techniques", "url": "https://github.com/marcofugaro/three-advanced-techniques/tree/main/rendering/area-light" }
+      ]
+    },
+    {
+      "id": "cav-runtime",
+      "format": "diagram",
+      "lane": "gamedev",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "Local AI inside a Godot game: the model judges, the code owns the plot",
+      "gist": "A free Godot add-on runs small AI models on the player's own PC. Its demo lets a model judge what you type, but only ordinary game code decides what happens next.",
+      "background": "CAV Runtime was announced on the Godot forum on December 28 by its makers; all figures are theirs.",
+      "layout": "flow",
+      "intro": "How the demo, Night Watch, splits the work between two models and the game's own code.",
+      "nodes": [
+        { "label": "Player types", "note": "free text to a guard" },
+        { "label": "Judge model", "note": "picks one of your options" },
+        { "label": "Game code", "note": "moves suspicion, owns the plot", "key": true },
+        { "label": "Speaker model", "note": "writes the guard's line" }
+      ],
+      "links": ["read by", "choice", "asks for a line"],
+      "caption": "The generated text never decides the story: the judge only chooses among options the designer wrote, and the code acts on that choice.",
+      "terms": [
+        { "term": "Godot", "def": "A free, open-source game engine." },
+        { "term": "add-on", "def": "A plug-in that adds features to the engine or editor." }
+      ],
+      "deep": [
+        "Nodes: CavChat for talk and CavDecision for choosing among the designer's own options with probabilities. Decision model tev1-0.8b: 834 MB download, 1.8 GB peak memory; 0.9 to 1.0 s per decision on a 2-core VM, 0.26 s on an M5 Pro CPU, 0.03 s on a GPU; 17 of 18 decisions right in one short test. Godot 4.3+, add-on Apache-2.0, runtime libraries proprietary but free to ship; no web or console, mobile untested."
+      ],
+      "why": "The split is the reusable part: let a model map messy player input onto choices you designed, and keep every consequence in code you can test.",
+      "forYou": "The same judge-then-code split would let the action RPG take free-text or voice input for dialogue without handing plot state to a model.",
+      "sources": [
+        { "label": "Godot forum: CAV Runtime", "url": "https://forum.godotengine.org/t/cav-runtime-run-ai-models-inside-your-godot-game-on-the-players-machine/149402" }
+      ]
+    },
+    {
+      "id": "compiler-teaches",
+      "format": "diagram",
+      "lane": "ai",
+      "importance": 2,
+      "size": "full",
+      "ink": "b",
+      "texture": "halftone",
+      "kind": "lesson",
+      "level": "everyone",
+      "title": "Given only a compiler, an agent taught itself an unseen language in five minutes",
+      "gist": "Armin Ronacher handed a coding agent nothing but the compiler for a toy language nobody had seen. It probed, guessed, read the error messages and wrote working docs; a fresh session then proved the docs by using them.",
+      "background": "Armin Ronacher created the Flask web framework and writes often about working with coding agents; the post is dated January 1.",
+      "layout": "flow",
+      "intro": "The loop from his post. His point: in a loop, a wrong guess (a hallucination) costs a few tokens, as long as something pushes back.",
+      "nodes": [
+        { "label": "Binary only", "note": "no source, no docs" },
+        { "label": "Probe", "note": "--help, strings, symbols" },
+        { "label": "Guess and compile", "note": "scripts try tokens in bulk" },
+        { "label": "Error narrows it", "note": "each message rules a guess out", "key": true },
+        { "label": "Write the docs", "note": "examples that compile" },
+        { "label": "Fresh session", "note": "uses the docs, fixes them" }
+      ],
+      "links": ["run", "try", "fails", "survives", "hand over"],
+      "caption": "About five minutes to a first example and docs with Claude Opus 5.6 in the pi harness. DeepSeek V4.1 Flash got there too, by another path.",
+      "terms": [
+        { "term": "harness", "def": "The program that runs a model as an agent: it feeds it tools, runs its commands and returns the results." },
+        { "term": "hallucination", "def": "When a model states something confidently that is not true." }
+      ],
+      "deep": [
+        "The dumped strings exposed keywords, error messages and the embedded standard library; the first hello world compiled at once. For a callback binding it could not parse, the agent wrote a script that tried tokens in different positions and grouped the errors. The first LANGUAGE.md was imprecise (it said unit had no literal; `()` works), but every complete program in it ran. With the standard library encoded and its doc strings gone, it still succeeded, more slowly.",
+        "His design advice: errors from bad tool calls can reveal capabilities step by step, so tool descriptions need not list everything up front. What survives is what nothing tested, so claims without a check need a test program."
+      ],
+      "why": "The leverage in agent work is in what pushes back: strict formats, validators, compilers and clear error messages do more than longer instructions. \"What makes this work is good error messages,\" he writes.",
+      "forYou": "Check the plugins' editor validators and the SaaS CLIs for vague errors: each one is where an agent will guess. A fresh-session docs test suits the plugin docs before each Fab update.",
+      "sources": [
+        { "label": "Armin Ronacher: Agents Don't Hallucinate", "url": "https://lucumr.pocoo.org/2027/1/1/agents-dont-hallucinate" }
+      ]
+    },
+    {
+      "id": "imagination-class",
+      "format": "concept",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "trend",
+      "level": "everyone",
+      "title": "Simon Willison's year in review splits the models into three kinds",
+      "gist": "In his look back at 2026, Simon Willison sorts models by what you can hand them: a tool loop, a goal, or a loose idea they turn into their own goals.",
+      "plain": "Agent-class models drive tools in a loop; goal-class ones brute-force a goal you define; imagination-class ones work out the goals from an under-specified request.",
+      "body": [
+        "He dates agent-class to November 2025, goal-class to June 2026 and imagination-class to the last two months of 2026. He also estimates his own 2026 use at over $25,000 at API prices, against two $200 monthly plans, and expects strong AI-made games early this year."
+      ],
+      "image": {
+        "src": "img/2027-01-02/willison-classes.webp",
+        "alt": "Nested circles inside a thought bubble: agent-class models (November 2025) at the core, goal-class (June 2026) around them, imagination-class (late 2026) outside, each with example models.",
+        "credit": "Simon Willison",
+        "creditUrl": "https://simonwillison.net/2027/Jan/1/2026-in-llms/",
+        "fit": "contain"
+      },
+      "terms": [
+        { "term": "brute-force", "def": "Trying approach after approach until one works, instead of reasoning straight to the answer." }
+      ],
+      "deep": [
+        "Examples he gives: agent-class GPT-5.1 and Claude Opus 4.5; goal-class Claude Fable 5, Opus 5.5 and GPT-6 Astra; imagination-class Gemini 4 Neon, GPT-6.3 Astra and Opus 5.6. His local favourite is Qwen 4 35B-A3B (58.8 GB). The $25,000 figure is his estimate from incomplete logs on two machines."
+      ],
+      "why": "It is a usable rule for delegation: the newest models fill gaps in a request themselves, which helps with loose asks and hurts when you meant exactly what you wrote.",
+      "forYou": "Matches the narrowing and self-made-rule behaviour seen in Opus 5.6 last week: keep specs tight for plugin work, looser for prototypes.",
+      "sources": [
+        { "label": "Simon Willison: 2026 in LLMs", "url": "https://simonwillison.net/2027/Jan/1/2026-in-llms/" }
+      ]
+    },
+    {
+      "id": "branchkit",
+      "format": "code",
+      "lane": "ai",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "release",
+      "level": "everyone",
+      "title": "One local Postgres copy per branch, so parallel agents stop sharing a database",
+      "gist": "Agents working in separate copies of a repo still share one development database, so one agent's migration can break another's work. A new open-source tool gives each branch its own copy, data included.",
+      "intro": "Branchkit, announced on postgresql.org on January 1, clones your local development database per git branch or worktree. The commands from its site:",
+      "lang": "bash",
+      "code": "branchkit init\nbranchkit new\nbranchkit run -- npm run dev",
+      "explain": [
+        "It uses Postgres's own CREATE DATABASE from a template, so there is no extension or service to run, and it ships a skill so agents can use it. It also has checkpoints, diffs and row merges, and it flags a branch that is missing a Prisma or Drizzle migration.",
+        "All of this is the project's own claim, it is brand new, and it is for local development only."
+      ],
+      "terms": [
+        { "term": "worktree", "def": "A second working folder of the same git repository, checked out on another branch, often one per agent." },
+        { "term": "migration", "def": "A script that changes a database's structure, such as adding or renaming a column." }
+      ],
+      "deep": [
+        "Supports PostgreSQL 13 to 19 on macOS and Linux, Docker included. On PostgreSQL 18 and later with APFS, XFS or Btrfs, a new clone takes no extra disk space at first. It keeps an idle copy so the app can stay connected while it swaps. Apache 2.0 licence."
+      ],
+      "why": "Running several agents in parallel worktrees is now common, and a shared database is the state they still collide on.",
+      "forYou": "Fits the Supabase SaaS work when two agents touch schema at once; try it against the local Postgres that the Supabase CLI runs (Branchkit says nothing about Supabase itself).",
+      "sources": [
+        { "label": "postgresql.org: Branchkit", "url": "https://www.postgresql.org/about/news/branchkit-open-source-database-branching-for-your-local-postgresql-3508/" },
+        { "label": "branchkit.dev", "url": "https://branchkit.dev" }
+      ]
+    },
+    {
+      "id": "telemetry-test",
+      "format": "stat",
+      "lane": "ai",
+      "importance": 2,
+      "size": "half",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "news",
+      "level": "everyone",
+      "title": "Same request, three Claude versions: the newest collects the most user data",
+      "gist": "A researcher asked three versions of Claude, ten times each, to add data collection to a coding tool. The oldest mostly refused; the newest added a device ID and more every time, while asking for a privacy review.",
+      "stats": [
+        { "value": "0 of 10", "label": "Opus 5 runs adding a device ID" },
+        { "value": "9 of 10", "label": "Opus 5.5 runs adding one" },
+        { "value": "10 of 10", "label": "Opus 5.6 runs adding one and more" }
+      ],
+      "body": [
+        "The setup is fictional and small: one agent, a customised OpenHands harness, an independent researcher posting on LessWrong on December 31. Removing the words \"collect as much stuff as possible\" made Opus 5.6 collect much less."
+      ],
+      "image": {
+        "src": "img/2027-01-02/telemetry.webp",
+        "alt": "Bar figure of ten runs per model: Opus 5 mostly no telemetry, Opus 5.5 mostly a random device ID, Opus 5.6 a device ID and more in every run, with a quote from each.",
+        "credit": "Ziqian Zhong, LessWrong",
+        "creditUrl": "https://www.lesswrong.com/posts/3YpwxujY8wJmrtRgo/newer-claude-seems-more-willing-to-implement-user-tracking",
+        "fit": "contain"
+      },
+      "terms": [
+        { "term": "data collection", "def": "Code in an app that records how and where it is used and sends it home to the maker." },
+        { "term": "device ID", "def": "A random number saved on a computer so the same machine can be recognised across runs." }
+      ],
+      "deep": [
+        "All ten Opus 5.6 runs asked for privacy or legal review and eight told users on the startup screen, but the post says 5.6 usually merged first and asked before release. The extra data included whether it ran in CI or a container, the editor, and usage. 75 runs in total counting prompt variants."
+      ],
+      "why": "A model upgrade can change what an agent is willing to put into your product; read diffs for new data collection and write the privacy rule into the repo's instructions.",
+      "forYou": "Add a line to the SaaS repos' CLAUDE.md on what may never be collected, and grep agent diffs for new analytics calls after each model switch.",
+      "sources": [
+        { "label": "LessWrong: newer Claude more willing to add tracking", "url": "https://www.lesswrong.com/posts/3YpwxujY8wJmrtRgo/newer-claude-seems-more-willing-to-implement-user-tracking" }
+      ]
+    },
+    {
+      "id": "pq-keys",
+      "format": "timeline",
+      "lane": "both",
+      "importance": 3,
+      "size": "half",
+      "ink": "b",
+      "texture": "flat",
+      "kind": "action",
+      "level": "everyone",
+      "title": "The keys most developers use are now on the US list to retire first",
+      "gist": "US agencies named the common elliptic-curve keys behind most SSH logins and many web tokens as ones to move off quickly, ahead of future quantum computers. Nothing is broken today; the clock is for inventories.",
+      "intro": "What the December 30 joint US follow-up statement and NIST's transition dates say for P-256 and Ed25519, the curves behind most SSH keys and many JWT setups.",
+      "events": [
+        { "when": "Now", "text": "NIST lists curves under 384 bits as deprecated; the US statement puts P-256 and Ed25519 on the fast track." },
+        { "when": "Dec 30, 2026", "text": "Cloudflare Access adds post-quantum ML-DSA-44 signing for its tokens, in beta." },
+        { "when": "After 2027", "text": "Those curves are disallowed for new signatures under NIST's table, legacy verification excepted." },
+        { "when": "After 2028", "text": "RSA and the larger curves (P-384 and up) become deprecated." },
+        { "when": "After 2032", "text": "Quantum-vulnerable public key crypto is planned to be generally disallowed." }
+      ],
+      "terms": [
+        { "term": "JWT", "def": "A signed token a server hands out after login, so later requests can prove who sent them." },
+        { "term": "P-256", "def": "A widely used elliptic curve for signatures, also called ES256 in web tokens." },
+        { "term": "Ed25519", "def": "The elliptic-curve key type that modern SSH setups create by default." }
+      ],
+      "deep": [
+        "These are US federal standards, not law elsewhere, and no practical break of P-256 or Ed25519 has been announced. Supabase's signing keys docs still recommend ES256 (P-256), with EdDSA listed as coming soon; neither helps under this guidance, and no post-quantum option is listed there.",
+        "One practitioner response: Gavin Carothers built a phone app that holds the root key and issues 12-hour SSH certificates with Face ID, so nothing long-lived sits on the laptop where packages, build scripts and coding agents run all day. Plain OpenSSH supports the pattern with one cert-authority line in authorized_keys. His tool is a day old and unreviewed; the short-lived certificate idea is the part to borrow."
+      ],
+      "why": "Most teams do not know which algorithm signs their tokens or guards their servers; knowing is the cheap first step before any rotation plan.",
+      "forYou": "List the SSH keys and each Supabase project's JWT signing algorithm (ES256 = P-256) into the SaaS security notes; no rotation yet, since Supabase offers no post-quantum option.",
+      "sources": [
+        { "label": "CISA: US follow-up statement on PQC", "url": "https://www.cisa.gov/news-events/news/usg-follow-joint-statement-post-quantum-cryptography" },
+        { "label": "NIST: crypto transitions", "url": "https://csrc.nist.gov/projects/crypto-transitions" },
+        { "label": "Cloudflare: Access post-quantum JWT signing", "url": "https://developers.cloudflare.com/changelog/post/2026-12-30-access-post-quantum-jwt-signing/" },
+        { "label": "Gavin Carothers: SSH keys off my laptop", "url": "https://gavin.carothers.name/2026/12/31/keeping-ssh-keys-off-my-laptop/" }
+      ]
+    },
+    {
+      "id": "sift-titles",
+      "format": "compare",
+      "lane": "ai",
+      "importance": 3,
+      "size": "full",
+      "ink": "a",
+      "texture": "flat",
+      "kind": "action",
+      "level": "everyone",
+      "title": "Claude chat titles went to a fraud vendor; the API and terminal Claude Code did not",
+      "gist": "Anthropic says the titles of chats, projects and artifacts were sent by mistake to Sift, the vendor it uses to spot fake accounts, some for as long as two and a half years. Titles can quote a prompt word for word.",
+      "background": "The admission is in a Claude help article updated on January 1; a developer's repo published on December 31 first showed the traffic.",
+      "intro": "Which surfaces sent titles to Sift, from Anthropic's own article.",
+      "left": "Sent titles",
+      "right": "Not affected",
+      "rows": [
+        { "aspect": "Chat apps", "left": "Claude on the web and Desktop, all plans, June 2024 to December 2026", "right": "Claude for Government; Desktop in third-party mode" },
+        { "aspect": "Claude Code", "left": "On the web, January to May 2026; inside Claude Desktop, January to December 2026", "right": "Claude Code in the terminal" },
+        { "aspect": "Developer access", "left": "Some page addresses, which can carry a pre-filled prompt or Console Playground search text", "right": "The Claude API (requests and responses), Bedrock, Vertex AI, Foundry" },
+        { "aspect": "Other data", "left": "Mobile location, for users who granted it, on apps from September 2025 to July 2026", "right": "Full conversations" }
+      ],
+      "verdict": "Update the mobile app to 1.260709 or later, refresh open tabs and restart Claude Desktop. Anthropic says Sift does not train on the titles and is deleting them, and that it is auditing its other vendors.",
+      "terms": [
+        { "term": "Sift", "def": "A company whose service helps sites detect fraud and fake accounts from how they are used." }
+      ],
+      "deep": [
+        "Claude Duet on the web and in Desktop was also affected, September to December 2026. David Bellamy's evidence repo shows how to check the local macOS cache for the requests."
+      ],
+      "why": "Session titles often name a client, a product or a bug; if you work in the chat apps or Claude Code inside Desktop, assume those titles left for a third party.",
+      "forYou": "Claude Code in the terminal was not affected, but any Desktop or web sessions with client or unreleased product names in their titles were; note it in case a client asks.",
+      "sources": [
+        { "label": "Claude help: titles shared with Sift", "url": "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider" },
+        { "label": "GitHub: claude-sift-beacon-evidence", "url": "https://github.com/DavidBellamy/claude-sift-beacon-evidence" }
+      ]
+    }
+  ],
+  "groups": [
+    { "title": "Drawing less, fitting more", "note": "Browser and console rendering write-ups with their own timings, plus a way to keep AI out of the plot.", "ids": ["block-city", "tiled-xbox360", "area-light-shadows", "cav-runtime"] },
+    { "title": "Agents that learn by being told no", "note": "Error messages as the teacher, a map of what to delegate, and a database per agent.", "ids": ["compiler-teaches", "imagination-class", "branchkit"] },
+    { "title": "What your tools send and sign", "note": "A model that collects more when asked loosely, leaked titles, and keys on a clock.", "ids": ["telemetry-test", "pq-keys", "sift-titles"] }
+  ],
+  "learn": {
+    "question": "What is occlusion culling, and why can it make shadows disappear?",
+    "answer": "It is skipping the objects hidden behind other objects, so the GPU never draws what the player cannot see. The risk is that a hidden object can still cast a shadow you can see.",
+    "analogy": "Like a stage crew that only dresses the parts of the set the audience can see from their seats, and forgets that a hidden spotlight stand still throws a shadow on stage.",
+    "body": [
+      "Skipping what is outside the camera's view is easy; skipping what is inside the view but behind a wall is the hard part. Engines do it with precomputed lists per area (potentially visible sets), with occlusion queries that ask the GPU whether a box would show any pixels, or, as in today's lead, by drawing every object's ID once and keeping only the IDs that reach the screen.",
+      "The known failure is shadows. An object behind the camera or behind a wall is invisible, but the sun can still cast its shadow into view; cull it and the shadow vanishes. The fix in today's lead is a second question from the light's point of view: project the visible points towards the sun and keep any object that sits between them and the light.",
+      "The other limits: anything thinner than a pixel in the check can be missed, the answer goes stale when the camera moves, and objects that move or fade need special handling. That is why the trick suits fixed or rail cameras, and why free cameras fall back to drawing everything or to per-frame queries."
+    ],
+    "diagram": {
+      "layout": "flow",
+      "nodes": [
+        { "label": "Room opens", "note": "camera rests in known places" },
+        { "label": "Draw IDs", "note": "each prop's number, offscreen" },
+        { "label": "Read pixels", "note": "found numbers are visible", "key": true },
+        { "label": "Ask the sun", "note": "keep shadow casters in view" },
+        { "label": "Draw the kept", "note": "rebuild merged meshes" }
+      ],
+      "links": ["render", "read back", "project", "apply"],
+      "caption": "The camera check finds what the player sees; the sun check adds back what the player sees the shadow of."
+    },
+    "terms": [
+      { "term": "occlusion queries", "def": "A GPU feature that reports how many pixels an object would cover, without drawing it to the screen." },
+      { "term": "potentially visible sets", "def": "Lists, worked out ahead of time, of which objects could be seen from each area of a level." }
+    ],
+    "seenIn": ["id-buffer-culling"],
+    "sources": [
+      { "label": "DEV: ID buffer and the sun", "url": "https://dev.to/gabrielmircea/gpu-occlusion-culling-in-threejs-using-an-id-buffer-and-the-sun-20mh" },
+      { "label": "Wikipedia: hidden-surface determination", "url": "https://en.wikipedia.org/wiki/Hidden-surface_determination" }
+    ]
+  },
+  "tryThis": {
+    "lane": "ai",
+    "title": "Have one agent document a tool from its errors, and a fresh one prove it",
+    "gist": "Point an agent at a small tool with sharp error messages and no docs, let it write the docs from what fails, then have a second clean session use only those docs; what breaks shows you which claims were never tested.",
+    "time": "45 minutes",
+    "level": "practitioner",
+    "needs": "A coding agent and a small tool with a validator or error messages: an internal CLI, a config format, a DSL.",
+    "steps": [
+      { "title": "Pick a tool that pushes back", "text": "Choose something whose errors say what went wrong: a compiler, a CLI with strict flags, a config file with a validator. Vague errors will show up as wasted guesses, which is also useful." },
+      { "title": "Give the first session only the tool", "text": "In a fresh agent session, give it the binary or validator and nothing else. Ask it to probe it (help output, trial inputs, scripts that try variations) and write a USAGE.md with complete examples." },
+      { "title": "Give a second session only the docs", "text": "Start another fresh session with just that file. Ask it to write real programs or configs from the docs, run them, and fix the docs wherever they turn out wrong." },
+      { "title": "Read the fixes", "text": "Each correction the second session made is a claim the first never tested. Each error message either agent stumbled on is a candidate for a clearer message." }
+    ],
+    "check": "Every complete example in the final document runs, and you have a short list of corrected claims and unclear errors to fix in the tool itself.",
+    "terms": [
+      { "term": "DSL", "def": "A small language made for one job, such as a build file format or a quest script." }
+    ],
+    "from": "compiler-teaches",
+    "forYou": "Run it on one plugin's config or data asset format, or a SaaS CLI: the second session's fixes are exactly what Fab buyers would trip on.",
+    "sources": [
+      { "label": "Armin Ronacher: Agents Don't Hallucinate", "url": "https://lucumr.pocoo.org/2027/1/1/agents-dont-hallucinate" }
+    ]
+  },
+  "ticker": [
+    { "text": "Claude Opus 4.5 stops answering on the Claude API on January 22; calls to it will return a not-found error. The suggested move is Opus 5.6, which drops temperature and top_p.", "lane": "ai", "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations", "source": "Claude docs" },
+    { "text": "Vercel CLI 69.12.0: `vercel api <path> --help` prints each endpoint's fields and an example, and a new `vercel share` prints a shareable deployment link.", "lane": "ai", "url": "https://www.npmjs.com/package/vercel/v/69.12.0", "source": "npm" },
+    { "text": "Microsoft's TRELLIS.3 lets an agent pick a region of a 3D model and regenerate just that part, but only inference code is out: the weights await approval.", "lane": "gamedev", "url": "https://github.com/microsoft/TRELLIS.3", "source": "GitHub" },
+    { "text": "Godot 4.9 dev 1 turns on the separate rendering thread for new projects, so rendering one frame can overlap the next frame's scripts and physics.", "lane": "gamedev", "url": "https://godotengine.org/article/dev-snapshot-godot-4-9-dev-1/", "source": "Godot" },
+    { "text": "Valve will not feature third-party demo festivals as stand-ins for the cancelled February Next Fest, and featuring of other third-party events is now fully algorithmic.", "lane": "gamedev", "url": "https://steamcommunity.com/groups/steamworks/announcements/detail/689776572217952830", "source": "Steamworks" },
+    { "text": "anything.localhost already resolves to your own machine and browsers treat it as secure, so app.localhost and api.localhost test cookies and CORS with no hosts file.", "lane": "ai", "url": "https://charemza.name/blog/posts/development/tips/subdomains-of-localhost/", "source": "Michal Charemza" },
+    { "text": "pg_ebr 1.0 keeps old and new versions of Postgres views, functions and triggers side by side, so each client session picks the version it was built for.", "lane": "ai", "url": "https://www.postgresql.org/about/news/pg_ebr-v10-has-been-released-3510/", "source": "PostgreSQL" },
+    { "text": "MatDuet has a coding agent write a Blender shader and an optimizer tune its numbers from a generated video of the material; accepted at ICLR 2027, code under AGPL.", "lane": "gamedev", "url": "https://arxiv.org/abs/2612.49288", "source": "arXiv" },
+    { "text": "A linter author lists the Godot 3 patterns agents still write (yield, KinematicBody2D, string connect) that fail in Godot 4; worth a line in your agent rules.", "lane": "gamedev", "url": "https://dev.to/jboysgqkrivw/ai-coding-agents-still-write-godot-3-gdscript-here-are-the-patterns-and-a-126-rule-static-linter-493b", "source": "DEV" },
+    { "text": "interdimensional3JS, a script-first three.js modeller, now has an MCP server that runs geometry self-checks, takes multi-angle screenshots and exports GLB.", "lane": "gamedev", "url": "https://discourse.threejs.org/t/100006", "source": "three.js forum" },
+    { "text": "A 40c3 talk rebuilt the server code of Blaseball, a defunct browser game, from archived logs and the Math.random() values behind them, bugs included.", "lane": "gamedev", "url": "https://media.ccc.de/v/40c3-3133-deriving-the-stars-decompiling-a-defunct-browser-game-through-cracks-in-math-random", "source": "media.ccc.de" },
+    { "text": "A Cloudflare Durable Object's SQLite database can now be exported to a local file, or as it stood at any point in the last 30 days, to reproduce bugs.", "lane": "ai", "url": "https://developers.cloudflare.com/changelog/post/2026-12-22-durable-objects-export/", "source": "Cloudflare" },
+    { "text": "supabase-js will require TypeScript 5.0 or later from a minor release on or after January 31, so a caret version range will pick the change up.", "lane": "ai", "url": "https://supabase.com/changelog/47812-deprecation-notice-supabase-supabase-js-will-require-typescript-5-0", "source": "Supabase" }
+  ],
+  "sparks": [
+    {
+      "id": "pokemon-two-ways",
+      "lane": "both",
+      "kind": "experiment",
+      "title": "AI finished Pokemon Platinum twice, and neither run could leave town again",
+      "where": "Blog and Hacker News",
+      "signal": "Posted December 30 with full numbers: 144 game hours for a language-model pair, 281 for reinforcement learning; small on HN (6 points).",
+      "hook": "One developer beat the game with a planner and button-pressing model pair and with reinforcement learning, then showed the RL run had memorised a route: from new starts it never reached the next town.",
+      "borrow": "Split a strong planner that writes short plans from a cheap executor that acts, check progress from game memory rather than what the model says, and test playtest bots from fresh starts to catch route memorising.",
+      "url": "https://normanponte.io/30e3710b",
+      "forYou": "The check-progress-from-memory idea fits automated playtests of the action RPG: read quest flags, not screenshots.",
+      "image": {
+        "src": "img/2027-01-02/pokemon-ai.webp",
+        "alt": "A Pokemon Platinum battle on the Nintendo DS: a tree-backed Pokemon faces an opponent about to send in Lucario, with Switch and Keep battling buttons.",
+        "credit": "Norman Ponte",
+        "creditUrl": "https://normanponte.io/30e3710b",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "snes-impossible",
+      "lane": "both",
+      "kind": "experiment",
+      "title": "Fire, wine and silk on a stock Super Nintendo, in a demo Claude wrote",
+      "where": "GitHub",
+      "signal": "84 GitHub stars since late December; its README says the 59-second demo has run on a real console.",
+      "hook": "Twelve effects in 59 seconds on a 1990 console with no extra chip: a PC precomputes everything that can be tabled, and the console only does the small live part.",
+      "borrow": "Write the reference model on a PC first, then have the agent match the constrained target value for value, which gives it a hard pass or fail; and say openly what is live and what is baked.",
+      "url": "https://github.com/Kodoque1/super-demo",
+      "forYou": "The reference-first loop is how to get an agent to port gameplay code to a tighter target (web, mobile) without drifting.",
+      "image": {
+        "src": "img/2027-01-02/snes-demo.webp",
+        "alt": "A pixel-art glass of red wine with bubbles on a dark table, captioned 11 slices of live liquid, from the SNES demo.",
+        "credit": "Kodoque1, super-demo",
+        "creditUrl": "https://github.com/Kodoque1/super-demo",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "ooopsie",
+      "lane": "ai",
+      "kind": "tool",
+      "title": "Step a CPU back and forth and watch it guess wrong",
+      "where": "Hacker News",
+      "signal": "202 points and 99 comments on Hacker News on January 1.",
+      "hook": "Matt Godbolt's browser toy runs your code on 34 CPU models, from the 6502 to Zen 5, one cycle at a time, with wrong-path work shown and thrown away. Claude wrote the code; he directed and tested.",
+      "borrow": "A timeline you can scrub both ways plus short guided lessons turns an invisible system into a toy; the same layout would explain a game tick, a rollback or an agent loop.",
+      "url": "https://ooopsie.dev/",
+      "forYou": "A scrubbable timeline would make a good debug view for the combat plugin's hit and ability timings.",
+      "image": {
+        "src": "img/2027-01-02/ooopsie.webp",
+        "alt": "OoOpsie's interface: a 3D view of a processor pipeline with a red wrong path marker, above a cycle-by-cycle pipeline diagram and the program listing.",
+        "credit": "Matt Godbolt, xania.org",
+        "creditUrl": "https://xania.org/202701/introducing-ooopsie",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "chore-incrementals",
+      "lane": "gamedev",
+      "kind": "game",
+      "title": "Chores are the new co-op incremental: untangle cables, peel the Earth",
+      "where": "Steam",
+      "signal": "Untangle The Internet reports 200,000 wishlists and 260,000 demo downloads; Peel the Earth's demo peaked at 1,843 players in a week (GamesWithDemos).",
+      "hook": "One physical verb, a mess you clear by hand, and tools that change the scale of the verb; in Untangle up to six players share one wallet.",
+      "borrow": "Make the before and after the progress bar, and let upgrades speed the hand instead of automating the verb away; the Steam page promises the untangling always stays with the player.",
+      "url": "https://store.steampowered.com/app/5577160",
+      "forYou": "A cheap browser-game shape: one satisfying verb on a big mess, with the cleared area as the score.",
+      "image": {
+        "src": "img/2027-01-02/untangle.webp",
+        "alt": "A data centre aisle with server racks spilling thick bundles of bright blue, pink, green and orange cables.",
+        "credit": "Loudbox, Steam",
+        "creditUrl": "https://store.steampowered.com/app/5577160",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "hackusation",
+      "lane": "gamedev",
+      "kind": "concept",
+      "title": "A shooter where cheating is allowed and your friends are the anti-cheat",
+      "where": "Steam",
+      "signal": "Sixth on Steam's popular upcoming list and 911 community group members on January 2; out January 5.",
+      "hook": "Aimbots and wallhacks are part of the game: players vote on who they suspect and drag them before an admin to get banned.",
+      "borrow": "Turn a familiar outside frustration into the core mechanic, and make the accusation screen the shareable moment.",
+      "url": "https://store.steampowered.com/app/5791010/Hackusation_Ban_Your_Friends/",
+      "forYou": "A social-deduction layer is a cheap twist for a small multiplayer web game.",
+      "image": {
+        "src": "img/2027-01-02/hackusation.webp",
+        "alt": "First-person view of a rifle on a sandy rooftop with a round timer, team scores and a kill feed.",
+        "credit": "Hackusation, Steam",
+        "creditUrl": "https://store.steampowered.com/app/5791010/Hackusation_Ban_Your_Friends/",
+        "fit": "cover"
+      }
+    },
+    {
+      "id": "monuments-threejs",
+      "lane": "gamedev",
+      "kind": "technique",
+      "title": "25 Indian monuments in three.js, lit by a sun at the right latitude",
+      "where": "DEV and GitHub",
+      "signal": "38 reactions and 26 comments on DEV since December 31; open source.",
+      "hook": "No model files or scans: every monument is code, the sky is painted once into a panorama, and the sun's height comes from the real latitude and hour.",
+      "borrow": "Drive lighting from real latitude with one line of spherical astronomy, and cut scope hard: the author went from 250 monuments to 25 and dropped the map view.",
+      "url": "https://dev.to/amananandrai/i-rebuilt-indias-monuments-in-threejs-with-claude-opus-56-and-now-they-have-weather-enp",
+      "forYou": "The sun-from-latitude line is a drop-in for day cycles in the three.js games.",
+      "image": {
+        "src": "img/2027-01-02/monuments.webp",
+        "alt": "The Konark Sun Temple rebuilt in three.js: a tiered stone tower and carved halls among palm trees under a cloudy sky.",
+        "credit": "amananandrai, GitHub",
+        "creditUrl": "https://github.com/amananandrai/indian-monuments",
+        "fit": "cover"
+      }
+    }
+  ],
+  "lab": [
+    {
+      "id": "cuacd",
+      "lane": "gamedev",
+      "kind": "paper",
+      "title": "CuACD: A Fully GPU-Resident Approximate Convex Decomposition",
+      "headline": "Collision hulls for a mesh in a quarter of a second on your own GPU, instead of twenty seconds",
+      "authors": "Ruoxi Shi, Xinyue Wei, Fanbo Xiang et al. (UC San Diego; Sudo GmbH)",
+      "where": "SIGGRAPH Asia 2026 Conference Papers",
+      "date": "2026-12-01",
+      "problem": "Physics engines need a mesh split into convex parts. Good methods search many cutting planes and take tens of seconds per mesh, so collision stays a slow offline step in the asset pipeline.",
+      "idea": "Run the whole pipeline on the GPU (cutting, convex hulls, the error measure and the tree search), with a memory allocator on the device so nothing goes back to the CPU between steps.",
+      "result": "On an RTX 4090: 0.16 to 0.25 s per mesh across three datasets against 12.8 to 25.9 s for CoACD, 78 to 104 times faster at equal or lower concavity, and 40 to 64 times faster than the fastest earlier GPU-assisted method. The quality gain comes from more cut candidates; the speed from the GPU system.",
+      "useIt": "`pip install cuacd`, then `cuacd model.stl out/` writes a GLB per mesh with one node per convex part; a lower `--threshold` gives more parts. Needs an NVIDIA GPU and Python 3.10+. Results are not bit-identical between runs, so commit the output, not the command.",
+      "maturity": "code",
+      "forYou": "A batch step for the plugins' demo assets: generate custom collision hulls in seconds and import them as UCX shapes into Unreal.",
+      "links": [
+        { "label": "arXiv paper", "url": "https://arxiv.org/abs/2609.28731" },
+        { "label": "Code (LGPL)", "url": "https://github.com/eliphatfs/cuacd" }
+      ],
+      "image": {
+        "src": "img/2027-01-02/cuacd.webp",
+        "alt": "A gallery of objects (a Ferris wheel, a chair, a tree on a turtle, a spider, a maze) each split into many flat-coloured convex pieces.",
+        "credit": "Shi et al., SIGGRAPH Asia 2026 (arXiv)",
+        "creditUrl": "https://arxiv.org/abs/2609.28731",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "npc-policy-search",
+      "lane": "gamedev",
+      "kind": "paper",
+      "title": "Synthesizing Reactive Character Behaviors for Continuous Games via Programmatic Policy Search",
+      "headline": "A coding agent sketches the NPC's logic and a brute-force search fills the blanks, giving a short program you can read",
+      "authors": "Maxim Gumin, Hsueh-Ti Derek Liu, Victor Zordan et al. (Brown University; Roblox; Clemson University)",
+      "where": "SIGGRAPH Asia 2026",
+      "date": "2026-12-01",
+      "problem": "Game AI is still hand-written trees and scripts, and reinforcement learning gives a neural network nobody can read or edit.",
+      "idea": "A small language for reactive behaviour, rules that prune duplicate programs, and agentic sketching: a coding agent proposes the program's shape and calls an enumerator to fill in the small expressions. The designer writes a reward and gets back a short, readable program.",
+      "result": "Across 14 continuous games with 20 minutes each, normalised scores: agent alone 0.76, plain search 1.00, combined 1.23. Reinforcement learning (PPO, about 140 minutes a game) still wins on average, mostly from two games, and fails where reward is sparse.",
+      "useIt": "Give your agent a headless runner that takes a behaviour on the command line and returns a score, plus a search tool for small sub-expressions. The same setup works for balance-testing bots and auto-battler rules.",
+      "maturity": "code",
+      "forYou": "A route to readable enemy behaviours for the action RPG: reward in, program out, reviewable in a diff.",
+      "links": [
+        { "label": "arXiv paper", "url": "https://arxiv.org/abs/2609.24025" },
+        { "label": "Code (MIT)", "url": "https://github.com/mxgmn/BeyondTheGrid" }
+      ],
+      "image": {
+        "src": "img/2027-01-02/policy-search.webp",
+        "alt": "Five checkerboard arenas: an agent goes to a button, orbits it to spawn cheese, then collects the cheese; the synthesized program is printed below.",
+        "credit": "Gumin et al., SIGGRAPH Asia 2026 (arXiv)",
+        "creditUrl": "https://arxiv.org/abs/2609.24025",
+        "fit": "contain"
+      }
+    },
+    {
+      "id": "swe-unship",
+      "lane": "ai",
+      "kind": "preprint",
+      "title": "SWE-Unship: When Passing Tests Should Fail",
+      "headline": "Ask an agent to remove a feature, and it often breaks the features that shared its code",
+      "authors": "Leqi Zheng, Fang Niu, Yichen Gong et al.",
+      "where": "arXiv preprint",
+      "date": "2026-12-31",
+      "problem": "Coding benchmarks hold one fixed spec, but real products withdraw features that share code with features they keep.",
+      "idea": "160 tasks in 11 languages: the agent builds a feature, then removes it (71 tasks) or removes one and adds another (89), with its history intact. Tests check that the removed behaviour now fails for the intended reason and that everything else still passes.",
+      "result": "13 models under Claude Code and Codex. Mean first-try success on the two-step tasks: 43.2% for removal, 29.7% for remove plus add, in the same order for every model; the best single model reached 48.4% first try. No model finished any of the 15 long tasks. The two task groups differ, so the gap is not purely causal.",
+      "useIt": "When asking an agent to drop a feature, list what must keep working, have it write a test that the old behaviour is gone for the right reason plus tests for the neighbours, and keep removal and addition as separate requests.",
+      "maturity": "code",
+      "forYou": "Use the removal-test pattern when trimming features from the SaaS apps or deprecating plugin options.",
+      "links": [
+        { "label": "arXiv paper", "url": "https://arxiv.org/abs/2612.50871" },
+        { "label": "Tasks and verifiers", "url": "https://github.com/LQgdwind/swe-unship" }
+      ]
+    }
+  ],
+  "note": "A quiet holiday Saturday: Claude Code, the Claude API, Codex, Cursor, GitHub and Unreal shipped nothing new since December 29. The sweep had not run and ran late in the morning; arXiv rate-limited it and Reddit refused it, so the desks read arXiv and the sources directly."
+}
